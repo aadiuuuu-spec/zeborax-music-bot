@@ -1,0 +1,183 @@
+# Copyright (c) 2026 ZeboraX contributors.
+# Voice-chat event logging and admin activity notifications.
+# Custom-emoji IDs are Telegram assets; the bot owner must be eligible to use them.
+
+from html import escape
+
+from pyrogram import enums, filters, types
+
+from anony import app, config, db
+
+
+# Telegram custom emoji IDs used by the reference design.
+EMOJI_VC = "5933749305155260825"
+EMOJI_LEAVE = "5407085262675138025"
+EMOJI_JOIN = "5219943216781995020"
+EMOJI_ADMIN = "5219899949281453881"
+
+
+async def _enabled(chat_id: int) -> bool:
+    doc = await db.cache.find_one({"_id": f"vclog_{int(chat_id)}"})
+    return bool(doc.get("enabled", False)) if doc else False
+
+
+async def _set_enabled(chat_id: int, enabled: bool) -> None:
+    await db.cache.update_one(
+        {"_id": f"vclog_{int(chat_id)}"},
+        {"$set": {"enabled": bool(enabled)}},
+        upsert=True,
+    )
+
+
+async def _is_admin(client, chat_id: int, user_id: int) -> bool:
+    try:
+        member = await client.get_chat_member(chat_id, user_id)
+        return member.status in (
+            enums.ChatMemberStatus.OWNER,
+            enums.ChatMemberStatus.ADMINISTRATOR,
+        )
+    except Exception:
+        return False
+
+
+def _mention(user) -> str:
+    if not user:
+        return "Unknown"
+    return user.mention
+
+
+async def _vc_button(chat_id: int):
+    chat = await app.get_chat(chat_id)
+    if getattr(chat, "username", None):
+        url = f"https://t.me/{chat.username}?videochat"
+    else:
+        clean_id = str(chat_id)
+        clean_id = clean_id[4:] if clean_id.startswith("-100") else clean_id.lstrip("-")
+        url = f"https://t.me/c/{clean_id}?videochat"
+    return types.InlineKeyboardMarkup(
+        [[types.InlineKeyboardButton(
+            text="JOIN VC",
+            url=url,
+            style=enums.ButtonStyle.SUCCESS,
+            icon_custom_emoji_id=EMOJI_VC,
+        )]]
+    )
+
+
+async def _send_log(chat_id: int, text: str, with_button: bool = False):
+    if not await _enabled(chat_id):
+        return
+    try:
+        markup = await _vc_button(chat_id) if with_button else None
+        chat = await app.get_chat(chat_id)
+        heading = escape(chat.title or str(chat_id))
+        await app.send_message(
+            config.LOGGER_ID,
+            f"<blockquote><b>{heading}</b> · <code>{chat_id}</code></blockquote>\n{text}",
+            reply_markup=markup,
+        )
+    except Exception:
+        # Logging must never break normal group or playback handlers.
+        return
+
+
+@app.on_message(filters.command(["vclogger", "vclog"]) & filters.group & ~app.bl_users)
+async def vclogger_command(client, message: types.Message):
+    if not message.from_user or not await _is_admin(
+        client, message.chat.id, message.from_user.id
+    ):
+        return await message.reply_text("Only group admins can change VC logger settings.")
+
+    if len(message.command) != 2 or message.command[1].lower() not in ("on", "off"):
+        return await message.reply_text("Usage: /vclogger on or /vclogger off")
+
+    enabled = message.command[1].lower() == "on"
+    await _set_enabled(message.chat.id, enabled)
+    state = "ENABLED" if enabled else "DISABLED"
+    emoji_id = EMOJI_ADMIN if enabled else EMOJI_LEAVE
+    await message.reply_text(
+        f'<blockquote><tg-emoji emoji-id="{emoji_id}">⚙️</tg-emoji> '
+        f"<b>VOICE CHAT LOGGER {state}</b></blockquote>"
+    )
+
+
+@app.on_message(filters.video_chat_started & filters.group)
+async def vc_started_handler(_, message: types.Message):
+    await _send_log(
+        message.chat.id,
+        f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> <b>VOICE CHAT STARTED</b>',
+        with_button=True,
+    )
+
+
+@app.on_message(filters.video_chat_ended & filters.group)
+async def vc_ended_handler(_, message: types.Message):
+    await _send_log(
+        message.chat.id,
+        f'<tg-emoji emoji-id="{EMOJI_LEAVE}">🌙</tg-emoji> <b>VOICE CHAT ENDED</b>',
+    )
+
+
+@app.on_message(filters.video_chat_members_invited & filters.group)
+async def vc_invited_handler(_, message: types.Message):
+    if not message.video_chat_members_invited:
+        return
+    users = message.video_chat_members_invited.users or []
+    if not users:
+        return
+    invited = ", ".join(_mention(user) for user in users[:10])
+    await _send_log(
+        message.chat.id,
+        f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
+        f"<b>VOICE CHAT INVITATION</b>\n"
+        f"<b>Invited by:</b> {_mention(message.from_user)}\n"
+        f"<b>Users:</b> {invited}",
+        with_button=True,
+    )
+
+
+@app.on_chat_member_updated()
+async def member_activity_logger(_, update: types.ChatMemberUpdated):
+    chat_id = update.chat.id
+    if not await _enabled(chat_id):
+        return
+
+    old = update.old_chat_member
+    new = update.new_chat_member
+    if not old or not new:
+        return
+
+    old_status = old.status
+    new_status = new.status
+    if old_status == new_status:
+        return
+
+    subject = new.user or old.user
+    actor = update.from_user
+    if new_status == enums.ChatMemberStatus.ADMINISTRATOR:
+        action = "PROMOTED TO ADMIN"
+    elif old_status == enums.ChatMemberStatus.ADMINISTRATOR:
+        action = "ADMIN PRIVILEGES REMOVED"
+    elif new_status == enums.ChatMemberStatus.BANNED:
+        action = "BANNED"
+    elif old_status == enums.ChatMemberStatus.BANNED:
+        action = "UNBANNED"
+    elif new_status == enums.ChatMemberStatus.RESTRICTED:
+        action = "RESTRICTED / MUTED"
+    elif old_status == enums.ChatMemberStatus.RESTRICTED:
+        action = "RESTRICTIONS REMOVED"
+    elif new_status == enums.ChatMemberStatus.LEFT:
+        action = "LEFT GROUP"
+    elif old_status in (enums.ChatMemberStatus.LEFT, enums.ChatMemberStatus.BANNED):
+        action = "JOINED GROUP"
+    else:
+        action = f"MEMBER STATUS: {old_status} → {new_status}"
+
+    await _send_log(
+        chat_id,
+        f'<tg-emoji emoji-id="{EMOJI_ADMIN}">🛡️</tg-emoji> '
+        f"<b>{escape(action)}</b>\n"
+        f"<b>User:</b> {_mention(subject)}\n"
+        f"<b>User ID:</b> <code>{subject.id if subject else 'unknown'}</code>\n"
+        f"<b>By:</b> {_mention(actor)}",
+    )

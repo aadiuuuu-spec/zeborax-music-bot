@@ -2,11 +2,12 @@
 # Voice-chat event logging and admin activity notifications.
 # Custom-emoji IDs are Telegram assets; the bot owner must be eligible to use them.
 
+import asyncio
 from html import escape
 
 from pyrogram import enums, filters, types
 
-from anony import app, config, db
+from anony import app, config, db, tasks, userbot
 
 
 # Telegram custom emoji IDs used by the reference design.
@@ -186,3 +187,85 @@ async def member_activity_logger(_, update: types.ChatMemberUpdated):
         f"<b>User ID:</b> <code>{subject.id if subject else 'unknown'}</code>\n"
         f"<b>By:</b> {_mention(actor)}",
     )
+
+
+# Poll PyTgCalls participant lists only for voice chats where ZeboraX is active.
+# First poll establishes a baseline; later polls emit join/leave notifications.
+_VC_MEMBER_CACHE = {}
+
+
+async def _participant_watcher():
+    while True:
+        try:
+            active_chat_ids = list(db.active_calls.keys())
+            for stale_id in list(_VC_MEMBER_CACHE):
+                if stale_id not in active_chat_ids:
+                    _VC_MEMBER_CACHE.pop(stale_id, None)
+
+            skip_ids = {int(app.id)} if getattr(app, "id", None) else set()
+            for assistant_client in userbot.clients:
+                if getattr(assistant_client, "id", None):
+                    skip_ids.add(int(assistant_client.id))
+
+            for chat_id in active_chat_ids:
+                if not await _enabled(chat_id):
+                    _VC_MEMBER_CACHE.pop(chat_id, None)
+                    continue
+                try:
+                    assistant = await db.get_assistant(chat_id)
+                    participants = await assistant.get_participants(chat_id)
+                    current_ids = {
+                        int(participant.user_id)
+                        for participant in (participants or [])
+                        if getattr(participant, "user_id", None)
+                        and int(participant.user_id) not in skip_ids
+                    }
+
+                    previous_ids = _VC_MEMBER_CACHE.get(chat_id)
+                    _VC_MEMBER_CACHE[chat_id] = current_ids
+                    if previous_ids is None:
+                        continue
+
+                    for user_id in list(current_ids - previous_ids)[:5]:
+                        try:
+                            user = await app.get_users(user_id)
+                            member = await app.get_chat_member(chat_id, user_id)
+                            role = (
+                                "ADMIN" if member.status == enums.ChatMemberStatus.ADMINISTRATOR
+                                else "OWNER" if member.status == enums.ChatMemberStatus.OWNER
+                                else "MEMBER"
+                            )
+                            await _send_log(
+                                chat_id,
+                                f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
+                                "<b>JOINED VOICE CHAT</b>\\n"
+                                f"<b>USER:</b> {_mention(user)}\\n"
+                                f"<b>ID:</b> <code>{user_id}</code>\\n"
+                                f"<b>AUTH:</b> {role}",
+                                with_button=True,
+                            )
+                        except Exception:
+                            continue
+
+                    for user_id in list(previous_ids - current_ids)[:5]:
+                        try:
+                            user = await app.get_users(user_id)
+                            await _send_log(
+                                chat_id,
+                                f'<tg-emoji emoji-id="{EMOJI_LEAVE}">🌙</tg-emoji> '
+                                "<b>LEFT VOICE CHAT</b>\\n"
+                                f"<b>USER:</b> {_mention(user)}\\n"
+                                f"<b>ID:</b> <code>{user_id}</code>",
+                                with_button=True,
+                            )
+                        except Exception:
+                            continue
+                except Exception:
+                    continue
+        except Exception:
+            pass
+
+        await asyncio.sleep(4)
+
+
+tasks.append(asyncio.create_task(_participant_watcher()))

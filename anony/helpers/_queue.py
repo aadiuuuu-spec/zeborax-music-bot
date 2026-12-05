@@ -79,6 +79,32 @@ class Queue:
         """Return IDs from the recent-play history (last 50 tracks)."""
         return set(self.played[chat_id])
 
+    def shuffle_upcoming(self, chat_id: int) -> int:
+        """Shuffle upcoming tracks while keeping the current track first."""
+        from random import shuffle
+
+        items = list(self.queues[chat_id])
+        if len(items) <= 2:
+            return 0
+        current = items[0]
+        upcoming = items[1:]
+        shuffle(upcoming)
+        self.queues[chat_id].clear()
+        self.queues[chat_id].append(current)
+        self.queues[chat_id].extend(upcoming)
+        return len(upcoming)
+
+    def clear_upcoming(self, chat_id: int) -> int:
+        """Clear upcoming tracks without interrupting the current track."""
+        items = self.queues[chat_id]
+        if len(items) <= 1:
+            return 0
+        current = items[0]
+        removed = len(items) - 1
+        self.queues[chat_id].clear()
+        self.queues[chat_id].append(current)
+        return removed
+
     def clear(self, chat_id: int) -> None:
         """Clear the queue and its recent-play history."""
         self.queues[chat_id].clear()

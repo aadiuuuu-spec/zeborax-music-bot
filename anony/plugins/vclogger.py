@@ -149,12 +149,17 @@ async def member_activity_logger(_, update: types.ChatMemberUpdated):
 
     old_status = old.status
     new_status = new.status
-    if old_status == new_status:
+    old_privileges = getattr(old, "privileges", None)
+    new_privileges = getattr(new, "privileges", None)
+    privileges_changed = old_privileges != new_privileges
+    if old_status == new_status and not privileges_changed:
         return
 
     subject = new.user or old.user
     actor = update.from_user
-    if new_status == enums.ChatMemberStatus.ADMINISTRATOR:
+    if old_status == new_status and privileges_changed:
+        action = "ADMIN PRIVILEGES UPDATED"
+    elif new_status == enums.ChatMemberStatus.ADMINISTRATOR:
         action = "PROMOTED TO ADMIN"
     elif old_status == enums.ChatMemberStatus.ADMINISTRATOR:
         action = "ADMIN PRIVILEGES REMOVED"

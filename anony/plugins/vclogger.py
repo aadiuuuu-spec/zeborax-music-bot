@@ -7,7 +7,7 @@ from html import escape
 
 from pyrogram import enums, filters, types
 
-from anony import app, config, db, tasks, userbot
+from anony import app, config, db, logger, tasks, userbot
 
 
 # Telegram custom emoji IDs used by the reference design.
@@ -78,7 +78,8 @@ async def _send_log(chat_id: int, text: str, with_button: bool = False):
             reply_markup=markup,
         )
     except Exception:
-        # Logging must never break normal group or playback handlers.
+        # Keep playback alive, but expose the actual logger failure in Railway logs.
+        logger.exception("VC logger failed to send a log for chat %s", chat_id)
         return
 
 
@@ -90,7 +91,9 @@ async def vclogger_command(client, message: types.Message):
         return await message.reply_text("Only group admins can change VC logger settings.")
 
     if len(message.command) != 2 or message.command[1].lower() not in ("on", "off"):
-        return await message.reply_text("Usage: /vclogger on or /vclogger off")
+        return await message.reply_text(
+            f"Usage:\n/vclogger@{app.username} on\n/vclogger@{app.username} off"
+        )
 
     enabled = message.command[1].lower() == "on"
     await _set_enabled(message.chat.id, enabled)
@@ -261,9 +264,10 @@ async def _participant_watcher():
                         except Exception:
                             continue
                 except Exception:
+                    logger.exception("VC participant poll failed for chat %s", chat_id)
                     continue
         except Exception:
-            pass
+            logger.exception("VC participant watcher cycle failed")
 
         await asyncio.sleep(4)
 

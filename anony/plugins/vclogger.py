@@ -1,8 +1,10 @@
 # Copyright (c) 2026 ZeboraX contributors.
-# Voice-chat event logging and admin activity notifications.
+# Voice-chat event logging adapted from Vanshika Music's vclogger.py.
+# Reference: https://github.com/Mysteriousbots/VANSHIKA_MUSIC
 # Custom-emoji IDs are Telegram assets; the bot owner must be eligible to use them.
 
 import asyncio
+import inspect
 from html import escape
 
 from pyrogram import enums, filters, types
@@ -15,6 +17,19 @@ EMOJI_VC = "5933749305155260825"
 EMOJI_LEAVE = "5407085262675138025"
 EMOJI_JOIN = "5219943216781995020"
 EMOJI_ADMIN = "5219899949281453881"
+
+# Match Vanshika's compatibility guard: older Pyrogram builds do not accept
+# icon_custom_emoji_id, and passing it would abort the entire log send.
+_HAS_ICON = (
+    "icon_custom_emoji_id"
+    in inspect.signature(types.InlineKeyboardButton.__init__).parameters
+)
+
+
+def _button(text: str, emoji_id: str | None = None, **kwargs):
+    if _HAS_ICON and emoji_id:
+        kwargs["icon_custom_emoji_id"] = str(emoji_id)
+    return types.InlineKeyboardButton(text=text, **kwargs)
 
 
 async def _enabled(chat_id: int) -> bool:
@@ -53,23 +68,31 @@ def _user_link(user_id: int, user=None) -> str:
     return f'<a href="tg://user?id={int(user_id)}">Telegram user</a>'
 
 
+_CHAT_LINK_CACHE = {}
+
+
 async def _vc_button(chat_id: int):
-    chat = await app.get_chat(chat_id)
-    if getattr(chat, "username", None):
-        url = f"https://t.me/{chat.username}?videochat"
-    else:
-        clean_id = str(chat_id)
-        clean_id = clean_id[4:] if clean_id.startswith("-100") else clean_id.lstrip("-")
-        url = f"https://t.me/c/{clean_id}?videochat"
+    url = _CHAT_LINK_CACHE.get(chat_id)
+    if not url:
+        chat = await app.get_chat(chat_id)
+        if getattr(chat, "username", None):
+            url = f"https://t.me/{chat.username}?videochat"
+        else:
+            clean_id = str(chat_id)
+            clean_id = clean_id[4:] if clean_id.startswith("-100") else clean_id.lstrip("-")
+            url = f"https://t.me/c/{clean_id}?videochat"
+        if len(_CHAT_LINK_CACHE) > 300:
+            _CHAT_LINK_CACHE.clear()
+        _CHAT_LINK_CACHE[chat_id] = url
+
     return types.InlineKeyboardMarkup(
-        [[types.InlineKeyboardButton(
+        [[_button(
             text="JOIN VC",
+            emoji_id=EMOJI_VC,
             url=url,
             style=enums.ButtonStyle.SUCCESS,
-            icon_custom_emoji_id=EMOJI_VC,
         )]]
     )
-
 
 async def _send_log(chat_id: int, text: str, with_button: bool = False):
     if not await _enabled(chat_id):

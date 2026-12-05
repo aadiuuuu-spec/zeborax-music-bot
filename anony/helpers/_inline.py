@@ -37,11 +37,11 @@ class Inline:
         if not remove:
             keyboard.append(
                 [
-                    self.ikb(text="▷", callback_data=f"controls resume {chat_id}", style=enums.ButtonStyle.PRIMARY),
-                    self.ikb(text="II", callback_data=f"controls pause {chat_id}", style=enums.ButtonStyle.SUCCESS),
-                    self.ikb(text="⥁", callback_data=f"controls replay {chat_id}", style=enums.ButtonStyle.PRIMARY),
-                    self.ikb(text="‣‣I", callback_data=f"controls skip {chat_id}", style=enums.ButtonStyle.SUCCESS),
-                    self.ikb(text="▢", callback_data=f"controls stop {chat_id}", style=enums.ButtonStyle.PRIMARY),
+                    self.ikb(text="▷", callback_data=f"controls resume {chat_id}", style=enums.ButtonStyle.PRIMARY, icon_custom_emoji_id="5219943216781995020"),
+                    self.ikb(text="II", callback_data=f"controls pause {chat_id}", style=enums.ButtonStyle.SUCCESS, icon_custom_emoji_id="5219672809936006424"),
+                    self.ikb(text="⥁", callback_data=f"controls replay {chat_id}", style=enums.ButtonStyle.PRIMARY, icon_custom_emoji_id="5222108309795908493"),
+                    self.ikb(text="‣‣I", callback_data=f"controls skip {chat_id}", style=enums.ButtonStyle.SUCCESS, icon_custom_emoji_id="5222148368955877900"),
+                    self.ikb(text="▢", callback_data=f"controls stop {chat_id}", style=enums.ButtonStyle.PRIMARY, icon_custom_emoji_id="5357592447557848986"),
                 ]
             )
             keyboard.append(
@@ -123,11 +123,13 @@ class Inline:
                     text="ENABLE",
                     callback_data=f"autoplay enable {chat_id}",
                     style=enums.ButtonStyle.PRIMARY,
+                    icon_custom_emoji_id="5219899949281453881",
                 ),
                 self.ikb(
                     text="DISABLE",
                     callback_data=f"autoplay disable {chat_id}",
                     style=enums.ButtonStyle.DANGER,
+                    icon_custom_emoji_id="5222400230133081714",
                 ),
             ]]
         )

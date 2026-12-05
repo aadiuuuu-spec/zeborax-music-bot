@@ -47,6 +47,12 @@ def _mention(user) -> str:
     return user.mention
 
 
+def _user_link(user_id: int, user=None) -> str:
+    if user:
+        return user.mention
+    return f'<a href="tg://user?id={int(user_id)}">Telegram user</a>'
+
+
 async def _vc_button(chat_id: int):
     chat = await app.get_chat(chat_id)
     if getattr(chat, "username", None):
@@ -101,7 +107,8 @@ async def vclogger_command(client, message: types.Message):
     emoji_id = EMOJI_ADMIN if enabled else EMOJI_LEAVE
     await message.reply_text(
         f'<blockquote><tg-emoji emoji-id="{emoji_id}">⚙️</tg-emoji> '
-        f"<b>VOICE CHAT LOGGER {state}</b></blockquote>"
+        f"<b>VOICE CHAT LOGGER {state}</b>\\n"
+        "Sends join and leave alerts to the configured log group.</blockquote>"
     )
 
 
@@ -215,8 +222,12 @@ async def _participant_watcher():
                     _VC_MEMBER_CACHE.pop(chat_id, None)
                     continue
                 try:
-                    assistant = await db.get_assistant(chat_id)
-                    participants = await assistant.get_participants(chat_id)
+                    # PyTgCalls reads the live voice-chat participant list.
+                    call_client = await db.get_assistant(chat_id)
+                    # The paired Pyrogram user session resolves profile names more
+                    # reliably than the bot account for users it has never seen.
+                    user_client = await db.get_client(chat_id)
+                    participants = await call_client.get_participants(chat_id)
                     current_ids = {
                         int(participant.user_id)
                         for participant in (participants or [])
@@ -231,38 +242,50 @@ async def _participant_watcher():
 
                     for user_id in list(current_ids - previous_ids)[:5]:
                         try:
-                            user = await app.get_users(user_id)
-                            member = await app.get_chat_member(chat_id, user_id)
-                            role = (
-                                "ADMIN" if member.status == enums.ChatMemberStatus.ADMINISTRATOR
-                                else "OWNER" if member.status == enums.ChatMemberStatus.OWNER
-                                else "MEMBER"
-                            )
+                            user = None
+                            role = "MEMBER"
+                            try:
+                                user = await user_client.get_users(user_id)
+                            except Exception:
+                                pass
+                            try:
+                                member = await user_client.get_chat_member(chat_id, user_id)
+                                role = (
+                                    "OWNER" if member.status == enums.ChatMemberStatus.OWNER
+                                    else "ADMIN" if member.status == enums.ChatMemberStatus.ADMINISTRATOR
+                                    else "MEMBER"
+                                )
+                            except Exception:
+                                pass
                             await _send_log(
                                 chat_id,
-                                f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
-                                "<b>JOINED VOICE CHAT</b>\\n"
-                                f"<b>USER:</b> {_mention(user)}\\n"
-                                f"<b>ID:</b> <code>{user_id}</code>\\n"
-                                f"<b>AUTH:</b> {role}",
+                                f'<tg-emoji emoji-id="{EMOJI_JOIN}">🟢</tg-emoji> '
+                                "<b>#JoinedVc</b>\\n"
+                                f"ⓘ <b>USER</b> — {_user_link(user_id, user)}\\n"
+                                f"ⓘ <b>USER ID</b> — <code>{user_id}</code>\\n"
+                                f"ⓘ <b>AUTH</b> — {role}",
                                 with_button=True,
                             )
                         except Exception:
-                            continue
+                            logger.exception("Failed to log VC join for user %s in chat %s", user_id, chat_id)
 
                     for user_id in list(previous_ids - current_ids)[:5]:
                         try:
-                            user = await app.get_users(user_id)
+                            user = None
+                            try:
+                                user = await user_client.get_users(user_id)
+                            except Exception:
+                                pass
                             await _send_log(
                                 chat_id,
                                 f'<tg-emoji emoji-id="{EMOJI_LEAVE}">🌙</tg-emoji> '
-                                "<b>LEFT VOICE CHAT</b>\\n"
-                                f"<b>USER:</b> {_mention(user)}\\n"
-                                f"<b>ID:</b> <code>{user_id}</code>",
+                                "<b>#LeftVc</b>\\n"
+                                f"ⓘ <b>USER</b> — {_user_link(user_id, user)}\\n"
+                                f"ⓘ <b>USER ID</b> — <code>{user_id}</code>",
                                 with_button=True,
                             )
                         except Exception:
-                            continue
+                            logger.exception("Failed to log VC leave for user %s in chat %s", user_id, chat_id)
                 except Exception:
                     logger.exception("VC participant poll failed for chat %s", chat_id)
                     continue

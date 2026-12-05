@@ -298,7 +298,10 @@ async def _participant_watcher():
                     _VC_MEMBER_CACHE.pop(chat_id, None)
                     continue
                 try:
-                    assistant = await db.get_assistant(chat_id)
+                    # get_assistant() returns a PyTgCalls streaming client, which does not
+                    # expose the participant-list API. Vanshika's watcher uses the
+                    # assigned Pyrogram/Kurigram assistant client instead.
+                    assistant = await db.get_client(chat_id)
                     participants = await assistant.get_participants(chat_id)
                     current_ids = {
                         int(participant.user_id)

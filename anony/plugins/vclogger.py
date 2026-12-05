@@ -108,13 +108,26 @@ async def _vc_markup(chat_id: int, style=None):
     ]])
 
 
+async def _delete_event_later(message: types.Message):
+    """Delete a VC event alert after 10 seconds without blocking the watcher."""
+    try:
+        await asyncio.sleep(10)
+        await message.delete()
+    except Exception:
+        # The message may already be deleted or the bot may have lost permission.
+        pass
+
+
 async def _send_event(chat_id: int, text: str, join_button: bool = False):
-    # Vanshika posts VC events in the group being monitored, not LOGGER_ID.
+    # Post VC events in the monitored group, then remove them after 10 seconds.
     if not await _enabled(chat_id):
         return
     try:
         markup = await _vc_markup(chat_id) if join_button else None
-        await app.send_message(chat_id, text, reply_markup=markup)
+        sent = await app.send_message(chat_id, text, reply_markup=markup)
+        task = asyncio.create_task(_delete_event_later(sent))
+        tasks.append(task)
+        task.add_done_callback(lambda done: tasks.remove(done) if done in tasks else None)
     except Exception:
         logger.exception("VC logger could not post event in group %s", chat_id)
 

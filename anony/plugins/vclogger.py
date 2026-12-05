@@ -1,32 +1,38 @@
 # Copyright (c) 2026 ZeboraX contributors.
-# Voice-chat event logging adapted from Vanshika Music's vclogger.py.
+# VC logger design and event flow adapted from Vanshika Music.
 # Reference: https://github.com/Mysteriousbots/VANSHIKA_MUSIC
-# Custom-emoji IDs are Telegram assets; the bot owner must be eligible to use them.
 
 import asyncio
 import inspect
-from html import escape
 
 from pyrogram import enums, filters, types
 
-from anony import app, config, db, logger, tasks, userbot
+from anony import app, db, logger, tasks, userbot
 
 
-# Telegram custom emoji IDs used by the reference design.
 EMOJI_VC = "5933749305155260825"
 EMOJI_LEAVE = "5407085262675138025"
 EMOJI_JOIN = "5219943216781995020"
 EMOJI_ADMIN = "5219899949281453881"
+EMOJI_ON = "5084979757905347540"
+EMOJI_OFF = "5927022501606460935"
+EMOJI_CLOSE = "5122933683820430249"
 
-# Match Vanshika's compatibility guard: older Pyrogram builds do not accept
-# icon_custom_emoji_id, and passing it would abort the entire log send.
+_SMALL_CAPS = str.maketrans({
+    "a": "ᴀ", "b": "ʙ", "c": "ᴄ", "d": "ᴅ", "e": "ᴇ",
+    "f": "ꜰ", "g": "ɢ", "h": "ʜ", "i": "ɪ", "j": "ᴊ",
+    "k": "ᴋ", "l": "ʟ", "m": "ᴍ", "n": "ɴ", "o": "ᴏ",
+    "p": "ᴘ", "q": "ǫ", "r": "ʀ", "s": "s", "t": "ᴛ",
+    "u": "ᴜ", "v": "ᴠ", "w": "ᴡ", "x": "x", "y": "ʏ", "z": "ᴢ",
+})
+
 _HAS_ICON = (
     "icon_custom_emoji_id"
     in inspect.signature(types.InlineKeyboardButton.__init__).parameters
 )
 
 
-def _button(text: str, emoji_id: str | None = None, **kwargs):
+def _btn(text, emoji_id=None, **kwargs):
     if _HAS_ICON and emoji_id:
         kwargs["icon_custom_emoji_id"] = str(emoji_id)
     return types.InlineKeyboardButton(text=text, **kwargs)
@@ -56,22 +62,33 @@ async def _is_admin(client, chat_id: int, user_id: int) -> bool:
         return False
 
 
-def _mention(user) -> str:
-    if not user:
-        return "Unknown"
-    return user.mention
+def _vclog_text(enabled: bool) -> str:
+    status = "ᴇɴᴀʙʟᴇᴅ" if enabled else "ᴅɪsᴀʙʟᴇᴅ"
+    return (
+        f'<blockquote><tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
+        "<b>ᴠᴄ ʟᴏɢɢᴇʀ</b>\n\n"
+        "sᴇɴᴅs ᴀʟᴇʀᴛs ᴡʜᴇɴ ᴍᴇᴍʙᴇʀs ᴊᴏɪɴ ᴏʀ ʟᴇᴀᴠᴇ ᴛʜᴇ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ.\n\n"
+        f"<b>• sᴛᴀᴛᴜs :</b> <code>{status}</code></blockquote>"
+    )
 
 
-def _user_link(user_id: int, user=None) -> str:
-    if user:
-        return user.mention
-    return f'<a href="tg://user?id={int(user_id)}">Telegram user</a>'
+def _vclog_markup(chat_id: int, enabled: bool):
+    return types.InlineKeyboardMarkup([
+        [_btn(
+            "ᴠᴄ ʟᴏɢɢᴇʀ : ᴏɴ" if enabled else "ᴠᴄ ʟᴏɢɢᴇʀ : ᴏꜰꜰ",
+            EMOJI_ON if enabled else EMOJI_OFF,
+            callback_data=f"vclog_toggle|{chat_id}",
+            style=enums.ButtonStyle.SUCCESS if enabled else enums.ButtonStyle.DANGER,
+        )],
+        [_btn("ᴄʟᴏsᴇ", EMOJI_CLOSE, callback_data="close",
+              style=enums.ButtonStyle.DEFAULT)],
+    ])
 
 
 _CHAT_LINK_CACHE = {}
 
 
-async def _vc_button(chat_id: int):
+async def _vc_markup(chat_id: int, style=None):
     url = _CHAT_LINK_CACHE.get(chat_id)
     if not url:
         chat = await app.get_chat(chat_id)
@@ -85,31 +102,40 @@ async def _vc_button(chat_id: int):
             _CHAT_LINK_CACHE.clear()
         _CHAT_LINK_CACHE[chat_id] = url
 
-    return types.InlineKeyboardMarkup(
-        [[_button(
-            text="JOIN VC",
-            emoji_id=EMOJI_VC,
-            url=url,
-            style=enums.ButtonStyle.SUCCESS,
-        )]]
-    )
+    return types.InlineKeyboardMarkup([[
+        _btn("ᴊᴏɪɴ ᴠᴄ", EMOJI_VC, url=url,
+             style=style or enums.ButtonStyle.SUCCESS)
+    ]])
 
-async def _send_log(chat_id: int, text: str, with_button: bool = False):
+
+async def _send_event(chat_id: int, text: str, join_button: bool = False):
+    # Vanshika posts VC events in the group being monitored, not LOGGER_ID.
     if not await _enabled(chat_id):
         return
     try:
-        markup = await _vc_button(chat_id) if with_button else None
-        chat = await app.get_chat(chat_id)
-        heading = escape(chat.title or str(chat_id))
-        await app.send_message(
-            config.LOGGER_ID,
-            f"<blockquote><b>{heading}</b> · <code>{chat_id}</code></blockquote>\n{text}",
-            reply_markup=markup,
-        )
+        markup = await _vc_markup(chat_id) if join_button else None
+        await app.send_message(chat_id, text, reply_markup=markup)
     except Exception:
-        # Keep playback alive, but expose the actual logger failure in Railway logs.
-        logger.exception("VC logger failed to send a log for chat %s", chat_id)
-        return
+        logger.exception("VC logger could not post event in group %s", chat_id)
+
+
+async def _get_user_meta(chat_id: int, user_id: int):
+    try:
+        user = await app.get_users(int(user_id))
+        mention = user.mention
+    except Exception:
+        mention = f'<a href="tg://user?id={int(user_id)}">ᴜsᴇʀ</a>'
+
+    role = "ᴍᴇᴍʙᴇʀ"
+    try:
+        member = await app.get_chat_member(chat_id, int(user_id))
+        if member.status == enums.ChatMemberStatus.OWNER:
+            role = "ᴏᴡɴᴇʀ"
+        elif member.status == enums.ChatMemberStatus.ADMINISTRATOR:
+            role = "ᴀᴅᴍɪɴ"
+    except Exception:
+        pass
+    return mention, role
 
 
 @app.on_message(filters.command(["vclogger", "vclog"]) & filters.group & ~app.bl_users)
@@ -117,56 +143,89 @@ async def vclogger_command(client, message: types.Message):
     if not message.from_user or not await _is_admin(
         client, message.chat.id, message.from_user.id
     ):
-        return await message.reply_text("Only group admins can change VC logger settings.")
-
-    if len(message.command) != 2 or message.command[1].lower() not in ("on", "off"):
         return await message.reply_text(
-            f"Usage:\n/vclogger@{app.username} on\n/vclogger@{app.username} off"
+            "<blockquote><b>ᴏɴʟʏ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴄᴀɴ ᴄʜᴀɴɢᴇ ᴠᴄ ʟᴏɢɢᴇʀ.</b></blockquote>"
         )
 
-    enabled = message.command[1].lower() == "on"
-    await _set_enabled(message.chat.id, enabled)
-    state = "ENABLED" if enabled else "DISABLED"
-    emoji_id = EMOJI_ADMIN if enabled else EMOJI_LEAVE
+    chat_id = message.chat.id
+    if len(message.command) >= 2:
+        arg = message.command[1].strip().lower()
+        if arg in ("on", "enable"):
+            enabled = True
+        elif arg in ("off", "disable"):
+            enabled = False
+        else:
+            enabled = await _enabled(chat_id)
+    else:
+        enabled = await _enabled(chat_id)
+
+    if len(message.command) >= 2 and message.command[1].strip().lower() in (
+        "on", "enable", "off", "disable"
+    ):
+        await _set_enabled(chat_id, enabled)
+
     await message.reply_text(
-        f'<blockquote><tg-emoji emoji-id="{emoji_id}">⚙️</tg-emoji> '
-        f"<b>VOICE CHAT LOGGER {state}</b>\\n"
-        "Sends join and leave alerts to the configured log group.</blockquote>"
+        _vclog_text(enabled),
+        reply_markup=_vclog_markup(chat_id, enabled),
     )
+
+
+@app.on_callback_query(filters.regex(r"^vclog_toggle\|") & ~app.bl_users)
+async def vclog_toggle_callback(client, query: types.CallbackQuery):
+    try:
+        chat_id = int(query.data.split("|", 1)[1])
+    except (ValueError, IndexError):
+        return await query.answer("Invalid logger setting.", show_alert=True)
+
+    if not query.from_user or not await _is_admin(app, chat_id, query.from_user.id):
+        return await query.answer("ᴏɴʟʏ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴄᴀɴ ᴛᴏɢɢʟᴇ ᴛʜɪs.", show_alert=True)
+
+    enabled = not await _enabled(chat_id)
+    await _set_enabled(chat_id, enabled)
+    await query.answer("ᴠᴄ ʟᴏɢɢᴇʀ : ᴏɴ" if enabled else "ᴠᴄ ʟᴏɢɢᴇʀ : ᴏꜰꜰ")
+    try:
+        await query.message.edit_text(
+            _vclog_text(enabled),
+            reply_markup=_vclog_markup(chat_id, enabled),
+        )
+    except Exception:
+        logger.exception("Could not update VC logger settings card in %s", chat_id)
 
 
 @app.on_message(filters.video_chat_started & filters.group)
 async def vc_started_handler(_, message: types.Message):
-    await _send_log(
+    await _send_event(
         message.chat.id,
-        f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> <b>VOICE CHAT STARTED</b>',
-        with_button=True,
+        f'<blockquote><tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
+        "<b>ᴠᴏɪᴄᴇ ᴄʜᴀᴛ sᴛᴀʀᴛᴇᴅ</b></blockquote>",
+        join_button=True,
     )
 
 
 @app.on_message(filters.video_chat_ended & filters.group)
 async def vc_ended_handler(_, message: types.Message):
-    await _send_log(
+    _VC_MEMBER_CACHE.pop(message.chat.id, None)
+    await _send_event(
         message.chat.id,
-        f'<tg-emoji emoji-id="{EMOJI_LEAVE}">🌙</tg-emoji> <b>VOICE CHAT ENDED</b>',
+        f'<blockquote><tg-emoji emoji-id="{EMOJI_LEAVE}">🌙</tg-emoji> '
+        "<b>ᴠᴏɪᴄᴇ ᴄʜᴀᴛ ᴇɴᴅᴇᴅ</b></blockquote>",
     )
 
 
 @app.on_message(filters.video_chat_members_invited & filters.group)
 async def vc_invited_handler(_, message: types.Message):
-    if not message.video_chat_members_invited:
+    if not await _enabled(message.chat.id) or not message.video_chat_members_invited:
         return
     users = message.video_chat_members_invited.users or []
     if not users:
         return
-    invited = ", ".join(_mention(user) for user in users[:10])
-    await _send_log(
+    inviter = message.from_user.mention if message.from_user else "ᴀᴅᴍɪɴ"
+    invited = ", ".join(user.mention for user in users[:5])
+    await _send_event(
         message.chat.id,
-        f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
-        f"<b>VOICE CHAT INVITATION</b>\n"
-        f"<b>Invited by:</b> {_mention(message.from_user)}\n"
-        f"<b>Users:</b> {invited}",
-        with_button=True,
+        f'<blockquote><tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
+        f"<b>{inviter}</b> ɪɴᴠɪᴛᴇᴅ <b>{invited}</b> ᴛᴏ ᴠᴄ.</blockquote>",
+        join_button=True,
     )
 
 
@@ -175,55 +234,49 @@ async def member_activity_logger(_, update: types.ChatMemberUpdated):
     chat_id = update.chat.id
     if not await _enabled(chat_id):
         return
-
-    old = update.old_chat_member
-    new = update.new_chat_member
+    old, new = update.old_chat_member, update.new_chat_member
     if not old or not new:
         return
-
-    old_status = old.status
-    new_status = new.status
+    old_status, new_status = old.status, new.status
     old_privileges = getattr(old, "privileges", None)
     new_privileges = getattr(new, "privileges", None)
-    privileges_changed = old_privileges != new_privileges
-    if old_status == new_status and not privileges_changed:
+    if old_status == new_status and old_privileges == new_privileges:
         return
 
     subject = new.user or old.user
     actor = update.from_user
-    if old_status == new_status and privileges_changed:
-        action = "ADMIN PRIVILEGES UPDATED"
+    if old_status == new_status:
+        action = "ᴀᴅᴍɪɴ ᴘʀɪᴠɪʟᴇɢᴇs ᴜᴘᴅᴀᴛᴇᴅ"
     elif new_status == enums.ChatMemberStatus.ADMINISTRATOR:
-        action = "PROMOTED TO ADMIN"
+        action = "ᴘʀᴏᴍᴏᴛᴇᴅ ᴛᴏ ᴀᴅᴍɪɴ"
     elif old_status == enums.ChatMemberStatus.ADMINISTRATOR:
-        action = "ADMIN PRIVILEGES REMOVED"
+        action = "ᴀᴅᴍɪɴ ᴘʀɪᴠɪʟᴇɢᴇs ʀᴇᴍᴏᴠᴇᴅ"
     elif new_status == enums.ChatMemberStatus.BANNED:
-        action = "BANNED"
+        action = "ʙᴀɴɴᴇᴅ"
     elif old_status == enums.ChatMemberStatus.BANNED:
-        action = "UNBANNED"
+        action = "ᴜɴʙᴀɴɴᴇᴅ"
     elif new_status == enums.ChatMemberStatus.RESTRICTED:
-        action = "RESTRICTED / MUTED"
+        action = "ʀᴇsᴛʀɪᴄᴛᴇᴅ / ᴍᴜᴛᴇᴅ"
     elif old_status == enums.ChatMemberStatus.RESTRICTED:
-        action = "RESTRICTIONS REMOVED"
+        action = "ʀᴇsᴛʀɪᴄᴛɪᴏɴs ʀᴇᴍᴏᴠᴇᴅ"
     elif new_status == enums.ChatMemberStatus.LEFT:
-        action = "LEFT GROUP"
-    elif old_status in (enums.ChatMemberStatus.LEFT, enums.ChatMemberStatus.BANNED):
-        action = "JOINED GROUP"
+        action = "ʟᴇꜰᴛ ɢʀᴏᴜᴘ"
     else:
-        action = f"MEMBER STATUS: {old_status} → {new_status}"
+        action = "ᴍᴇᴍʙᴇʀ sᴛᴀᴛᴜs ᴜᴘᴅᴀᴛᴇᴅ"
 
-    await _send_log(
+    user_name = subject.mention if subject else "ᴜɴᴋɴᴏᴡɴ"
+    user_id = subject.id if subject else 0
+    by = actor.mention if actor else "ᴜɴᴋɴᴏᴡɴ"
+    await _send_event(
         chat_id,
-        f'<tg-emoji emoji-id="{EMOJI_ADMIN}">🛡️</tg-emoji> '
-        f"<b>{escape(action)}</b>\n"
-        f"<b>User:</b> {_mention(subject)}\n"
-        f"<b>User ID:</b> <code>{subject.id if subject else 'unknown'}</code>\n"
-        f"<b>By:</b> {_mention(actor)}",
+        f'<blockquote><tg-emoji emoji-id="{EMOJI_ADMIN}">🛡️</tg-emoji> '
+        f"<b>{action}</b>\n\n"
+        f"<b>• ᴜsᴇʀ :</b> {user_name}\n"
+        f"<b>• ɪᴅ :</b> <code>{user_id}</code>\n"
+        f"<b>• ʙʏ :</b> {by}</blockquote>",
     )
 
 
-# Poll PyTgCalls participant lists only for voice chats where ZeboraX is active.
-# First poll establishes a baseline; later polls emit join/leave notifications.
 _VC_MEMBER_CACHE = {}
 
 
@@ -245,12 +298,8 @@ async def _participant_watcher():
                     _VC_MEMBER_CACHE.pop(chat_id, None)
                     continue
                 try:
-                    # PyTgCalls reads the live voice-chat participant list.
-                    call_client = await db.get_assistant(chat_id)
-                    # The paired Pyrogram user session resolves profile names more
-                    # reliably than the bot account for users it has never seen.
-                    user_client = await db.get_client(chat_id)
-                    participants = await call_client.get_participants(chat_id)
+                    assistant = await db.get_assistant(chat_id)
+                    participants = await assistant.get_participants(chat_id)
                     current_ids = {
                         int(participant.user_id)
                         for participant in (participants or [])
@@ -264,54 +313,29 @@ async def _participant_watcher():
                         continue
 
                     for user_id in list(current_ids - previous_ids)[:5]:
-                        try:
-                            user = None
-                            role = "MEMBER"
-                            try:
-                                user = await user_client.get_users(user_id)
-                            except Exception:
-                                pass
-                            try:
-                                member = await user_client.get_chat_member(chat_id, user_id)
-                                role = (
-                                    "OWNER" if member.status == enums.ChatMemberStatus.OWNER
-                                    else "ADMIN" if member.status == enums.ChatMemberStatus.ADMINISTRATOR
-                                    else "MEMBER"
-                                )
-                            except Exception:
-                                pass
-                            await _send_log(
-                                chat_id,
-                                f'<tg-emoji emoji-id="{EMOJI_JOIN}">🟢</tg-emoji> '
-                                "<b>#JoinedVc</b>\\n"
-                                f"ⓘ <b>USER</b> — {_user_link(user_id, user)}\\n"
-                                f"ⓘ <b>USER ID</b> — <code>{user_id}</code>\\n"
-                                f"ⓘ <b>AUTH</b> — {role}",
-                                with_button=True,
-                            )
-                        except Exception:
-                            logger.exception("Failed to log VC join for user %s in chat %s", user_id, chat_id)
+                        mention, role = await _get_user_meta(chat_id, user_id)
+                        await _send_event(
+                            chat_id,
+                            f'<blockquote><tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
+                            "<b>ᴊᴏɪɴᴇᴅ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ</b>\n\n"
+                            f"<b>• ᴜsᴇʀ :</b> {mention}\n"
+                            f"<b>• ɪᴅ :</b> <code>{user_id}</code>\n"
+                            f"<b>• ᴀᴜᴛʜ :</b> {role}</blockquote>",
+                            join_button=True,
+                        )
 
                     for user_id in list(previous_ids - current_ids)[:5]:
-                        try:
-                            user = None
-                            try:
-                                user = await user_client.get_users(user_id)
-                            except Exception:
-                                pass
-                            await _send_log(
-                                chat_id,
-                                f'<tg-emoji emoji-id="{EMOJI_LEAVE}">🌙</tg-emoji> '
-                                "<b>#LeftVc</b>\\n"
-                                f"ⓘ <b>USER</b> — {_user_link(user_id, user)}\\n"
-                                f"ⓘ <b>USER ID</b> — <code>{user_id}</code>",
-                                with_button=True,
-                            )
-                        except Exception:
-                            logger.exception("Failed to log VC leave for user %s in chat %s", user_id, chat_id)
+                        mention, _ = await _get_user_meta(chat_id, user_id)
+                        await _send_event(
+                            chat_id,
+                            f'<blockquote><tg-emoji emoji-id="{EMOJI_LEAVE}">🌙</tg-emoji> '
+                            "<b>ʟᴇꜰᴛ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ</b>\n\n"
+                            f"<b>• ᴜsᴇʀ :</b> {mention}\n"
+                            f"<b>• ɪᴅ :</b> <code>{user_id}</code></blockquote>",
+                            join_button=True,
+                        )
                 except Exception:
-                    logger.exception("VC participant poll failed for chat %s", chat_id)
-                    continue
+                    logger.exception("VC participant watcher failed for group %s", chat_id)
         except Exception:
             logger.exception("VC participant watcher cycle failed")
 

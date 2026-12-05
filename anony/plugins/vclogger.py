@@ -302,13 +302,18 @@ async def _participant_watcher():
                     # expose the participant-list API. Vanshika's watcher uses the
                     # assigned Pyrogram/Kurigram assistant client instead.
                     assistant = await db.get_client(chat_id)
-                    participants = await assistant.get_participants(chat_id)
-                    current_ids = {
-                        int(participant.user_id)
-                        for participant in (participants or [])
-                        if getattr(participant, "user_id", None)
-                        and int(participant.user_id) not in skip_ids
-                    }
+                    # Kurigram's get_participants() lists ordinary group members.
+                    # get_call_members() is the dedicated API for live voice-chat members.
+                    current_ids = set()
+                    async for participant in assistant.get_call_members(chat_id):
+                        participant_chat = getattr(participant, "chat", None)
+                        participant_id = getattr(participant_chat, "id", None)
+                        if (
+                            participant_id
+                            and not getattr(participant, "is_left", False)
+                            and int(participant_id) not in skip_ids
+                        ):
+                            current_ids.add(int(participant_id))
 
                     previous_ids = _VC_MEMBER_CACHE.get(chat_id)
                     _VC_MEMBER_CACHE[chat_id] = current_ids

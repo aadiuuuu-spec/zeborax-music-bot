@@ -1,4 +1,4 @@
-# Copyright (c) 2026 ZeboraX contributors.
+# Copyright (c) 2026 ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪ contributors.
 # VC logger design and event flow adapted from Vanshika Music.
 # Reference: https://github.com/Mysteriousbots/VANSHIKA_MUSIC
 

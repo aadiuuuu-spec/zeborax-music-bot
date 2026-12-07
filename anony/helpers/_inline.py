@@ -92,7 +92,6 @@ class Inline:
             self.ikb(
                 text=f"{name} ({code}) {'✔️' if code == _lang else ''}",
                 callback_data=f"lang_change {code}",
-                style=enums.ButtonStyle.DANGER,
             )
             for code, name in langs.items()
         ]
@@ -123,13 +122,11 @@ class Inline:
                     text="ENABLE",
                     callback_data=f"autoplay enable {chat_id}",
                     style=enums.ButtonStyle.PRIMARY,
-                    icon_custom_emoji_id="5219899949281453881",
                 ),
                 self.ikb(
                     text="DISABLE",
                     callback_data=f"autoplay disable {chat_id}",
                     style=enums.ButtonStyle.DANGER,
-                    icon_custom_emoji_id="5222400230133081714",
                 ),
             ]]
         )

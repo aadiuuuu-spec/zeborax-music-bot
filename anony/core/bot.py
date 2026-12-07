@@ -37,8 +37,10 @@ class Bot(pyrogram.Client):
             ("stop", "Sᴛᴏᴘ ᴘʟᴀʏʙᴀᴄᴋ ᴀɴᴅ ᴄʟᴇᴀʀ ᴛʜᴇ ǫᴜᴇᴜᴇ"),
             ("queue", "Sʜᴏᴡ ᴛʜᴇ ᴄᴜʀʀᴇɴᴛ ᴍᴜsɪᴄ ǫᴜᴇᴜᴇ"),
             ("shuffle", "Sʜᴜꜰꜰʟᴇ ᴜᴘᴄᴏᴍɪɴɢ ᴛʀᴀᴄᴋs"),
-            ("clearqueue", "Cʟᴇᴀʀ ᴜᴘᴄᴏᴍɪɴɢ ǫᴜᴇᴜᴇ ᴛʀᴀᴄᴋs"),
+            ("clearqueue", "Cʟᴇᴀʀ ᴜᴘᴄᴏᴍɪɴɢ ǫᴜᴇᴜᴇᴅ ᴛʀᴀᴄᴋs"),
             ("voteskip", "Vᴏᴛᴇ ᴛᴏ sᴋɪᴘ ᴛʜᴇ ᴄᴜʀʀᴇɴᴛ ᴛʀᴀᴄᴋ"),
+            ("joinreq", "Tᴜʀɴ ᴊᴏɪɴ ʀᴇǫᴜᴇsᴛ ᴘʀɪᴠᴀᴛᴇ ᴍᴇssᴀɢᴇs ᴏɴ ᴏʀ ᴏꜰꜰ"),
+            ("vclogger", "Eɴᴀʙʟᴇ ᴏʀ ᴅɪsᴀʙʟᴇ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ ʟᴏɢɢᴇʀ"),
             ("loop", "Sᴇᴛ ᴏʀ ᴅɪsᴀʙʟᴇ ᴛʀᴀᴄᴋ ʟᴏᴏᴘɪɴɢ"),
             ("seek", "Sᴇᴇᴋ ꜰᴏʀᴡᴀʀᴅ ɪɴ ᴛʜᴇ ᴄᴜʀʀᴇɴᴛ ᴛʀᴀᴄᴋ"),
             ("seekback", "Sᴇᴇᴋ ʙᴀᴄᴋᴡᴀʀᴅ ɪɴ ᴛʜᴇ ᴄᴜʀʀᴇɴᴛ ᴛʀᴀᴄᴋ"),
@@ -46,8 +48,6 @@ class Bot(pyrogram.Client):
             ("ping", "Cʜᴇᴄᴋ ʙᴏᴛ ʀᴇsᴘᴏɴsᴇ ᴀɴᴅ sʏsᴛᴇᴍ sᴛᴀᴛᴜs"),
             ("stats", "Sʜᴏᴡ ʙᴏᴛ sᴛᴀᴛɪsᴛɪᴄs"),
             ("lang", "Cʜᴀɴɢᴇ ᴛʜᴇ ᴄʜᴀᴛ ʟᴀɴɢᴜᴀɢᴇ"),
-            ("joinreq", "Tᴜʀɴ ᴊᴏɪɴ ʀᴇǫᴜᴇsᴛ ᴘʀɪᴠᴀᴛᴇ ᴍᴇssᴀɢᴇs ᴏɴ ᴏʀ ᴏꜰꜰ"),
-            ("vclogger", "Eɴᴀʙʟᴇ ᴏʀ ᴅɪsᴀʙʟᴇ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ ʟᴏɢɢᴇʀ"),
         ]
         owner_commands = [
             ("auth", "Aᴜᴛʜᴏʀɪᴢᴇ ᴀ ᴜsᴇʀ ᴛᴏ ᴄᴏɴᴛʀᴏʟ ᴘʟᴀʏʙᴀᴄᴋ"),
@@ -95,18 +95,27 @@ class Bot(pyrogram.Client):
         Raises:
             SystemExit: If the bot fails to access the log group or is not an administrator in the logger group.
         """
-        await super().start()
+        try:
+            await super().start()
+        except Exception:
+            logger.exception(
+                "Telegram bot authorization failed. Check BOT_TOKEN, API_ID/API_HASH, "
+                "and Telegram connectivity; do not rotate credentials until the "
+                "underlying exception is identified."
+            )
+            raise
         self.id = self.me.id
         self.name = self.me.first_name
         self.username = self.me.username
         self.mention = self.me.mention
+
         await self._register_command_menu()
 
         try:
             await self.send_message(self.logger, "Bot Started")
             get = await self.get_chat_member(self.logger, self.id)
         except Exception as ex:
-            raise SystemExit(f"Bot has failed to access the log group: {self.logger}\nReason: {ex}")
+            raise SystemExit(f"Bot has failed to access the log group: {self.logger}\\nReason: {ex}")
 
         if get.status != pyrogram.enums.ChatMemberStatus.ADMINISTRATOR:
             raise SystemExit("Please promote the bot as an admin in logger group.")

@@ -1,6 +1,6 @@
 # Copyright (c) 2025 AnonymousX1025
 # Licensed under the MIT License.
-# ZeboraX dynamic YouTube music-player artwork.
+# ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪ dynamic YouTube music-player artwork.
 
 import os
 import random
@@ -118,7 +118,7 @@ class Thumbnail:
     async def generate(self, song: Track, size=SIZE) -> str:
         try:
             os.makedirs("cache", exist_ok=True)
-            output = f"cache/{song.id}_zeborax_thumb_v2.png"
+            output = f"cache/{song.id}_music_thumb_v2.png"
             if os.path.exists(output):
                 return output
 

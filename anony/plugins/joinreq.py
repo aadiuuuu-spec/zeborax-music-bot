@@ -1,5 +1,5 @@
 # Copyright (c) 2026
-# Join-request welcome DM, independently integrated for ZeboraX Music.
+# Join-request welcome DM, independently integrated for ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪.
 
 from html import escape
 

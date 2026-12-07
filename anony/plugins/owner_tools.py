@@ -1,6 +1,6 @@
 # Copyright (c) 2025 AnonymousX1025
 # Licensed under the MIT License.
-# Owner-only moderation utilities for ZeboraX Music.
+# Owner-only moderation utilities for ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪.
 
 import asyncio
 

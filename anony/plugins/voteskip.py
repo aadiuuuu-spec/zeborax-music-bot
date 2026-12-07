@@ -1,5 +1,5 @@
 # Copyright (c) 2026
-# Vote-based skip for ZeboraX Music.
+# Vote-based skip for ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪.
 
 from pyrogram import filters, types
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup

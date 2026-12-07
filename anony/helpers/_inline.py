@@ -171,7 +171,16 @@ class Inline:
     def start_key(
         self, lang: dict, private: bool = False
     ) -> types.InlineKeyboardMarkup:
-        rows = [
+        rows = []
+        if private:
+            rows.append([
+                self.ikb(
+                    text="♫ 𝖮ᴘᴇɴ 𝖬ᴜsɪᴄ 𝖠ᴘᴘ",
+                    web_app=types.WebAppInfo(url=config.MUSIC_APP_URL),
+                    style=enums.ButtonStyle.SUCCESS,
+                )
+            ])
+        rows.extend([
             [
                 self.ikb(
                     text="𝖠ᴅᴅ ᴍᴇ ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ",
@@ -187,7 +196,7 @@ class Inline:
                 self.ikb(text="𝖲ᴜᴘᴘᴏʀᴛ", url=config.SUPPORT_CHAT, style=enums.ButtonStyle.SUCCESS),
                 self.ikb(text="𝖣ᴇᴠᴇʟᴏᴘᴇʀ", url="https://t.me/II_YUTA_II", style=enums.ButtonStyle.PRIMARY),
             ],
-        ]
+        ])
         return self.ikm(rows)
 
     def yt_key(self, link: str) -> types.InlineKeyboardMarkup:

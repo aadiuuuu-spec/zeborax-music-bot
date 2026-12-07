@@ -1,7 +1,7 @@
-<h1 align="center">Available Languages in AnonXMusic</h1>
+<h1 align="center">Available Languages in ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪</h1>
 
 <p align="center">
-    Below is the list of all available translations for <strong>AnonXMusic</strong>.<br>
+    Below is the list of all available translations for <strong>˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪</strong>.<br>
     Each contributor has helped make this project accessible to users around the world.
 </p>
 
@@ -85,7 +85,7 @@
 <br>
 
 <p align="center">
-    💡 Want to help improve AnonXMusic?<br>
+    💡 Want to help improve ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪?<br>
     You can translate the strings in the <code>en.json</code> file into your language and send it to <a href=https://DevilsHeavenMF.t.me>@DevilsHeavenMF</a>,<br>
     or open a pull request to contribute your translation!
 </p>

@@ -4,6 +4,7 @@
 
 
 from collections import defaultdict, deque
+from random import shuffle
 from typing import Union
 
 from ._dataclass import Media, Track
@@ -80,29 +81,27 @@ class Queue:
         return set(self.played[chat_id])
 
     def shuffle_upcoming(self, chat_id: int) -> int:
-        """Shuffle upcoming tracks while keeping the current track first."""
-        from random import shuffle
-
-        items = list(self.queues[chat_id])
-        if len(items) <= 2:
+        """Shuffle upcoming tracks while keeping the currently playing track first."""
+        items = self.queues[chat_id]
+        if len(items) < 3:
             return 0
         current = items[0]
-        upcoming = items[1:]
+        upcoming = list(items)[1:]
         shuffle(upcoming)
-        self.queues[chat_id].clear()
-        self.queues[chat_id].append(current)
-        self.queues[chat_id].extend(upcoming)
+        items.clear()
+        items.append(current)
+        items.extend(upcoming)
         return len(upcoming)
 
     def clear_upcoming(self, chat_id: int) -> int:
-        """Clear upcoming tracks without interrupting the current track."""
+        """Remove queued tracks but keep the currently playing track untouched."""
         items = self.queues[chat_id]
         if len(items) <= 1:
             return 0
         current = items[0]
         removed = len(items) - 1
-        self.queues[chat_id].clear()
-        self.queues[chat_id].append(current)
+        items.clear()
+        items.append(current)
         return removed
 
     def clear(self, chat_id: int) -> None:

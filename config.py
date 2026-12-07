@@ -24,7 +24,7 @@ class Config:
 
         self.SUPPORT_CHAT = "https://t.me/+xbOwGbcZA-AwZDkx"
         self.SUPPORT_CHANNEL = self.SUPPORT_CHAT
-        self.BOT_NAME = "˹ᴢᴇʙᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪"
+        self.BOT_NAME = "˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪"
         self.OWNER_USERNAME = "@II_YUTA_II"
 
         self.AUTO_LEAVE: bool = getenv("AUTO_LEAVE", "False").lower() == "true"

@@ -25,6 +25,7 @@ class Config:
         self.SUPPORT_CHAT = "https://t.me/+xbOwGbcZA-AwZDkx"
         self.SUPPORT_CHANNEL = self.SUPPORT_CHAT
         self.BOT_NAME = "˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪"
+        self.MUSIC_APP_URL = "https://zebora-music-site-aadi-d894.vercel.app"
         self.OWNER_USERNAME = "@II_YUTA_II"
 
         self.AUTO_LEAVE: bool = getenv("AUTO_LEAVE", "False").lower() == "true"

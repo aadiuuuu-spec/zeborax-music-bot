@@ -126,117 +126,119 @@ class Thumbnail:
             raw_path = f"cache/{song.id}_art.jpg"
             downloaded = await self._download_art(song.thumbnail, raw_path)
 
-            if downloaded:
-                try:
-                    artwork = Image.open(raw_path).convert("RGB")
-                except (OSError, ValueError):
+            def _render():
+                if downloaded:
+                    try:
+                        artwork = Image.open(raw_path).convert("RGB")
+                    except (OSError, ValueError):
+                        artwork = _fallback_art((480, 480), accent)
+                else:
                     artwork = _fallback_art((480, 480), accent)
-            else:
-                artwork = _fallback_art((480, 480), accent)
 
-            width, height = size
-            background = ImageOps.fit(
-                artwork, (width + 160, height + 160),
-                method=Image.Resampling.LANCZOS
-            ).crop((80, 80, width + 80, height + 80))
-            background = background.filter(ImageFilter.GaussianBlur(42))
-            background = ImageEnhance.Brightness(background).enhance(0.42)
-            canvas = background.convert("RGBA")
-            canvas.alpha_composite(
-                Image.new("RGBA", size, (8, 10, 19, 145))
-            )
-
-            draw = ImageDraw.Draw(canvas)
-            draw.rectangle((0, 0, width - 1, height - 1),
-                           outline=(*accent, 255), width=12)
-
-            # Album artwork with a soft coloured halo.
-            card_x, card_y, card_size = 58, 125, 470
-            glow = Image.new("RGBA", size, (0, 0, 0, 0))
-            gd = ImageDraw.Draw(glow)
-            for spread in range(65, 5, -8):
-                gd.rounded_rectangle(
-                    (card_x-spread, card_y-spread,
-                     card_x+card_size+spread, card_y+card_size+spread),
-                    radius=58, outline=(*accent, max(8, 95-spread)),
-                    width=12
+                width, height = size
+                background = ImageOps.fit(
+                    artwork, (width + 160, height + 160),
+                    method=Image.Resampling.LANCZOS
+                ).crop((80, 80, width + 80, height + 80))
+                background = background.filter(ImageFilter.GaussianBlur(42))
+                background = ImageEnhance.Brightness(background).enhance(0.42)
+                canvas = background.convert("RGBA")
+                canvas.alpha_composite(
+                    Image.new("RGBA", size, (8, 10, 19, 145))
                 )
-            canvas.alpha_composite(glow.filter(ImageFilter.GaussianBlur(24)))
 
-            art = ImageOps.fit(
-                artwork, (card_size, card_size),
-                method=Image.Resampling.LANCZOS
-            ).convert("RGBA")
-            mask = Image.new("L", art.size, 0)
-            ImageDraw.Draw(mask).rounded_rectangle(
-                (0, 0, card_size-1, card_size-1), radius=38, fill=255
-            )
-            canvas.paste(art, (card_x, card_y), mask)
-            draw = ImageDraw.Draw(canvas)
-            draw.rounded_rectangle(
-                (card_x, card_y, card_x+card_size, card_y+card_size),
-                radius=38, outline=(*accent, 255), width=7
-            )
+                draw = ImageDraw.Draw(canvas)
+                draw.rectangle((0, 0, width - 1, height - 1),
+                               outline=(*accent, 255), width=12)
 
-            text_x = 600
-            text_width = width - text_x - 55
-            draw.text((text_x, 75), "˹ᴢᴇʙᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪",
-                      font=self.brand_font, fill=(*accent, 255))
-            draw.ellipse((1080, 83, 1097, 100), fill=(*accent, 255))
-            draw.text((1110, 76), "PLAYING", font=self.views_font,
-                      fill=(235, 240, 250, 255))
+                # Album artwork with a soft coloured halo.
+                card_x, card_y, card_size = 58, 125, 470
+                glow = Image.new("RGBA", size, (0, 0, 0, 0))
+                gd = ImageDraw.Draw(glow)
+                for spread in range(65, 5, -8):
+                    gd.rounded_rectangle(
+                        (card_x-spread, card_y-spread,
+                         card_x+card_size+spread, card_y+card_size+spread),
+                        radius=58, outline=(*accent, max(8, 95-spread)),
+                        width=12
+                    )
+                canvas.alpha_composite(glow.filter(ImageFilter.GaussianBlur(24)))
 
-            title = _fit(song.title or "Unknown Track",
-                         self.title_font, text_width)
-            artist = _fit(song.channel_name or "YouTube",
-                          self.meta_font, text_width)
-            draw.text((text_x, 205), "NOW PLAYING",
-                      font=self.views_font, fill=(*accent, 255))
-            draw.text((text_x-3, 270), title,
-                      font=self.title_font, fill=(255, 255, 255, 255))
-            draw.text((text_x, 355), f"Artist: {artist}",
-                      font=self.meta_font, fill=(215, 220, 230, 255))
-            draw.text((text_x, 410), _views(song.view_count),
-                      font=self.views_font, fill=(165, 175, 190, 255))
-
-            # Equalizer motif.
-            heights = [25, 48, 35, 72, 42, 86, 31, 62, 40, 75, 28, 55]
-            bar_x = text_x
-            for bar_height in heights:
+                art = ImageOps.fit(
+                    artwork, (card_size, card_size),
+                    method=Image.Resampling.LANCZOS
+                ).convert("RGBA")
+                mask = Image.new("L", art.size, 0)
+                ImageDraw.Draw(mask).rounded_rectangle(
+                    (0, 0, card_size-1, card_size-1), radius=38, fill=255
+                )
+                canvas.paste(art, (card_x, card_y), mask)
+                draw = ImageDraw.Draw(canvas)
                 draw.rounded_rectangle(
-                    (bar_x, 500-bar_height//2, bar_x+12, 500+bar_height//2),
-                    radius=6, fill=(*accent, 235)
+                    (card_x, card_y, card_x+card_size, card_y+card_size),
+                    radius=38, outline=(*accent, 255), width=7
                 )
-                bar_x += 24
 
-            # Playback line: starts at a visible 70% preview, matching the
-            # reference artwork; this is decorative, not a live seek position.
-            bar_left, bar_top, bar_width, bar_height = text_x, 575, text_width, 10
-            draw.rounded_rectangle(
-                (bar_left, bar_top, bar_left+bar_width, bar_top+bar_height),
-                radius=6, fill=(90, 95, 110, 220)
-            )
-            filled = int(bar_width * 0.70)
-            draw.rounded_rectangle(
-                (bar_left, bar_top, bar_left+filled, bar_top+bar_height),
-                radius=6, fill=(*accent, 255)
-            )
-            draw.ellipse(
-                (bar_left+filled-8, bar_top-5, bar_left+filled+8, bar_top+15),
-                fill=(255, 255, 255, 255)
-            )
-            draw.text((bar_left, 610), "NOW",
-                      font=self.time_font, fill=(195, 205, 218, 255))
-            duration = str(song.duration or "LIVE")
-            duration_width = self.time_font.getlength(duration)
-            draw.text((bar_left+bar_width-duration_width, 610), duration,
-                      font=self.time_font, fill=(195, 205, 218, 255))
-            draw.text((58, 635), "♪  MUSIC FOR YOUR MOMENT",
-                      font=self.views_font, fill=(195, 205, 218, 255))
+                text_x = 600
+                text_width = width - text_x - 55
+                draw.text((text_x, 75), "˹ᴢᴇʙᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪",
+                          font=self.brand_font, fill=(*accent, 255))
+                draw.ellipse((1080, 83, 1097, 100), fill=(*accent, 255))
+                draw.text((1110, 76), "PLAYING", font=self.views_font,
+                          fill=(235, 240, 250, 255))
 
-            canvas.convert("RGB").save(output, "PNG", optimize=True)
-            if os.path.exists(raw_path):
-                os.remove(raw_path)
-            return output
+                title = _fit(song.title or "Unknown Track",
+                             self.title_font, text_width)
+                artist = _fit(song.channel_name or "YouTube",
+                              self.meta_font, text_width)
+                draw.text((text_x, 205), "NOW PLAYING",
+                          font=self.views_font, fill=(*accent, 255))
+                draw.text((text_x-3, 270), title,
+                          font=self.title_font, fill=(255, 255, 255, 255))
+                draw.text((text_x, 355), f"Artist: {artist}",
+                          font=self.meta_font, fill=(215, 220, 230, 255))
+                draw.text((text_x, 410), _views(song.view_count),
+                          font=self.views_font, fill=(165, 175, 190, 255))
+
+                # Equalizer motif.
+                heights = [25, 48, 35, 72, 42, 86, 31, 62, 40, 75, 28, 55]
+                bar_x = text_x
+                for bar_height in heights:
+                    draw.rounded_rectangle(
+                        (bar_x, 500-bar_height//2, bar_x+12, 500+bar_height//2),
+                        radius=6, fill=(*accent, 235)
+                    )
+                    bar_x += 24
+
+                # Playback line: starts at a visible 70% preview, matching the
+                # reference artwork; this is decorative, not a live seek position.
+                bar_left, bar_top, bar_width, bar_height = text_x, 575, text_width, 10
+                draw.rounded_rectangle(
+                    (bar_left, bar_top, bar_left+bar_width, bar_top+bar_height),
+                    radius=6, fill=(90, 95, 110, 220)
+                )
+                filled = int(bar_width * 0.70)
+                draw.rounded_rectangle(
+                    (bar_left, bar_top, bar_left+filled, bar_top+bar_height),
+                    radius=6, fill=(*accent, 255)
+                )
+                draw.ellipse(
+                    (bar_left+filled-8, bar_top-5, bar_left+filled+8, bar_top+15),
+                    fill=(255, 255, 255, 255)
+                )
+                draw.text((bar_left, 610), "NOW",
+                          font=self.time_font, fill=(195, 205, 218, 255))
+                duration = str(song.duration or "LIVE")
+                duration_width = self.time_font.getlength(duration)
+                draw.text((bar_left+bar_width-duration_width, 610), duration,
+                          font=self.time_font, fill=(195, 205, 218, 255))
+                draw.text((58, 635), "♪  MUSIC FOR YOUR MOMENT",
+                          font=self.views_font, fill=(195, 205, 218, 255))
+
+                canvas.convert("RGB").save(output, "PNG", optimize=True)
+                if os.path.exists(raw_path):
+                    os.remove(raw_path)
+                return output
+            return await asyncio.to_thread(_render)
         except Exception:
             return config.DEFAULT_THUMB

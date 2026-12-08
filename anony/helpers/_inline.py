@@ -35,18 +35,44 @@ class Inline:
             )
 
         if not remove:
-            keyboard.append(
+            keyboard.extend([
                 [
-                    self.ikb(text="▷", callback_data=f"controls resume {chat_id}", style=enums.ButtonStyle.PRIMARY, icon_custom_emoji_id="5219943216781995020"),
-                    self.ikb(text="II", callback_data=f"controls pause {chat_id}", style=enums.ButtonStyle.SUCCESS, icon_custom_emoji_id="5219672809936006424"),
-                    self.ikb(text="⥁", callback_data=f"controls replay {chat_id}", style=enums.ButtonStyle.PRIMARY, icon_custom_emoji_id="5222108309795908493"),
-                    self.ikb(text="‣‣I", callback_data=f"controls skip {chat_id}", style=enums.ButtonStyle.SUCCESS, icon_custom_emoji_id="5222148368955877900"),
-                    self.ikb(text="▢", callback_data=f"controls stop {chat_id}", style=enums.ButtonStyle.PRIMARY, icon_custom_emoji_id="5357592447557848986"),
-                ]
-            )
-            keyboard.append(
-                [self.ikb(text="𝖢ᴏᴍᴍᴀɴᴅs", callback_data="help", style=enums.ButtonStyle.SUCCESS)]
-            )
+                    self.ikb(
+                        text="⏮ Replay",
+                        callback_data=f"controls replay {chat_id}",
+                        style=enums.ButtonStyle.PRIMARY,
+                    ),
+                    self.ikb(
+                        text="⏸ Pause",
+                        callback_data=f"controls pause {chat_id}",
+                        style=enums.ButtonStyle.SUCCESS,
+                    ),
+                    self.ikb(
+                        text="▶ Resume",
+                        callback_data=f"controls resume {chat_id}",
+                        style=enums.ButtonStyle.PRIMARY,
+                    ),
+                ],
+                [
+                    self.ikb(
+                        text="⏭ Skip",
+                        callback_data=f"controls skip {chat_id}",
+                        style=enums.ButtonStyle.SUCCESS,
+                    ),
+                    self.ikb(
+                        text="⏹ Stop",
+                        callback_data=f"controls stop {chat_id}",
+                        style=enums.ButtonStyle.DANGER,
+                    ),
+                ],
+                [
+                    self.ikb(
+                        text="⌘ Commands",
+                        callback_data="help",
+                        style=enums.ButtonStyle.PRIMARY,
+                    )
+                ],
+            ])
         return self.ikm(keyboard)
 
     def help_markup(

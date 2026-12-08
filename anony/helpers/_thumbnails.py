@@ -119,7 +119,7 @@ class Thumbnail:
     async def generate(self, song: Track, size=SIZE) -> str:
         try:
             os.makedirs("cache", exist_ok=True)
-            output = f"cache/{song.id}_music_thumb_v4.png"
+            output = f"cache/{song.id}_music_thumb_v5.png"
             if os.path.exists(output):
                 return output
 

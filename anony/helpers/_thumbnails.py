@@ -119,7 +119,7 @@ class Thumbnail:
     async def generate(self, song: Track, size=SIZE) -> str:
         try:
             os.makedirs("cache", exist_ok=True)
-            output = f"cache/{song.id}_music_thumb_v3.png"
+            output = f"cache/{song.id}_music_thumb_v4.png"
             if os.path.exists(output):
                 return output
 
@@ -182,7 +182,7 @@ class Thumbnail:
 
                 text_x = 600
                 text_width = width - text_x - 55
-                draw.text((text_x, 75), "˹ᴢᴇʙᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪",
+                draw.text((text_x, 75), "˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪",
                           font=self.brand_font, fill=(*accent, 255))
                 draw.ellipse((1080, 83, 1097, 100), fill=(*accent, 255))
                 draw.text((1110, 76), "PLAYING", font=self.views_font,

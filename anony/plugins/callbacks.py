@@ -131,15 +131,22 @@ async def _controls(_, query: types.CallbackQuery):
         pass
 
 
-@app.on_callback_query(filters.regex(r"^autoplay (enable|disable) ") & ~app.bl_users)
+@app.on_callback_query(filters.regex(r"^autoplay (enable|disable|toggle) ") & ~app.bl_users)
 @lang.language()
 @can_manage_vc
 async def _autoplay_toggle(_, query: types.CallbackQuery):
     action, chat_id = query.data.split()[1:]
     chat_id = int(chat_id)
-    enabled = action == "enable"
+    enabled = not await db.get_autoplay(chat_id) if action == "toggle" else action == "enable"
     await db.set_autoplay(chat_id, enabled)
     status = "ᴇɴᴀʙʟᴇᴅ" if enabled else "ᴅɪsᴀʙʟᴇᴅ"
+    if action == "toggle":
+        await query.answer("Autoplay enabled" if enabled else "Autoplay disabled", show_alert=True)
+        try:
+            await query.edit_message_reply_markup(reply_markup=buttons.controls(chat_id))
+        except Exception:
+            pass
+        return
     text = (
         "<blockquote>⚡ <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴇᴛᴛɪɴɢs</b>\n\n"
         f"ᴀᴜᴛᴏᴘʟᴀʏ ɪs ᴄᴜʀʀᴇɴᴛʟʏ <b>{status}</b>."

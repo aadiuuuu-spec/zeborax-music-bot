@@ -80,7 +80,7 @@ class YouTube:
     async def search(self, query: str, m_id: int, video: bool = False) -> Track | None:
         try:
             _search = VideosSearch(query, limit=1, with_live=False)
-            results = await _search.next()
+            results = await asyncio.wait_for(_search.next(), timeout=8)
         except Exception:
             return None
         if results and results["result"]:
@@ -273,7 +273,7 @@ class YouTube:
     async def playlist(self, limit: int, user: str, url: str, video: bool) -> list[Track | None]:
         tracks = []
         try:
-            plist = await Playlist.get(url)
+            plist = await asyncio.wait_for(Playlist.get(url), timeout=8)
             for data in plist["videos"][:limit]:
                 track = Track(
                     id=data.get("id"),

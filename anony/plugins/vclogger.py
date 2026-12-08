@@ -291,6 +291,7 @@ async def member_activity_logger(_, update: types.ChatMemberUpdated):
 
 
 _VC_MEMBER_CACHE = {}
+_VC_WATCH_DISABLED = set()
 
 
 async def _participant_watcher():
@@ -307,6 +308,8 @@ async def _participant_watcher():
                     skip_ids.add(int(assistant_client.id))
 
             for chat_id in active_chat_ids:
+                if chat_id in _VC_WATCH_DISABLED:
+                    continue
                 if not await _enabled(chat_id):
                     _VC_MEMBER_CACHE.pop(chat_id, None)
                     continue
@@ -355,7 +358,20 @@ async def _participant_watcher():
                             f"<b>• ɪᴅ :</b> <code>{user_id}</code></blockquote>",
                             join_button=True,
                         )
-                except Exception:
+                except Exception as error:
+                    # Telegram invalidates a user session when the same auth key
+                    # is active in multiple processes. Retrying every 4 seconds
+                    # only creates noise and more failing RPCs; pause this
+                    # group's watcher until the service is restarted.
+                    if type(error).__name__ == "AuthKeyDuplicated":
+                        _VC_WATCH_DISABLED.add(chat_id)
+                        _VC_MEMBER_CACHE.pop(chat_id, None)
+                        logger.error(
+                            "VC watcher paused for group %s: assistant session "
+                            "was duplicated. Stop other copies and re-login once.",
+                            chat_id,
+                        )
+                        continue
                     logger.exception("VC participant watcher failed for group %s", chat_id)
         except Exception:
             logger.exception("VC participant watcher cycle failed")

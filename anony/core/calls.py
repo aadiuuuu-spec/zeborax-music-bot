@@ -3,6 +3,7 @@
 # This file is part of AnonXMusic
 
 
+import asyncio
 from html import escape, unescape
 import re
 
@@ -199,17 +200,26 @@ class TgCall(PyTgCalls):
             title = str(previous.title or "").strip()
             queued_ids = {item.id for item in queue.get_queue(chat_id)}
             excluded_ids = queued_ids | queue.recent_ids(chat_id) | {previous.id}
-            related = (
-                await yt.search_related(
-                    title,
-                    channel=getattr(previous, "channel_name", None) or "",
-                    exclude_ids=excluded_ids,
-                    video=previous.video,
-                    max_duration=config.DURATION_LIMIT,
-                    current_id=previous.id,
-                )
-                if title else None
-            )
+            related = None
+            if title:
+                try:
+                    # Autoplay is best-effort: never let recommendation lookup
+                    # hold the voice chat without a next track for too long.
+                    related = await asyncio.wait_for(
+                        yt.search_related(
+                            title,
+                            channel=getattr(previous, "channel_name", None) or "",
+                            exclude_ids=excluded_ids,
+                            video=previous.video,
+                            max_duration=config.DURATION_LIMIT,
+                            current_id=previous.id,
+                        ),
+                        timeout=7,
+                    )
+                except asyncio.TimeoutError:
+                    logger.warning(
+                        f"Autoplay lookup timed out for {title!r} in chat {chat_id}"
+                    )
             if related:
                 related.user = "AutoPlay"
                 queue.add(chat_id, related)

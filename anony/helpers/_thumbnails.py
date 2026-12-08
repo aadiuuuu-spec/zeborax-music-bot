@@ -2,6 +2,7 @@
 # Licensed under the MIT License.
 # ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪ dynamic YouTube music-player artwork.
 
+import asyncio
 import os
 import random
 

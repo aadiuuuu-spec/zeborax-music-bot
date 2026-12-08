@@ -67,10 +67,15 @@ class Inline:
                 ],
                 [
                     self.ikb(
-                        text="⌘ Commands",
-                        callback_data="help",
+                        text="➕ Add Me",
+                        url=f"https://t.me/{app.username}?startgroup=true",
                         style=enums.ButtonStyle.PRIMARY,
-                    )
+                    ),
+                    self.ikb(
+                        text="⚡ Autoplay",
+                        callback_data=f"autoplay toggle {chat_id}",
+                        style=enums.ButtonStyle.SUCCESS,
+                    ),
                 ],
             ])
         return self.ikm(keyboard)

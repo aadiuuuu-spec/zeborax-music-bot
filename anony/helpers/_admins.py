@@ -15,7 +15,9 @@ def admin_check(func):
     async def wrapper(_, update: types.Message | types.CallbackQuery, *args, **kwargs):
         async def reply(text):
             if isinstance(update, types.Message):
-                return await update.reply_text(text)
+                return await update.reply_rich(
+                    rich_message=types.InputRichMessage(html=f"<blockquote expandable>{text}</blockquote>")
+                )
             else:
                 return await update.answer(text, show_alert=True)
 
@@ -62,7 +64,11 @@ def can_manage_vc(func):
             return await func(_, update, *args, **kwargs)
 
         if isinstance(update, types.Message):
-            return await update.reply_text(update.lang["user_no_perms"])
+            return await update.reply_rich(
+                rich_message=types.InputRichMessage(
+                    html=f"<blockquote expandable>{update.lang['user_no_perms']}</blockquote>"
+                )
+            )
         else:
             return await update.answer(update.lang["user_no_perms"], show_alert=True)
 

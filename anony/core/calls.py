@@ -12,7 +12,7 @@ from ntgcalls import (ConnectionNotFound, TelegramServerError,
                       TransportParseException)
 from pyrogram.errors import (ChatSendMediaForbidden, ChatSendPhotosForbidden,
                              MessageIdInvalid)
-from pyrogram.types import InputMediaPhoto, Message
+from pyrogram.types import InputMediaPhoto, InputRichMessageMedia, Message
 from pytgcalls import PyTgCalls, exceptions, types
 from pytgcalls.pytgcalls_session import PyTgCallsSession
 
@@ -41,6 +41,64 @@ def style_error(text: str) -> str:
 class TgCall(PyTgCalls):
     def __init__(self):
         self.clients = []
+        self.player_thumbs = {}
+
+    def _player_card_html(self, media, status: str | None = None, action: str | None = None) -> str:
+        raw_title = str(media.title or "Unknown")
+        short_title = raw_title.split("|", 1)[0].split("(", 1)[0].strip() or raw_title
+        title = escape(short_title)
+        url = escape(str(media.url or ""), quote=True)
+        raw_user = str(media.user or "Unknown")
+        raw_user = unescape(re.sub(r"<[^>]*>", "", raw_user)).strip()
+        played_by = escape(raw_user or "Unknown")
+        duration = escape(str(media.duration or "0:00"))
+        status_line = (
+            f'<b>STATUS:</b> {escape(status)}<br>' if status else ""
+        )
+        action_line = f"<footer>{action}</footer>" if action else ""
+        return (
+            "<h2>♫ NOW PLAYING</h2>"
+            "<blockquote>"
+            "➻ STREAM STARTED<br>"
+            f"🎧 <b>DURATION:</b> {duration}<br>"
+            f"{status_line}"
+            "</blockquote>"
+            "<blockquote expandable>"
+            f'🎶 <b>TITLE:</b> <a href="{url}">{title}</a><br>'
+            f"✨ <b>PLAYED BY:</b> {played_by}"
+            "</blockquote>"
+            f"{action_line}"
+        )
+
+    async def update_player_card(
+        self,
+        message: Message,
+        chat_id: int,
+        status: str | None = None,
+        action: str | None = None,
+    ):
+        media = queue.get_current(chat_id)
+        if not media:
+            return
+        thumb_file = self.player_thumbs.get(chat_id)
+        media_blocks = None
+        image = ""
+        if thumb_file:
+            media_blocks = [
+                InputRichMessageMedia(
+                    id="player_cover",
+                    media=InputMediaPhoto(media=thumb_file, has_spoiler=True),
+                )
+            ]
+            image = '<img src="tg://photo?id=player_cover"/>'
+        content = image + self._player_card_html(media, status, action)
+        return await buttons.rich_edit(
+            message,
+            content,
+            reply_markup=buttons.controls(chat_id, status=status),
+            expandable=False,
+            media=media_blocks,
+        )
 
     async def pause(self, chat_id: int) -> bool:
         client = await db.get_assistant(chat_id)
@@ -64,6 +122,7 @@ class TgCall(PyTgCalls):
         await db.remove_call(chat_id)
         await db.set_loop(chat_id, 0)
 
+        self.player_thumbs.pop(chat_id, None)
         try:
             await client.leave_call(chat_id, close=False)
         except Exception:
@@ -110,50 +169,35 @@ class TgCall(PyTgCalls):
             if not seek_time:
                 media.time = 1
                 await db.add_call(chat_id)
-                raw_title = str(media.title or "Unknown")
-                short_title = raw_title.split("|", 1)[0].split("(", 1)[0].strip() or raw_title
-                title = escape(short_title)
-                url = escape(str(media.url or ""), quote=True)
-                raw_user = str(media.user or "Unknown")
-                raw_user = unescape(re.sub(r"<[^>]*>", "", raw_user)).strip()
-                played_by = escape(raw_user or "Unknown")
-                text = (
-                    "<blockquote>➻ Sᴛᴀʀᴛᴇᴅ Sᴛʀᴇᴀᴍɪɴɢ\n"
-                    f"🎧 Sᴏᴜɴᴅ Ɛɴɢᴀɢᴇᴅ ┊ {escape(str(media.duration or '0:00'))} ◤"
-                    "</blockquote>\n\n"
-                    "<blockquote expandable>"
-                    f'🎶 𝖳ɪᴛʟᴇ : <a href="{url}">{title}</a>\n'
-                    f"✨ 𝖯ʟᴀʏᴇᴅ 𝖡ʏ : {played_by}"
-                    "</blockquote>"
-                )
+                self.player_thumbs[chat_id] = _thumb
+                image = ""
+                media_blocks = None
+                if _thumb:
+                    media_blocks = [
+                        InputRichMessageMedia(
+                            id="player_cover",
+                            media=InputMediaPhoto(media=_thumb, has_spoiler=True),
+                        )
+                    ]
+                    image = '<img src="tg://photo?id=player_cover"/>'
+                player_text = image + self._player_card_html(media)
                 keyboard = buttons.controls(chat_id)
                 try:
-                    if _thumb:
-                        await message.edit_media(
-                            media=InputMediaPhoto(
-                                media=_thumb,
-                                caption=text,
-                                has_spoiler=True,
-                            ),
-                            reply_markup=keyboard,
-                        )
-                    else:
-                        await message.edit_text(text, reply_markup=keyboard)
+                    await buttons.rich_edit(
+                        message,
+                        player_text,
+                        reply_markup=keyboard,
+                        expandable=False,
+                        media=media_blocks,
+                    )
                 except (ChatSendMediaForbidden, ChatSendPhotosForbidden, MessageIdInvalid):
-                    if _thumb:
-                        sent = await app.send_photo(
-                            chat_id=chat_id,
-                            photo=_thumb,
-                            caption=text,
-                            has_spoiler=True,
-                            reply_markup=keyboard,
-                        )
-                    else:
-                        sent = await app.send_message(
-                            chat_id=chat_id,
-                            text=text,
-                            reply_markup=keyboard,
-                        )
+                    sent = await buttons.rich_send(
+                        chat_id,
+                        player_text,
+                        reply_markup=keyboard,
+                        expandable=False,
+                        media=media_blocks,
+                    )
                     media.message_id = sent.id
         except FileNotFoundError:
             await message.edit_text(style_error(_lang["error_no_file"].format(config.SUPPORT_CHAT)))

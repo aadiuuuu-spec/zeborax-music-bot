@@ -70,6 +70,7 @@ async def play_hndlr(
             thumbnail=saved.get("thumbnail") or None,
             video=bool(saved.get("video", False)),
         )
+        file.message_id = sent.id
         video = file.video
 
     elif media:

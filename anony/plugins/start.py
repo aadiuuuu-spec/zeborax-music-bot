@@ -17,6 +17,7 @@ async def _help(_, m: types.Message):
         m,
         m.lang["help_menu"],
         reply_markup=buttons.help_markup(m.lang),
+        native_buttons=True,
     )
 
 

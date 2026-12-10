@@ -60,14 +60,24 @@ async def start(_, message: types.Message):
         rich_media, upload = await buttons.prepare_rich_video(
             message.chat.id, video_url, "welcome_video"
         )
-        await buttons.rich_reply(
-            message,
-            rich_welcome,
-            reply_markup=key,
-            expandable=False,
-            native_buttons=True,
-            media=[rich_media],
-        )
+        if private:
+            await buttons.rich_send(
+                chat_id=message.chat.id,
+                text=rich_welcome,
+                reply_markup=key,
+                expandable=False,
+                native_buttons=True,
+                media=[rich_media],
+            )
+        else:
+            await buttons.rich_reply(
+                message,
+                rich_welcome,
+                reply_markup=key,
+                expandable=False,
+                native_buttons=True,
+                media=[rich_media],
+            )
     except Exception as exc:
         logger.warning(f"Rich welcome failed for {message.chat.id}: {exc}")
         await buttons.delete_temporary_upload(upload)

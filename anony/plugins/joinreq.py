@@ -149,7 +149,7 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
         )
 
 
-@app.on_callback_query(filters.regex(r"^joinreview (approve|decline) (-?\\d+) (\\d+)$") & ~app.bl_users)
+@app.on_callback_query(filters.regex(r"^joinreview (approve|decline) (-?\d+) (\d+)$") & ~app.bl_users)
 async def review_join_request(_, query: types.CallbackQuery):
     action, chat_id, user_id = query.data.split()
     chat_id, user_id = int(chat_id), int(user_id)

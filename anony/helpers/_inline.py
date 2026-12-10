@@ -3,6 +3,8 @@
 # This file is part of AnonXMusic
 
 
+import html
+
 from pyrogram import enums, types
 
 from anony import app, config, lang
@@ -15,34 +17,193 @@ class Inline:
         self.ikb = types.InlineKeyboardButton
 
     @staticmethod
-    def _rich(text: str, expandable: bool = True) -> types.InputRichMessage:
-        """Build a native Telegram Rich Message with a clean quote layout."""
+    def _button_style(button) -> str | None:
+        style = getattr(button, "style", None)
+        name = getattr(style, "name", str(style or "default")).lower()
+        if name.startswith("buttonstyle."):
+            name = name.split(".", 1)[1]
+        return name if name in {"primary", "success", "danger", "link"} else None
+
+    @classmethod
+    def _keyboard_html(cls, markup: types.InlineKeyboardMarkup) -> str | None:
+        """Convert supported inline buttons to Telegram's native Rich Message rows.
+
+        Unknown button types fall back to the original inline keyboard instead
+        of silently dropping a working action.
+        """
+        rows = getattr(markup, "inline_keyboard", None)
+        if not rows or len(rows) > 10:
+            return None
+
+        rendered_rows = []
+        for row in rows:
+            if not row or len(row) > 8:
+                return None
+            rendered_buttons = []
+            for button in row:
+                label = html.escape(str(getattr(button, "text", "") or ""), quote=False)
+                if not label:
+                    return None
+
+                kind = None
+                attrs = {}
+                callback_data = getattr(button, "callback_data", None)
+                if callback_data is not None:
+                    kind = "callback_data"
+                    if isinstance(callback_data, bytes):
+                        callback_data = callback_data.decode("utf-8", "replace")
+                    attrs["data"] = callback_data
+                elif getattr(button, "url", None):
+                    kind = "url"
+                    attrs["url"] = button.url
+                elif getattr(button, "web_app", None):
+                    kind = "web_app"
+                    attrs["url"] = button.web_app.url
+                elif getattr(button, "login_url", None):
+                    kind = "login_url"
+                    login = button.login_url
+                    attrs["url"] = login.url
+                    if getattr(login, "forward_text", None):
+                        attrs["forward-text"] = login.forward_text
+                    if getattr(login, "request_write_access", False):
+                        attrs["request-write-access"] = None
+                elif getattr(button, "user_id", None):
+                    kind = "url"
+                    attrs["url"] = f"tg://user?id={int(button.user_id)}"
+                elif getattr(button, "switch_inline_query", None) is not None:
+                    kind = "switch_inline_query"
+                    attrs["query"] = button.switch_inline_query
+                elif getattr(button, "switch_inline_query_current_chat", None) is not None:
+                    kind = "switch_inline_query_current_chat"
+                    attrs["query"] = button.switch_inline_query_current_chat
+                elif getattr(button, "switch_inline_query_chosen_chat", None):
+                    kind = "switch_inline_query_chosen_chat"
+                    chosen = button.switch_inline_query_chosen_chat
+                    attrs["query"] = getattr(chosen, "query", "")
+                    for field, attr in (
+                        ("allow_user_chats", "allow-user-chats"),
+                        ("allow_bot_chats", "allow-bot-chats"),
+                        ("allow_group_chats", "allow-group-chats"),
+                        ("allow_channel_chats", "allow-channel-chats"),
+                    ):
+                        if getattr(chosen, field, False):
+                            attrs[attr] = None
+                elif getattr(button, "copy_text", None):
+                    kind = "copy_text"
+                    copy = button.copy_text
+                    attrs["text"] = getattr(copy, "text", copy)
+                elif getattr(button, "disabled", None):
+                    kind = "disabled"
+                else:
+                    # Pay/game and future button types must keep their old markup.
+                    return None
+
+                style = cls._button_style(button)
+                if style:
+                    attrs["style"] = style
+                attr_text = "".join(
+                    f' {key}="{html.escape(str(value), quote=True)}"'
+                    if value is not None else f" {key}"
+                    for key, value in attrs.items()
+                )
+                rendered_buttons.append(
+                    f'<tg-button type="{kind}"{attr_text}>{label}</tg-button>'
+                )
+
+            rendered_rows.append(
+                '<tg-button-row align="center">'
+                + "".join(rendered_buttons)
+                + "</tg-button-row>"
+            )
+        return "".join(rendered_rows)
+
+    @staticmethod
+    def _rich(
+        text: str,
+        expandable: bool = True,
+        media: list[types.InputRichMessageMedia] | None = None,
+    ) -> types.InputRichMessage:
+        """Build a structured native Telegram Rich Message."""
         text = str(text or "")
-        if "<blockquote" not in text.lower():
+        structural_tags = (
+            "<blockquote", "<h1", "<h2", "<h3", "<h4", "<h5", "<h6",
+            "<p", "<details", "<hr", "<img", "<video", "<audio",
+            "<figure", "<table", "<ul", "<ol", "<pre", "<tg-button-row",
+        )
+        if not any(tag in text.lower() for tag in structural_tags):
             tag = "blockquote expandable" if expandable else "blockquote"
-            text = f"<{tag}>{text}</blockquote>"
-        return types.InputRichMessage(html=text)
+            text = f"<{tag}>{text}</{tag}>"
+        return types.InputRichMessage(html=text, media=media)
 
     async def rich_reply(
         self, message: types.Message, text: str,
         reply_markup: types.InlineKeyboardMarkup = None,
         expandable: bool = True,
+        native_buttons: bool = False,
+        media: list[types.InputRichMessageMedia] | None = None,
     ) -> types.Message | None:
-        """Reply with native Rich Messages, quoting the triggering message."""
-        return await message.reply_rich(
-            rich_message=self._rich(text, expandable),
-            reply_markup=reply_markup,
-        )
+        """Reply with a native Rich Message and optionally native rich buttons."""
+        rich = self._rich(text, expandable, media)
+        markup = reply_markup
+        if native_buttons and reply_markup:
+            keyboard = self._keyboard_html(reply_markup)
+            if keyboard:
+                rich = self._rich(
+                    f"{rich.html}<hr/>{keyboard}",
+                    expandable,
+                    media,
+                )
+                markup = None
+        return await message.reply_rich(rich_message=rich, reply_markup=markup)
 
     async def rich_edit(
         self, message: types.Message, text: str,
         reply_markup: types.InlineKeyboardMarkup = None,
         expandable: bool = True,
+        native_buttons: bool = False,
+        media: list[types.InputRichMessageMedia] | None = None,
     ) -> types.Message | None:
         """Edit a message into the same native Rich Message layout."""
-        return await message.edit_text(
-            rich_message=self._rich(text, expandable),
-            reply_markup=reply_markup,
+        rich = self._rich(text, expandable, media)
+        markup = reply_markup
+        if native_buttons and reply_markup:
+            keyboard = self._keyboard_html(reply_markup)
+            if keyboard:
+                rich = self._rich(
+                    f"{rich.html}<hr/>{keyboard}",
+                    expandable,
+                    media,
+                )
+                markup = None
+        return await message.edit_text(rich_message=rich, reply_markup=markup)
+
+    async def rich_send(
+        self,
+        chat_id: int | str,
+        text: str,
+        reply_markup: types.InlineKeyboardMarkup = None,
+        expandable: bool = True,
+        native_buttons: bool = False,
+        media: list[types.InputRichMessageMedia] | None = None,
+        **kwargs,
+    ) -> types.Message:
+        """Send a Rich Message to a chat without requiring a source message."""
+        rich = self._rich(text, expandable, media)
+        markup = reply_markup
+        if native_buttons and reply_markup:
+            keyboard = self._keyboard_html(reply_markup)
+            if keyboard:
+                rich = self._rich(
+                    f"{rich.html}<hr/>{keyboard}",
+                    expandable,
+                    media,
+                )
+                markup = None
+        return await app.send_rich_message(
+            chat_id=chat_id,
+            rich_message=rich,
+            reply_markup=markup,
+            **kwargs,
         )
 
     def cancel_dl(self, text) -> types.InlineKeyboardMarkup:

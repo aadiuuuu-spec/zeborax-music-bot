@@ -39,7 +39,7 @@ async def _is_admin(chat_id: int, user_id: int) -> bool:
 @app.on_message(filters.command("joinreq") & filters.group & ~app.bl_users)
 async def joinreq_settings_command(_, message: types.Message):
     if not message.from_user or not await _is_admin(message.chat.id, message.from_user.id):
-        return await message.reply_text("Only group admins can change Join Request DM settings.")
+        return await buttons.rich_reply(message, "Only group admins can change Join Request DM settings.")
 
     if len(message.command) != 2 or message.command[1].lower() not in ("on", "off"):
         state = "ON" if await _enabled(message.chat.id) else "OFF"
@@ -50,7 +50,8 @@ async def joinreq_settings_command(_, message: types.Message):
 
     enabled = message.command[1].lower() == "on"
     await _set_enabled(message.chat.id, enabled)
-    await message.reply_text(
+    await buttons.rich_reply(
+        message,
         "Join Request Auto-DM enabled." if enabled
         else "Join Request Auto-DM disabled."
     )
@@ -92,7 +93,7 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
     # Post an approval card in the group for admins.
     review_text = (
         f"👑 <b>ENTRY JOIN REQUEST</b> · {group_name}\n\n"
-        "<blockquote>"
+        "<blockquote expandable>"
         f"🚨 <b>USER:</b> {mention}\n"
         f"💬 <b>USERNAME:</b> {username}\n"
         f"🆔 <b>USER ID:</b> <code>{user.id}</code>\n"
@@ -102,11 +103,10 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
         "<i>Awaiting admin approval...</i>"
     )
     try:
-        await app.send_message(
+        await app.send_rich_message(
             chat_id=chat.id,
-            text=review_text,
+            rich_message=types.InputRichMessage(html=review_text),
             reply_markup=_review_markup(chat.id, user.id),
-            disable_web_page_preview=True,
         )
     except Exception as error:
         logger.warning(
@@ -120,12 +120,12 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
     bot_name = escape(config.BOT_NAME)
     dm_text = (
         "👑 <b>JOIN REQUEST RECEIVED</b>\n"
-        "<blockquote>"
+        "<blockquote expandable>"
         f"Hey {mention} 👋\n"
         f"Your request to join <b>{group_name}</b> has been received.\n"
         "The group admins will review it shortly."
         "</blockquote>\n"
-        "<blockquote>"
+        "<blockquote expandable>"
         f"🎧 <b>MEANWHILE, STREAM MUSIC WITH {bot_name}</b>\n"
         "♫ Music in voice chats\n"
         "⚡ Fast search • smooth playback\n"
@@ -176,7 +176,9 @@ async def review_join_request(_, query: types.CallbackQuery):
             "🟢 <b>STATUS:</b> PENDING DECISION",
             f"📌 <b>STATUS:</b> {status}",
         ).replace("<i>Awaiting admin approval...</i>", "<i>Decision recorded by an admin.</i>")
-        await query.message.edit_text(updated, reply_markup=None)
+        await query.message.edit_text(
+            rich_message=types.InputRichMessage(html=updated), reply_markup=None
+        )
         await query.answer(notice, show_alert=True)
     except Exception as error:
         logger.warning(

@@ -8,18 +8,19 @@ import os
 from pyrogram import filters, types
 
 from anony import app, db, lang, queue
+from anony.helpers import buttons
 
 
 @app.on_message(filters.command(["ac", "activevc"]) & app.sudoers)
 @lang.language()
 async def _activevc(_, m: types.Message):
     if not db.active_calls:
-        return await m.reply_text(m.lang["vc_empty"])
+        return await buttons.rich_reply(m, m.lang["vc_empty"])
 
     if m.command[0] == "ac":
-        return await m.reply_text(m.lang["vc_count"].format(len(db.active_calls)))
+        return await buttons.rich_reply(m, m.lang["vc_count"].format(len(db.active_calls)))
 
-    sent = await m.reply_text(m.lang["vc_fetching"])
+    sent = await buttons.rich_reply(m, m.lang["vc_fetching"])
     text = ""
 
     for i, chat in enumerate(db.active_calls):
@@ -27,7 +28,7 @@ async def _activevc(_, m: types.Message):
         text += f"\n{i+1}. <code>{chat}</code>\n    ➜ {playing.title[:25]}"
 
     if len(text) < 4000:
-        return await sent.edit_text(m.lang["vc_list"] + text)
+        return await buttons.rich_edit(sent, m.lang["vc_list"] + text)
 
     with open("activevc.txt", "w") as f:
         f.write(text)

@@ -11,7 +11,6 @@ from anony.helpers import Track, admin_check, buttons, can_manage_vc, utils
 
 @app.on_callback_query(filters.regex(r"^favorites (save|play) ") & ~app.bl_users)
 @lang.language()
-@can_manage_vc
 async def _favorites_callback(_, query: types.CallbackQuery):
     args = query.data.split()
     action = args[1]
@@ -40,6 +39,15 @@ async def _favorites_callback(_, query: types.CallbackQuery):
         return await query.answer("This saved track no longer exists.", show_alert=True)
 
     chat_id = query.message.chat.id
+    if await db.get_play_mode(chat_id):
+        admins = await db.get_admins(chat_id)
+        if (
+            query.from_user.id not in admins
+            and not await db.is_auth(chat_id, query.from_user.id)
+            and query.from_user.id not in app.sudoers
+        ):
+            return await query.answer(query.lang["play_admin"], show_alert=True)
+
     track = Track(
         id=str(saved["id"]),
         title=saved.get("title") or "Unknown track",

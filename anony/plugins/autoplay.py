@@ -36,13 +36,13 @@ async def _autoplay(_, m: types.Message):
             f"ᴄᴜʀʀᴇɴᴛ sᴛᴀᴛᴜs: <b>{status}</b>."
             "</blockquote>"
         )
-        return await m.reply_text(
+        return await buttons.rich_reply(m, 
             text, reply_markup=buttons.autoplay_markup(m.chat.id)
         )
 
     value = m.command[1].lower()
     if value not in ["on", "off"]:
-        return await m.reply_text(
+        return await buttons.rich_reply(m, 
             _styled(m.lang["autoplay_usage"]),
             reply_markup=buttons.autoplay_markup(m.chat.id),
         )
@@ -50,6 +50,6 @@ async def _autoplay(_, m: types.Message):
     enabled = value == "on"
     await db.set_autoplay(m.chat.id, enabled)
     key = "autoplay_on" if enabled else "autoplay_off"
-    return await m.reply_text(
+    return await buttons.rich_reply(m, 
         _styled(m.lang[key]), reply_markup=buttons.autoplay_markup(m.chat.id)
     )

@@ -103,10 +103,11 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
         "<i>Awaiting admin approval...</i>"
     )
     try:
-        await app.send_rich_message(
+        await app.send_message(
             chat_id=chat.id,
-            rich_message=types.InputRichMessage(html=review_text),
+            text=review_text,
             reply_markup=_review_markup(chat.id, user.id),
+            disable_web_page_preview=True,
         )
     except Exception as error:
         logger.warning(

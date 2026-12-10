@@ -201,6 +201,7 @@ async def _help(_, query: types.CallbackQuery):
             "<li><code>/play [song name or link]</code> — play audio.</li>"
             "<li><code>/song [query]</code> — search multiple tracks and choose one to play.</li>"
             "<li><code>/favs</code> — open your personal saved-track library.</li>"
+            "<li><code>/playfav [track ID]</code> — play a saved track through normal group permissions.</li>"
             "<li><code>/unfav [track ID]</code> — remove a saved track.</li>"
             "<li><code>/vplay [song name or link]</code> — play video.</li>"
             "<li><code>/playforce</code> and <code>/vplayforce</code> — move a requested track to the front.</li>"

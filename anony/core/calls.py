@@ -70,6 +70,51 @@ class TgCall(PyTgCalls):
             f"{action_line}"
         )
 
+    async def _render_player_card(
+        self,
+        message: Message,
+        chat_id: int,
+        media,
+        content: str,
+        keyboard,
+        media_blocks=None,
+    ):
+        try:
+            return await buttons.rich_edit(
+                message,
+                content,
+                reply_markup=keyboard,
+                expandable=False,
+                media=media_blocks,
+            )
+        except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
+            # Keep the player and its controls usable when Telegram blocks artwork.
+            return await buttons.rich_edit(
+                message,
+                self._player_card_html(media) if media else content,
+                reply_markup=keyboard,
+                expandable=False,
+            )
+        except MessageIdInvalid:
+            try:
+                sent = await buttons.rich_send(
+                    chat_id,
+                    content,
+                    reply_markup=keyboard,
+                    expandable=False,
+                    media=media_blocks,
+                )
+            except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
+                sent = await buttons.rich_send(
+                    chat_id,
+                    self._player_card_html(media) if media else content,
+                    reply_markup=keyboard,
+                    expandable=False,
+                )
+            if media:
+                media.message_id = sent.id
+            return sent
+
     async def update_player_card(
         self,
         message: Message,
@@ -92,12 +137,13 @@ class TgCall(PyTgCalls):
             ]
             image = '<img src="tg://photo?id=player_cover"/>'
         content = image + self._player_card_html(media, status, action)
-        return await buttons.rich_edit(
+        return await self._render_player_card(
             message,
+            chat_id,
+            media,
             content,
-            reply_markup=buttons.controls(chat_id, status=status),
-            expandable=False,
-            media=media_blocks,
+            buttons.controls(chat_id, status=status),
+            media_blocks,
         )
 
     async def pause(self, chat_id: int) -> bool:
@@ -182,23 +228,14 @@ class TgCall(PyTgCalls):
                     image = '<img src="tg://photo?id=player_cover"/>'
                 player_text = image + self._player_card_html(media)
                 keyboard = buttons.controls(chat_id)
-                try:
-                    await buttons.rich_edit(
-                        message,
-                        player_text,
-                        reply_markup=keyboard,
-                        expandable=False,
-                        media=media_blocks,
-                    )
-                except (ChatSendMediaForbidden, ChatSendPhotosForbidden, MessageIdInvalid):
-                    sent = await buttons.rich_send(
-                        chat_id,
-                        player_text,
-                        reply_markup=keyboard,
-                        expandable=False,
-                        media=media_blocks,
-                    )
-                    media.message_id = sent.id
+                await self._render_player_card(
+                    message,
+                    chat_id,
+                    media,
+                    player_text,
+                    keyboard,
+                    media_blocks,
+                )
         except FileNotFoundError:
             await message.edit_text(style_error(_lang["error_no_file"].format(config.SUPPORT_CHAT)))
             await self.play_next(chat_id)

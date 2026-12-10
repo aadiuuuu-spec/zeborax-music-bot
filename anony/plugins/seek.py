@@ -47,6 +47,6 @@ async def _seek(_, m: types.Message):
 
     await anon.play_media(m.chat.id, sent, media, start_from)
     media.time = start_from
-    await sent.edit_text(
-        m.lang["play_seeked"].format(stype, start_from, m.from_user.mention)
+    await buttons.rich_edit(
+        sent, m.lang["play_seeked"].format(stype, start_from, m.from_user.mention)
     )

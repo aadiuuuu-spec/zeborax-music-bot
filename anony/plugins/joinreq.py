@@ -70,19 +70,19 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
     ).strip() or "there")
     mention = f'<a href="tg://user?id={user.id}">{display_name}</a>'
     text = (
-        "👑 <b>JOIN REQUEST RECEIVED</b>\\n"
+        "👑 <b>JOIN REQUEST RECEIVED</b>\n"
         "<blockquote>"
-        f"Hey {mention} 👋\\n"
-        f"Your request to join <b>{group_name}</b> has been received.\\n"
+        f"Hey {mention} 👋\n"
+        f"Your request to join <b>{group_name}</b> has been received.\n"
         "The group admins will review it shortly."
-        "</blockquote>\\n"
+        "</blockquote>\n"
         "<blockquote>"
-        f"🎧 <b>MEANWHILE, STREAM MUSIC WITH {bot_name}</b>\\n"
-        "♫ Music in voice chats\\n"
-        "⚡ Fast search • smooth playback\\n"
-        "📜 Queue • playlists • player controls\\n"
+        f"🎧 <b>MEANWHILE, STREAM MUSIC WITH {bot_name}</b>\n"
+        "♫ Music in voice chats\n"
+        "⚡ Fast search • smooth playback\n"
+        "📜 Queue • playlists • player controls\n"
         "<i>Try /play, /queue or /autoplay in your group.</i>"
-        "</blockquote>\\n"
+        "</blockquote>\n"
         "<i>Explore the music experience using the buttons below.</i>"
     )
     # Telegram exposes user_chat_id for a short private-contact window after

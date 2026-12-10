@@ -99,6 +99,42 @@ class YouTube:
             )
         return None
 
+    async def search_many(
+        self, query: str, limit: int = 8, video: bool = False
+    ) -> list[Track]:
+        """Return a bounded list of playable search results for the /song picker."""
+        try:
+            search = VideosSearch(query, limit=max(1, min(limit, 10)), with_live=False)
+            results = await asyncio.wait_for(search.next(), timeout=8)
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:
+            logger.warning(f"YouTube multi-result search failed: {error}")
+            return []
+
+        tracks = []
+        for data in (results or {}).get("result", []):
+            video_id = data.get("id")
+            if not video_id:
+                continue
+            duration = data.get("duration") or "00:00"
+            thumbnails = data.get("thumbnails") or []
+            channel = data.get("channel") or {}
+            tracks.append(
+                Track(
+                    id=video_id,
+                    channel_name=channel.get("name", "") if isinstance(channel, dict) else str(channel),
+                    duration=str(duration),
+                    duration_sec=utils.to_seconds(str(duration)),
+                    title=data.get("title") or "Unknown track",
+                    thumbnail=(thumbnails[-1].get("url") or "").split("?")[0] if thumbnails else None,
+                    url=data.get("link") or f"{self.base}{video_id}",
+                    view_count=(data.get("viewCount") or {}).get("short"),
+                    video=video,
+                )
+            )
+        return tracks
+
     async def search_related(
         self,
         title: str,

@@ -3,6 +3,7 @@
 # This file is part of AnonXMusic
 
 
+import html
 import random
 from pathlib import Path
 
@@ -14,12 +15,16 @@ from anony.helpers._play import checkUB
 
 
 def playlist_to_queue(chat_id: int, tracks: list) -> str:
-    text = "<blockquote expandable>"
+    items = []
     for track in tracks:
         pos = queue.add(chat_id, track)
-        text += f"<b>{pos}.</b> {track.title}\n"
-    text = text[:1948] + "</blockquote>"
-    return text
+        items.append(
+            f'<li value="{pos}">{html.escape(str(track.title))}</li>'
+        )
+    return (
+        f"<details><summary>PLAYLIST QUEUED · {len(items)} TRACKS</summary>"
+        "<ol>" + "".join(items) + "</ol></details>"
+    )
 
 @app.on_message(
     filters.command(["play", "playforce", "vplay", "vplayforce"])
@@ -107,6 +112,7 @@ async def play_hndlr(
                 reply_markup=buttons.play_queued(
                     m.chat.id, file.id, m.lang["play_now"]
                 ),
+                native_buttons=True,
             )
             if tracks:
                 added = playlist_to_queue(m.chat.id, tracks)

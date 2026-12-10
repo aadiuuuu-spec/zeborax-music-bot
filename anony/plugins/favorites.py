@@ -2,7 +2,7 @@
 
 import html
 
-from pyrogram import enums, filters, types
+from pyrogram import filters, types
 
 from anony import app, db, lang
 from anony.helpers import buttons
@@ -17,48 +17,32 @@ async def show_favorites(_, message: types.Message):
             message,
             "<h2>♡ YOUR MUSIC LIBRARY</h2>"
             "<blockquote>No saved tracks yet. Use <b>♡ Save to Favorites</b> "
-            "on any active player card to build your personal library.</blockquote>",
+            "on any active YouTube player card to build your personal library.</blockquote>",
             expandable=False,
         )
 
-    visible = tracks[:15]
     rows = []
-    for index, track in enumerate(visible, start=1):
+    for track in tracks[:20]:
         title = html.escape(str(track.get("title") or "Unknown track"))
         url = html.escape(str(track.get("url") or ""), quote=True)
         duration = html.escape(str(track.get("duration") or ""))
+        track_id = html.escape(str(track.get("id") or ""))
         link = f'<a href="{url}">{title}</a>' if url else title
         rows.append(
             f"<li><b>{link}</b>"
             + (f" <i>· {duration}</i>" if duration else "")
-            + "</li>"
+            + f"<br><code>/playfav {track_id}</code></li>"
         )
 
-    keyboard = buttons.ikm([
-        [
-            buttons.ikb(
-                text=f"▶ Play {index}",
-                callback_data=f"favorites play {message.from_user.id} {track['id']}",
-                style=enums.ButtonStyle.SUCCESS,
-            )
-        ]
-        for index, track in enumerate(visible, start=1)
-    ])
     text = (
         "<h2>♡ YOUR MUSIC LIBRARY</h2>"
         f"<blockquote>{len(tracks)} SAVED TRACKS</blockquote>"
         "<ol>" + "".join(rows) + "</ol>"
-        "<footer>Use /unfav TRACK_ID to remove a saved track.</footer>"
+        "<footer>Copy a /playfav command and send it in this group to play that track.</footer>"
     )
-    if len(tracks) > len(visible):
-        text += f"<footer>Showing the latest {len(visible)} tracks.</footer>"
-    await buttons.rich_reply(
-        message,
-        text,
-        reply_markup=keyboard,
-        native_buttons=True,
-        expandable=False,
-    )
+    if len(tracks) > 20:
+        text += "<footer>Showing your 20 most recently saved tracks.</footer>"
+    await buttons.rich_reply(message, text, expandable=False)
 
 
 @app.on_message(filters.command("unfav") & filters.group & ~app.bl_users)

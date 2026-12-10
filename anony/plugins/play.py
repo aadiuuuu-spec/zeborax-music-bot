@@ -10,7 +10,7 @@ from pathlib import Path
 from pyrogram import filters, types
 
 from anony import anon, app, config, db, lang, queue, tg, yt
-from anony.helpers import buttons, utils
+from anony.helpers import Track, buttons, utils
 from anony.helpers._play import checkUB
 
 
@@ -27,7 +27,7 @@ def playlist_to_queue(chat_id: int, tracks: list) -> str:
     )
 
 @app.on_message(
-    filters.command(["play", "playforce", "vplay", "vplayforce"])
+    filters.command(["play", "playforce", "vplay", "vplayforce", "playfav"])
     & filters.group
     & ~app.bl_users
 )
@@ -47,7 +47,31 @@ async def play_hndlr(
     media = tg.get_media(m.reply_to_message) if m.reply_to_message else None
     tracks = []
 
-    if media:
+    if m.command[0] == "playfav":
+        if len(m.command) < 2:
+            return await buttons.rich_edit(
+                sent,
+                "<b>Usage:</b> <code>/playfav TRACK_ID</code>",
+                expandable=False,
+            )
+        saved = await db.get_favorite(m.from_user.id, m.command[1])
+        if not saved:
+            return await buttons.rich_edit(
+                sent,
+                "That track is not in your personal favorites.",
+                expandable=False,
+            )
+        file = Track(
+            id=str(saved["id"]),
+            title=saved.get("title") or "Unknown track",
+            url=saved.get("url") or "",
+            duration=saved.get("duration") or "00:00",
+            duration_sec=utils.to_seconds(saved.get("duration") or "00:00"),
+            thumbnail=saved.get("thumbnail") or None,
+            video=bool(saved.get("video", False)),
+        )
+
+    elif media:
         setattr(sent, "lang", m.lang)
         file = await tg.download(m.reply_to_message, sent)
 

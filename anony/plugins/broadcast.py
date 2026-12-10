@@ -9,6 +9,7 @@ import asyncio
 from pyrogram import errors, filters, types
 
 from anony import app, db, lang
+from anony.helpers import buttons
 
 
 broadcasting = asyncio.Lock()
@@ -17,16 +18,16 @@ broadcasting = asyncio.Lock()
 @lang.language()
 async def _broadcast(_, message: types.Message):
     if not message.reply_to_message:
-        return await message.reply_text(message.lang["gcast_usage"])
+        return await buttons.rich_reply(message, message.lang["gcast_usage"])
 
     if broadcasting.locked():
-        return await message.reply_text(message.lang["gcast_active"])
+        return await buttons.rich_reply(message, message.lang["gcast_active"])
 
     msg = message.reply_to_message
     copy = "-copy" in message.command
     count, ucount = 0, 0
     groups, users = set(), set()
-    sent = await message.reply_text(message.lang["gcast_start"])
+    sent = await buttons.rich_reply(message, message.lang["gcast_start"])
 
     if "-nochat" not in message.command:
         groups = set(await db.get_chats())
@@ -67,4 +68,4 @@ async def _broadcast(_, message: types.Message):
         try: os.remove("errors.txt")
         except Exception: pass
 
-    await sent.edit_text(text)
+    await buttons.rich_edit(sent, text)

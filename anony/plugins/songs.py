@@ -6,9 +6,8 @@ from secrets import token_hex
 
 from pyrogram import enums, filters, types
 
-from anony import anon, app, lang, queue, yt
+from anony import anon, app, db, lang, queue, yt
 from anony.helpers import buttons
-from anony.helpers._play import checkUB
 
 _SEARCH_CACHE: dict[str, tuple[int, float, list]] = {}
 
@@ -85,7 +84,6 @@ async def song_search(_, message: types.Message):
 
 @app.on_callback_query(filters.regex(r"^songpick ") & ~app.bl_users)
 @lang.language()
-@checkUB
 async def song_pick(_, query: types.CallbackQuery):
     args = query.data.split()
     if len(args) < 3:
@@ -115,10 +113,22 @@ async def song_pick(_, query: types.CallbackQuery):
     track = tracks[index]
     track.user = query.from_user.mention
     chat_id = query.message.chat.id
+    if await db.get_play_mode(chat_id):
+        admins = await db.get_admins(chat_id)
+        if (
+            query.from_user.id not in admins
+            and not await db.is_auth(chat_id, query.from_user.id)
+            and query.from_user.id not in app.sudoers
+        ):
+            return await query.answer(
+                query.lang["play_admin"],
+                show_alert=True,
+            )
+
     position = queue.add(chat_id, track)
     _SEARCH_CACHE.pop(key, None)
 
-    if position != 0 or await __import__("anony").db.get_call(chat_id):
+    if position != 0 or await db.get_call(chat_id):
         await query.answer("Added to the queue.")
         return await buttons.rich_edit(
             query.message,

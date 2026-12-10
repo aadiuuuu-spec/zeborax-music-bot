@@ -272,6 +272,13 @@ class Inline:
                         style=enums.ButtonStyle.SUCCESS,
                     ),
                 ],
+                [
+                    self.ikb(
+                        text="♡ Save to Favorites",
+                        callback_data=f"favorites save {chat_id}",
+                        style=enums.ButtonStyle.SUCCESS,
+                    ),
+                ],
             ])
         return self.ikm(keyboard)
 

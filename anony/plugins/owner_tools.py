@@ -149,12 +149,12 @@ async def _run_banall(chat_id: int, status_message: types.Message):
                     failed += 1
                     logger.warning(f"banall failed for {user.id} in {chat_id}: {error}")
                     break
-        await status_message.edit_text(
+        await buttons.rich_edit(status_message, 
             f"Banall finished.\nBanned: {banned}\nSkipped: {skipped}\nFailed: {failed}"
         )
     except asyncio.CancelledError:
         try:
-            await status_message.edit_text(
+            await buttons.rich_edit(status_message, 
                 f"Banall stopped.\nBanned: {banned}\nSkipped: {skipped}\nFailed: {failed}"
             )
         except Exception:
@@ -163,7 +163,7 @@ async def _run_banall(chat_id: int, status_message: types.Message):
     except Exception as error:
         logger.exception(f"banall failed in {chat_id}: {error}")
         try:
-            await status_message.edit_text(
+            await buttons.rich_edit(status_message, 
                 f"Banall stopped because of an error.\nBanned: {banned}\nSkipped: {skipped}\nFailed: {failed}"
             )
         except Exception:

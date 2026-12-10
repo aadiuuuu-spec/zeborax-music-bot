@@ -74,6 +74,7 @@ async def _queue_func(_, m: types.Message):
             _text,
             reply_markup=_buttons,
             expandable=False,
+            native_buttons=True,
             media=media_blocks,
         )
     except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
@@ -82,4 +83,5 @@ async def _queue_func(_, m: types.Message):
             _text.replace(media_html, ""),
             reply_markup=_buttons,
             expandable=False,
+            native_buttons=True,
         )

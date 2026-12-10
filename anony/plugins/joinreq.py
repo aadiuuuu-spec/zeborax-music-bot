@@ -95,22 +95,22 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
 
     # Post an approval card in the group for admins.
     review_text = (
-        f"👑 <b>ENTRY JOIN REQUEST</b> · {group_name}\n\n"
-        "<blockquote expandable>"
-        f"🚨 <b>USER:</b> {mention}\n"
-        f"💬 <b>USERNAME:</b> {username}\n"
-        f"🆔 <b>USER ID:</b> <code>{user.id}</code>\n"
-        f"🕒 <b>REQUESTED:</b> {requested_at}\n"
-        "🟢 <b>STATUS:</b> PENDING DECISION"
-        "</blockquote>\n"
-        "<i>Awaiting admin approval...</i>"
+        "<h2>👑 ENTRY JOIN REQUEST</h2>"
+        f"<blockquote><b>GROUP:</b> {group_name}<br>"
+        f"🚨 <b>USER:</b> {mention}<br>"
+        f"💬 <b>USERNAME:</b> {username}<br>"
+        f"🆔 <b>USER ID:</b> <code>{user.id}</code><br>"
+        f"🕒 <b>REQUESTED:</b> {requested_at}<br>"
+        "🟢 <b>STATUS:</b> PENDING DECISION</blockquote>"
+        "<footer>Awaiting admin approval...</footer>"
     )
     try:
-        await app.send_message(
-            chat_id=chat.id,
-            text=review_text,
+        await buttons.rich_send(
+            chat.id,
+            review_text,
             reply_markup=_review_markup(chat.id, user.id),
-            disable_web_page_preview=True,
+            expandable=False,
+            native_buttons=True,
         )
     except Exception as error:
         logger.warning(
@@ -188,15 +188,33 @@ async def review_join_request(_, query: types.CallbackQuery):
             status = "❌ <b>DECLINED</b>"
             notice = "Join request declined."
 
-        old_text = query.message.text.html if query.message.text else ""
-        # Keep the applicant details and replace the pending status.
-        updated = old_text.replace(
-            "🟢 <b>STATUS:</b> PENDING DECISION",
-            f"📌 <b>STATUS:</b> {status}",
-        ).replace("<i>Awaiting admin approval...</i>", "<i>Decision recorded by an admin.</i>")
-        await query.message.edit_text(
-            rich_message=types.InputRichMessage(html=updated), reply_markup=None
+        try:
+            applicant = await app.get_users(user_id)
+            applicant_name = escape(applicant.first_name or "Telegram User")
+            applicant_username = (
+                f"@{escape(applicant.username)}" if applicant.username else "Not set"
+            )
+            applicant_mention = (
+                f'<a href="tg://user?id={user_id}">{applicant_name}</a>'
+            )
+        except Exception:
+            applicant_username = "Not available"
+            applicant_mention = f'<code>{user_id}</code>'
+        try:
+            group_title = escape((await app.get_chat(chat_id)).title or "Group")
+        except Exception:
+            group_title = "Group"
+
+        updated = (
+            "<h2>👑 JOIN REQUEST REVIEW</h2>"
+            f"<blockquote><b>GROUP:</b> {group_title}<br>"
+            f"<b>USER:</b> {applicant_mention}<br>"
+            f"<b>USERNAME:</b> {applicant_username}<br>"
+            f"<b>USER ID:</b> <code>{user_id}</code><br>"
+            f"📌 <b>STATUS:</b> {status}</blockquote>"
+            "<footer>Decision recorded by an admin.</footer>"
         )
+        await buttons.rich_edit(query.message, updated, expandable=False)
         await query.answer(notice, show_alert=True)
     except Exception as error:
         logger.warning(

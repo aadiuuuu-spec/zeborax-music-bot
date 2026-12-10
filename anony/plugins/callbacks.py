@@ -176,53 +176,68 @@ async def _help(_, query: types.CallbackQuery):
         except Exception:
             return
 
-    sections = {
-        "music": ["help_play", "help_queue"],
-        "group": ["help_admins", "help_auth"],
-        "tools": ["help_lang", "help_ping", "help_stats"],
-        "sudo": ["help_sudo", "help_blist"],
-    }
-    extras = {
+    pages = {
         "music": (
-            "\n\n<blockquote><b>MORE MUSIC CONTROLS</b>\n"
-            "/loop [1-10|off] — repeat the current track.\n"
-            "/shuffle — shuffle the upcoming queue.\n"
-            "/clearqueue — clear upcoming tracks.\n"
-            "/voteskip — let listeners vote to skip.</blockquote>"
+            "🎧 <b>MUSIC & PLAYBACK</b>\\n"
+            "<blockquote>"
+            "/play [song name or link] — play audio.\\n"
+            "/vplay [song name or link] — play video.\\n"
+            "/playforce and /vplayforce — force the requested track next.\\n"
+            "/queue or /playing — show the current queue.\\n"
+            "/pause • /resume — pause or resume playback.\\n"
+            "/skip or /next — play the next track.\\n"
+            "/stop or /end — stop playback.\\n"
+            "/seek [seconds] • /seekback [seconds] — move through the track.\\n"
+            "/loop [1-10|off] — repeat the current track.\\n"
+            "/autoplay [on|off] — toggle related-song autoplay.\\n"
+            "/voteskip — start a listener vote to skip.\\n"
+            "/shuffle — shuffle upcoming tracks.\\n"
+            "/clearqueue or /clearq — clear upcoming tracks."
+            "</blockquote>"
         ),
         "group": (
-            "\n\n<blockquote><b>GROUP SETTINGS & REQUESTS</b>\n"
-            "/settings or /playmode — playback permissions, command deletion and language.\n"
-            "/joinreq on|off — DM users when they request to join (admins only).\n"
-            "/vclogger on|off — configure voice-chat logging.\n"
-            "/auth, /unauth, /authlist — manage trusted playback users.\n"
-            "/admincache or /reload — refresh the admin cache.</blockquote>"
+            "🛡 <b>GROUP ADMIN & SETTINGS</b>\\n"
+            "<blockquote>"
+            "/settings or /playmode — playback permissions, command deletion and language.\\n"
+            "/joinreq on|off — send a private DM when someone requests to join.\\n"
+            "/vclogger on|off or /vclog — manage voice-chat event logging.\\n"
+            "/auth [user] — allow a user to control playback.\\n"
+            "/unauth [user] — remove playback access.\\n"
+            "/authlist — show authorized users.\\n"
+            "/admincache or /reload — refresh the group admin cache."
+            "</blockquote>"
+            "<i>Group settings require the relevant admin permissions.</i>"
         ),
         "tools": (
-            "\n\n<blockquote><b>QUICK TOOLS</b>\n"
-            "/start — open the welcome panel.\n"
-            "/help — open this command center.\n"
-            "/lang — choose the bot language.\n"
-            "/ping or /alive — check bot response and uptime.\n"
-            "/stats — view bot statistics.</blockquote>"
+            "⚙️ <b>BOT TOOLS</b>\\n"
+            "<blockquote>"
+            "/start — open the welcome panel.\\n"
+            "/help — open this Command Center.\\n"
+            "/lang or /language — choose the bot language.\\n"
+            "/ping or /alive — check bot response and uptime.\\n"
+            "/stats — view bot statistics."
+            "</blockquote>"
         ),
         "sudo": (
-            "\n\n<blockquote><b>OWNER / SUDO COMMANDS</b>\n"
-            "/addsudo, /delsudo — manage sudo users.\n"
-            "/listsudo — list sudo users.\n"
-            "/broadcast — send a broadcast.\n"
-            "/restart, /logs, /logger — maintenance tools.\n"
-            "/blacklist, /unblacklist — manage blocked chats/users.\n"
-            "/ac or /activevc — active voice chats.\n"
-            "/eval — owner-only code execution.</blockquote>"
+            "👑 <b>OWNER & SUDO TOOLS</b>\\n"
+            "<blockquote>"
+            "/addsudo [user] — add a sudo user.\\n"
+            "/delsudo or /rmsudo [user] — remove a sudo user.\\n"
+            "/listsudo or /sudolist — list sudo users.\\n"
+            "/broadcast — send a broadcast message.\\n"
+            "/restart • /logs • /logger — maintenance tools.\\n"
+            "/blacklist • /unblacklist • /whitelist — manage blocked users/chats.\\n"
+            "/ac or /activevc — inspect active voice chats.\\n"
+            "/eval or /exec — owner-only code execution."
+            "</blockquote>"
+            "<i>These commands are restricted to the bot owner or sudo users.</i>"
         ),
     }
     category = data[1]
-    if category not in sections:
+    if category not in pages:
         return await query.answer("Unknown help category.", show_alert=True)
-    body = "\n\n".join(query.lang[key] for key in sections[category])
     await query.edit_message_text(
-        text=body + extras[category],
+        text=pages[category],
         reply_markup=buttons.help_markup(query.lang, True),
         disable_web_page_preview=True,
     )

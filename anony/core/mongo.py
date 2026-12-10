@@ -45,6 +45,8 @@ class MongoDB:
         self.users = []
         self.usersdb = self.db.users
 
+        self.favoritesdb = self.db.favorites
+
     async def connect(self) -> None:
         """Check if we can connect to the database.
 
@@ -305,6 +307,52 @@ class MongoDB:
     async def get_sudoers(self) -> list[int]:
         doc = await self.cache.find_one({"_id": "sudoers"})
         return doc.get("user_ids", []) if doc else []
+
+    # PERSONAL MUSIC FAVORITES
+    async def add_favorite(self, user_id: int, media) -> bool:
+        """Save a track to a user's personal library without duplicates."""
+        track = {
+            "id": str(media.id),
+            "title": str(media.title or "Unknown"),
+            "url": str(media.url or ""),
+            "duration": str(media.duration or "00:00"),
+            "thumbnail": str(getattr(media, "thumbnail", None) or ""),
+            "video": bool(getattr(media, "video", False)),
+            "saved_at": int(time()),
+        }
+        exists = await self.favoritesdb.find_one(
+            {"_id": user_id, "tracks.id": track["id"]},
+            {"_id": 1},
+        )
+        if exists:
+            return False
+        await self.favoritesdb.update_one(
+            {"_id": user_id},
+            {"$push": {"tracks": track}},
+            upsert=True,
+        )
+        return True
+
+    async def get_favorites(self, user_id: int) -> list[dict]:
+        """Return a user's saved tracks, newest first."""
+        doc = await self.favoritesdb.find_one({"_id": user_id}) or {}
+        return list(reversed(doc.get("tracks", [])))
+
+    async def get_favorite(self, user_id: int, track_id: str) -> dict | None:
+        """Find one saved track belonging to the requesting user."""
+        doc = await self.favoritesdb.find_one(
+            {"_id": user_id, "tracks.id": str(track_id)},
+            {"tracks.$": 1},
+        )
+        tracks = doc.get("tracks", []) if doc else []
+        return tracks[0] if tracks else None
+
+    async def remove_favorite(self, user_id: int, track_id: str) -> bool:
+        result = await self.favoritesdb.update_one(
+            {"_id": user_id},
+            {"$pull": {"tracks": {"id": str(track_id)}}},
+        )
+        return bool(result.modified_count)
 
     # USER METHODS
     async def is_user(self, user_id: int) -> bool:

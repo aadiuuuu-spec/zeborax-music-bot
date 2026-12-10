@@ -8,7 +8,7 @@ from anony import app, db, lang
 from anony.helpers import buttons
 
 
-@app.on_message(filters.command(["favs", "favorites"]) & ~app.bl_users)
+@app.on_message(filters.command(["favs", "favorites"]) & filters.group & ~app.bl_users)
 @lang.language()
 async def show_favorites(_, message: types.Message):
     tracks = await db.get_favorites(message.from_user.id)
@@ -61,7 +61,7 @@ async def show_favorites(_, message: types.Message):
     )
 
 
-@app.on_message(filters.command("unfav") & ~app.bl_users)
+@app.on_message(filters.command("unfav") & filters.group & ~app.bl_users)
 @lang.language()
 async def remove_favorite(_, message: types.Message):
     if len(message.command) < 2:

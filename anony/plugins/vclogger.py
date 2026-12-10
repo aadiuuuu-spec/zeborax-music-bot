@@ -8,6 +8,7 @@ import inspect
 from pyrogram import enums, filters, types
 
 from anony import app, db, logger, tasks, userbot
+from anony.helpers import buttons
 
 
 EMOJI_VC = "5933749305155260825"
@@ -156,7 +157,7 @@ async def vclogger_command(client, message: types.Message):
     if not message.from_user or not await _is_admin(
         client, message.chat.id, message.from_user.id
     ):
-        return await message.reply_text(
+        return await buttons.rich_reply(message, 
             "<blockquote><b>ᴏɴʟʏ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴄᴀɴ ᴄʜᴀɴɢᴇ ᴠᴄ ʟᴏɢɢᴇʀ.</b></blockquote>"
         )
 
@@ -177,8 +178,8 @@ async def vclogger_command(client, message: types.Message):
     ):
         await _set_enabled(chat_id, enabled)
 
-    await message.reply_text(
-        _vclog_text(enabled),
+    await buttons.rich_reply(
+        message, _vclog_text(enabled),
         reply_markup=_vclog_markup(chat_id, enabled),
     )
 
@@ -197,8 +198,8 @@ async def vclog_toggle_callback(client, query: types.CallbackQuery):
     await _set_enabled(chat_id, enabled)
     await query.answer("ᴠᴄ ʟᴏɢɢᴇʀ : ᴏɴ" if enabled else "ᴠᴄ ʟᴏɢɢᴇʀ : ᴏꜰꜰ")
     try:
-        await query.message.edit_text(
-            _vclog_text(enabled),
+        await buttons.rich_edit(
+            query.message, _vclog_text(enabled),
             reply_markup=_vclog_markup(chat_id, enabled),
         )
     except Exception:

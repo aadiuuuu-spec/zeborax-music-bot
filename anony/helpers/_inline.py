@@ -144,7 +144,7 @@ class Inline:
         text = re.sub(r"<li(?:\s+[^>]*)?>", "• ", text, flags=re.IGNORECASE)
         text = re.sub(
             r"</(?:h[1-6]|p|blockquote|details|summary|footer|li|ul|ol|pre|figure)>",
-            "\\n",
+            "\n",
             text,
             flags=re.IGNORECASE,
         )

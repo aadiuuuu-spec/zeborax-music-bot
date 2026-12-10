@@ -101,26 +101,50 @@ class TgCall(PyTgCalls):
                 native_buttons=True,
             )
         except MessageIdInvalid:
-            try:
-                sent = await buttons.rich_send(
-                    chat_id,
-                    content,
+            return await self._send_legacy_player(
+                message, chat_id, media, text_only, keyboard
+            )
+        except Exception as exc:
+            logger.warning(
+                f"Rich player card failed in {chat_id}; using legacy player UI: {exc}"
+            )
+            return await self._send_legacy_player(
+                message, chat_id, media, text_only, keyboard
+            )
+
+    async def _send_legacy_player(
+        self, message: Message, chat_id: int, media, text: str, keyboard
+    ):
+        """Keep playback controls available if Telegram rejects a Rich Message."""
+        thumb_file = self.player_thumbs.get(chat_id)
+        try:
+            if thumb_file:
+                sent = await app.send_photo(
+                    chat_id=chat_id,
+                    photo=thumb_file,
+                    caption=text,
+                    has_spoiler=True,
                     reply_markup=keyboard,
-                    expandable=False,
-                    native_buttons=True,
-                    media=media_blocks,
                 )
-            except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
-                sent = await buttons.rich_send(
-                    chat_id,
-                    text_only,
+            else:
+                sent = await app.send_message(
+                    chat_id=chat_id,
+                    text=text,
                     reply_markup=keyboard,
-                    expandable=False,
-                    native_buttons=True,
                 )
-            if media:
-                media.message_id = sent.id
-            return sent
+        except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
+            sent = await app.send_message(
+                chat_id=chat_id,
+                text=text,
+                reply_markup=keyboard,
+            )
+        if media:
+            media.message_id = sent.id
+        try:
+            await message.delete()
+        except Exception:
+            pass
+        return sent
 
     async def update_player_card(
         self,

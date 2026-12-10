@@ -3,8 +3,6 @@
 # This file is part of AnonXMusic
 
 
-import re
-
 from pyrogram import errors, filters, types
 
 from anony import anon, app, db, lang, queue, tg, yt

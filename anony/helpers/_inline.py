@@ -235,18 +235,26 @@ class Inline:
         rows.extend([
             [
                 self.ikb(
-                    text="𝖠ᴅᴅ ᴍᴇ ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ",
+                    text="➕ 𝖠ᴅᴅ 𝖹ᴇᴠᴏʀᴀX ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ",
                     url=f"https://t.me/{app.username}?startgroup=true",
+                    style=enums.ButtonStyle.SUCCESS,
+                )
+            ],
+            [
+                self.ikb(
+                    text="📖 𝖮ᴘᴇɴ 𝖢ᴏᴍᴍᴀɴᴅ 𝖢ᴇɴᴛᴇʀ",
+                    callback_data="help",
                     style=enums.ButtonStyle.PRIMARY,
                 )
             ],
             [
-                self.ikb(text="𝖢ᴏᴍᴍᴀɴᴅs", callback_data="help", style=enums.ButtonStyle.SUCCESS),
-                self.ikb(text="𝖫ᴀɴɢᴜᴀɢᴇ", callback_data="language", style=enums.ButtonStyle.PRIMARY),
-            ],
-            [
-                self.ikb(text="𝖲ᴜᴘᴘᴏʀᴛ", url=config.SUPPORT_CHAT, style=enums.ButtonStyle.SUCCESS),
-                self.ikb(text="𝖣ᴇᴠᴇʟᴏᴘᴇʀ", url=f"https://t.me/{config.OWNER_USERNAME.lstrip('@')}", style=enums.ButtonStyle.PRIMARY),
+                self.ikb(text="🌐 𝖫ᴀɴɢ", callback_data="language", style=enums.ButtonStyle.SUCCESS),
+                self.ikb(text="𝖲ᴜᴘᴘᴏʀᴛ", url=config.SUPPORT_CHAT, style=enums.ButtonStyle.PRIMARY),
+                self.ikb(
+                    text="𝖮ᴡɴᴇʀ ↗",
+                    url=f"https://t.me/{config.OWNER_USERNAME.lstrip('@')}",
+                    style=enums.ButtonStyle.SUCCESS,
+                ),
             ],
         ])
         return self.ikm(rows)

@@ -5,6 +5,7 @@ from pyrogram import filters, types
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from anony import anon, app, db, queue
+from anony.helpers import buttons
 
 
 _votes: dict[int, set[int]] = {}
@@ -20,8 +21,8 @@ def _markup(chat_id: int) -> InlineKeyboardMarkup:
 async def vote_skip_command(_, message: types.Message):
     chat_id = message.chat.id
     if not await db.get_call(chat_id) or not queue.get_current(chat_id):
-        return await message.reply_text("Nothing is playing right now.")
-    await message.reply_text(
+        return await buttons.rich_reply(message, "Nothing is playing right now.")
+    await buttons.rich_reply(message, 
         "Vote to skip the current track. One vote per user.",
         reply_markup=_markup(chat_id),
     )

@@ -96,7 +96,8 @@ async def play_hndlr(
         position = queue.add(m.chat.id, file)
 
         if position != 0 or await db.get_call(m.chat.id):
-            await sent.edit_text(
+            await buttons.rich_edit(
+                sent,
                 m.lang["play_queued"].format(
                     position,
                     file.url,
@@ -109,9 +110,11 @@ async def play_hndlr(
             )
             if tracks:
                 added = playlist_to_queue(m.chat.id, tracks)
-                await app.send_message(
+                await app.send_rich_message(
                     chat_id=m.chat.id,
-                    text=m.lang["playlist_queued"].format(len(tracks)) + added,
+                    rich_message=types.InputRichMessage(
+                        html=m.lang["playlist_queued"].format(len(tracks)) + added
+                    ),
                 )
             return
 
@@ -127,7 +130,9 @@ async def play_hndlr(
     if not tracks:
         return
     added = playlist_to_queue(m.chat.id, tracks)
-    await app.send_message(
+    await app.send_rich_message(
         chat_id=m.chat.id,
-        text=m.lang["playlist_queued"].format(len(tracks)) + added,
+        rich_message=types.InputRichMessage(
+            html=m.lang["playlist_queued"].format(len(tracks)) + added
+        ),
     )

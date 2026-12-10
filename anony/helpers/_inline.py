@@ -87,37 +87,55 @@ class Inline:
         self, _lang: dict, back: bool = False
     ) -> types.InlineKeyboardMarkup:
         if back:
+            rows = [[
+                self.ikb(text="‹ 𝖡ᴀᴄᴋ ᴛᴏ ᴍᴇɴᴜ", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
+                self.ikb(text="✕ 𝖢ʟᴏsᴇ", callback_data="help close", style=enums.ButtonStyle.DANGER),
+            ]]
+        else:
             rows = [
                 [
-                    self.ikb(text="𝖡ᴀᴄᴋ", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
-                    self.ikb(text="𝖢ʟᴏsᴇ", callback_data="help close", style=enums.ButtonStyle.SUCCESS),
-                ]
+                    self.ikb(text="🎧 𝖬ᴜsɪᴄ", callback_data="help music", style=enums.ButtonStyle.PRIMARY),
+                    self.ikb(text="🛡 𝖦ʀᴏᴜᴘ 𝖠ᴅᴍɪɴ", callback_data="help group", style=enums.ButtonStyle.SUCCESS),
+                ],
+                [
+                    self.ikb(text="⚙️ 𝖳ᴏᴏʟs", callback_data="help tools", style=enums.ButtonStyle.SUCCESS),
+                    self.ikb(text="👑 𝖲ᴜᴅᴏ / 𝖮ᴡɴᴇʀ", callback_data="help sudo", style=enums.ButtonStyle.PRIMARY),
+                ],
+                [
+                    self.ikb(text="✕ 𝖢ʟᴏsᴇ", callback_data="help close", style=enums.ButtonStyle.DANGER),
+                ],
             ]
-        else:
-            labels = [
-                "𝖠ᴅᴍɪɴs",
-                "𝖠ᴜᴛʜ",
-                "𝖡ʟᴀᴄᴋʟɪsᴛ",
-                "𝖫ᴀɴɢᴜᴀɢᴇ",
-                "𝖯ɪɴɢ",
-                "𝖯ʟᴀʏ",
-                "𝖰ᴜᴇᴜᴇ",
-                "𝖲ᴛᴀᴛs",
-                "𝖲ᴜᴅᴏᴇʀs",
-            ]
-            cbs = ["admins", "auth", "blist", "lang", "ping", "play", "queue", "stats", "sudo"]
-            styles = [enums.ButtonStyle.PRIMARY, enums.ButtonStyle.SUCCESS]
-            buttons = [
-                self.ikb(
-                    text=label,
-                    callback_data=f"help {cb}",
-                    style=styles[i % 2],
-                )
-                for i, (label, cb) in enumerate(zip(labels, cbs))
-            ]
-            rows = [buttons[i : i + 3] for i in range(0, len(buttons), 3)]
-
         return self.ikm(rows)
+
+    def join_request_markup(self) -> types.InlineKeyboardMarkup:
+        return self.ikm([
+            [
+                self.ikb(
+                    text="♫ 𝖮ᴘᴇɴ 𝖬ᴜsɪᴄ 𝖠ᴘᴘ",
+                    web_app=types.WebAppInfo(url=config.MUSIC_APP_URL),
+                    style=enums.ButtonStyle.SUCCESS,
+                )
+            ],
+            [
+                self.ikb(
+                    text="➕ 𝖠ᴅᴅ 𝖹ᴇᴠᴏʀᴀX ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ",
+                    url=f"https://t.me/{app.username}?startgroup=true",
+                    style=enums.ButtonStyle.PRIMARY,
+                )
+            ],
+            [
+                self.ikb(
+                    text="𝖲ᴜᴘᴘᴏʀᴛ",
+                    url=config.SUPPORT_CHAT,
+                    style=enums.ButtonStyle.SUCCESS,
+                ),
+                self.ikb(
+                    text="𝖣ᴇᴠᴇʟᴏᴘᴇʀ",
+                    url=f"https://t.me/{config.OWNER_USERNAME.lstrip('@')}",
+                    style=enums.ButtonStyle.PRIMARY,
+                ),
+            ],
+        ])
 
     def lang_markup(self, _lang: str) -> types.InlineKeyboardMarkup:
         langs = lang.get_languages()
@@ -228,7 +246,7 @@ class Inline:
             ],
             [
                 self.ikb(text="𝖲ᴜᴘᴘᴏʀᴛ", url=config.SUPPORT_CHAT, style=enums.ButtonStyle.SUCCESS),
-                self.ikb(text="𝖣ᴇᴠᴇʟᴏᴘᴇʀ", url="https://t.me/Chocopie_paglu", style=enums.ButtonStyle.PRIMARY),
+                self.ikb(text="𝖣ᴇᴠᴇʟᴏᴘᴇʀ", url=f"https://t.me/{config.OWNER_USERNAME.lstrip('@')}", style=enums.ButtonStyle.PRIMARY),
             ],
         ])
         return self.ikm(rows)

@@ -56,20 +56,69 @@ async def joinreq_settings_command(_, message: types.Message):
     )
 
 
+def _review_markup(chat_id: int, user_id: int) -> types.InlineKeyboardMarkup:
+    return types.InlineKeyboardMarkup([
+        [
+            types.InlineKeyboardButton(
+                "✅ APPROVE",
+                callback_data=f"joinreview approve {chat_id} {user_id}",
+            ),
+            types.InlineKeyboardButton(
+                "❌ DECLINE",
+                callback_data=f"joinreview decline {chat_id} {user_id}",
+            ),
+        ]
+    ])
+
+
 @app.on_chat_join_request()
 async def send_join_request_dm(_, request: types.ChatJoinRequest):
     user = request.from_user
     chat = request.chat
-    if not user or user.is_bot or not await _enabled(chat.id):
+    if not user or user.is_bot:
         return
 
-    bot_name = escape(config.BOT_NAME)
     group_name = escape(chat.title or "this group")
     display_name = escape(" ".join(
         part for part in (user.first_name, user.last_name) if part
-    ).strip() or "there")
+    ).strip() or "Unknown")
     mention = f'<a href="tg://user?id={user.id}">{display_name}</a>'
-    text = (
+    username = f"@{escape(user.username)}" if user.username else "Not set"
+    try:
+        requested_at = request.date.strftime("%d %b %Y • %H:%M")
+    except Exception:
+        requested_at = "Just now"
+
+    # Post an approval card in the group for admins.
+    review_text = (
+        f"👑 <b>ENTRY JOIN REQUEST</b> · {group_name}\n\n"
+        "<blockquote>"
+        f"🚨 <b>USER:</b> {mention}\n"
+        f"💬 <b>USERNAME:</b> {username}\n"
+        f"🆔 <b>USER ID:</b> <code>{user.id}</code>\n"
+        f"🕒 <b>REQUESTED:</b> {requested_at}\n"
+        "🟢 <b>STATUS:</b> PENDING DECISION"
+        "</blockquote>\n"
+        "<i>Awaiting admin approval...</i>"
+    )
+    try:
+        await app.send_message(
+            chat_id=chat.id,
+            text=review_text,
+            reply_markup=_review_markup(chat.id, user.id),
+            disable_web_page_preview=True,
+        )
+    except Exception as error:
+        logger.warning(
+            f"Could not post join-request review card in {chat.id}: {error}"
+        )
+
+    # Auto-DM is independently controlled by /joinreq on|off.
+    if not await _enabled(chat.id):
+        return
+
+    bot_name = escape(config.BOT_NAME)
+    dm_text = (
         "👑 <b>JOIN REQUEST RECEIVED</b>\n"
         "<blockquote>"
         f"Hey {mention} 👋\n"
@@ -85,18 +134,55 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
         "</blockquote>\n"
         "<i>Explore the music experience using the buttons below.</i>"
     )
-    # Telegram exposes user_chat_id for a short private-contact window after
-    # a join request. Fall back to the regular user ID on compatible builds.
     recipient_id = getattr(request, "user_chat_id", None) or user.id
     try:
         await app.send_photo(
             chat_id=recipient_id,
             photo=config.START_IMG,
-            caption=text,
+            caption=dm_text,
             reply_markup=buttons.join_request_markup(),
         )
     except Exception as error:
         logger.info(
             f"Join-request DM could not be sent to {user.id} "
             f"for chat {chat.id}: {error}"
+        )
+
+
+@app.on_callback_query(filters.regex(r"^joinreview (approve|decline) (-?\\d+) (\\d+)$") & ~app.bl_users)
+async def review_join_request(_, query: types.CallbackQuery):
+    action, chat_id, user_id = query.data.split()
+    chat_id, user_id = int(chat_id), int(user_id)
+
+    if not query.from_user or not await _is_admin(chat_id, query.from_user.id):
+        return await query.answer(
+            "Only group admins can review join requests.",
+            show_alert=True,
+        )
+
+    try:
+        if action == "approve":
+            await app.approve_chat_join_request(chat_id, user_id)
+            status = "✅ <b>APPROVED</b>"
+            notice = "Join request approved."
+        else:
+            await app.decline_chat_join_request(chat_id, user_id)
+            status = "❌ <b>DECLINED</b>"
+            notice = "Join request declined."
+
+        old_text = query.message.text.html if query.message.text else ""
+        # Keep the applicant details and replace the pending status.
+        updated = old_text.replace(
+            "🟢 <b>STATUS:</b> PENDING DECISION",
+            f"📌 <b>STATUS:</b> {status}",
+        ).replace("<i>Awaiting admin approval...</i>", "<i>Decision recorded by an admin.</i>")
+        await query.message.edit_text(updated, reply_markup=None)
+        await query.answer(notice, show_alert=True)
+    except Exception as error:
+        logger.warning(
+            f"Join-request review failed for {user_id} in {chat_id}: {error}"
+        )
+        await query.answer(
+            "This request may already be handled or has expired.",
+            show_alert=True,
         )

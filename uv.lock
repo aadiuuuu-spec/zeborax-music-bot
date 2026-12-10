@@ -211,7 +211,7 @@ dependencies = [
 requires-dist = [
     { name = "aiohttp", specifier = "~=3.14.5" },
     { name = "kuricrypt", specifier = "~=0.1.1" },
-    { name = "kurigram", specifier = "==2.2.25" },
+    { name = "kurigram", specifier = "==2.2.28" },
     { name = "ntgcalls", specifier = "~=3.0.6" },
     { name = "pillow", specifier = "==13.0.0" },
     { name = "psutil", specifier = "~=7.2.2" },
@@ -783,15 +783,15 @@ wheels = [
 
 [[package]]
 name = "kurigram"
-version = "2.2.25"
+version = "2.2.28"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyaes" },
     { name = "python-socks" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7a/67/ed77cd3d0ef367312e601b60ddbd079911b511c07a8c6e6a49c8fbc17fa0/kurigram-2.2.25.tar.gz", hash = "sha256:82ac7b1d38e9978dcd5212c610793e21c9051254dffaeef3d2e59efd47cce654", size = 626022, upload-time = "2026-08-21T11:01:07.635Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8b/93/966e1ab14e9fbf6917aa8fac96a1d445b39bd1b4f844c7ff5935d22e9308/kurigram-2.2.28.tar.gz", hash = "sha256:d54c839d8d1c944f0df6683cfd1a5d02342eb080c4de96b10ca5cb3e67c1d77a" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c4/97/adba3f261c2e91f87739484844c72116d38d9b5227614c4ed50402ffa371/kurigram-2.2.25-py3-none-any.whl", hash = "sha256:ce10d80745f906f93401be2925796363d4529f229f62b64eeb7fff427a9ae7fa", size = 5915369, upload-time = "2026-08-21T11:01:05.85Z" },
+    { url = "https://files.pythonhosted.org/packages/f1/19/925034af4dc301795e36f8a9d0a72a65330111b86294bbd729e96c234dd8/kurigram-2.2.28-py3-none-any.whl", hash = "sha256:edc7fbc8ac10a99d48c92bbf3d7f3902504511c94d013933e7c49e5134844719" },
 ]
 
 [[package]]

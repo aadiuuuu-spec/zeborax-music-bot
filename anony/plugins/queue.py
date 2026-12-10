@@ -13,7 +13,7 @@ from anony.helpers import Track, buttons
 @lang.language()
 async def _queue_func(_, m: types.Message):
     if not await db.get_call(m.chat.id):
-        return await m.reply_text(m.lang["not_playing"])
+        return await buttons.rich_reply(m, m.lang["not_playing"])
 
     _reply = await m.reply_text(m.lang["queue_fetching"])
     _queue = queue.get_queue(m.chat.id)
@@ -23,12 +23,12 @@ async def _queue_func(_, m: types.Message):
         if isinstance(_media, Track)
         else config.DEFAULT_THUMB
     ) if config.THUMB_GEN else None
-    _text = m.lang["queue_curr"].format(
+    _text = "<blockquote>" + m.lang["queue_curr"].format(
         _media.url,
         _media.title[:50],
         _media.duration,
         _media.user,
-    )
+    ) + "</blockquote>"
     _queue.pop(0)
 
     if _queue:

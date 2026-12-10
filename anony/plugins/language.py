@@ -14,7 +14,12 @@ from anony.helpers import admin_check, buttons
 async def _lang(_, m: types.Message):
     current = await db.get_lang(m.chat.id)
     keyboard = buttons.lang_markup(current)
-    await buttons.rich_reply(m, m.lang["lang_choose"], reply_markup=keyboard)
+    await buttons.rich_reply(
+        m,
+        m.lang["lang_choose"],
+        reply_markup=keyboard,
+        native_buttons=True,
+    )
 
 
 @app.on_callback_query(filters.regex(r"^lang(?:_change|uage)") & ~app.bl_users)
@@ -26,7 +31,10 @@ async def _lang_cb(_, query: types.CallbackQuery):
         current = await db.get_lang(query.message.chat.id)
         keyboard = buttons.lang_markup(current)
         return await buttons.rich_edit(
-            query.message, query.lang["lang_choose"], reply_markup=keyboard
+            query.message,
+            query.lang["lang_choose"],
+            reply_markup=keyboard,
+            native_buttons=True,
         )
 
     _lang = data[1]

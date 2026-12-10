@@ -51,13 +51,13 @@ async def play_hndlr(
 
     elif url:
         if "playlist" in url:
-            await sent.edit_text(m.lang["playlist_fetch"])
+            await buttons.rich_edit(sent, m.lang["playlist_fetch"])
             tracks = await yt.playlist(
                 config.PLAYLIST_LIMIT, mention, url, video
             )
 
             if not tracks:
-                return await sent.edit_text(m.lang["playlist_error"])
+                return await buttons.rich_edit(sent, m.lang["playlist_error"])
 
             file = tracks[0]
             tracks.remove(file)
@@ -66,7 +66,7 @@ async def play_hndlr(
             file = await yt.search(url, sent.id, video=video)
 
         if not file:
-            return await sent.edit_text(
+            return await buttons.rich_edit(sent, 
                 m.lang["play_not_found"].format(config.SUPPORT_CHAT)
             )
 
@@ -74,15 +74,15 @@ async def play_hndlr(
         query = " ".join(m.command[1:])
         file = await yt.search(query, sent.id, video=video)
         if not file:
-            return await sent.edit_text(
+            return await buttons.rich_edit(sent, 
                 m.lang["play_not_found"].format(config.SUPPORT_CHAT)
             )
 
     if not file:
-        return await sent.edit_text(m.lang["play_usage"])
+        return await buttons.rich_edit(sent, m.lang["play_usage"])
 
     if file.duration_sec > config.DURATION_LIMIT:
-        return await sent.edit_text(
+        return await buttons.rich_edit(sent, 
             m.lang["play_duration_limit"].format(config.DURATION_LIMIT // 60)
         )
 

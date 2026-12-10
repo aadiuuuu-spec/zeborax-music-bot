@@ -206,6 +206,48 @@ class Inline:
             **kwargs,
         )
 
+    async def prepare_rich_photo(
+        self, chat_id: int, photo: str, media_id: str
+    ):
+        """Upload artwork first, then attach its Telegram file reference to a Rich Message."""
+        uploaded = await app.send_photo(
+            chat_id=chat_id,
+            photo=photo,
+            disable_notification=True,
+        )
+        file_id = uploaded.photo[-1].file_id
+        media = types.InputRichMessageMedia(
+            id=media_id,
+            media=types.InputMediaPhoto(media=file_id),
+        )
+        return media, uploaded
+
+    async def prepare_rich_video(
+        self, chat_id: int, video: str, media_id: str
+    ):
+        """Upload a video first, then attach its Telegram file reference to a Rich Message."""
+        uploaded = await app.send_video(
+            chat_id=chat_id,
+            video=video,
+            disable_notification=True,
+            supports_streaming=True,
+        )
+        if not uploaded or not uploaded.video:
+            raise RuntimeError("Telegram did not return an uploaded video file.")
+        media = types.InputRichMessageMedia(
+            id=media_id,
+            media=types.InputMediaVideo(media=uploaded.video.file_id),
+        )
+        return media, uploaded
+
+    @staticmethod
+    async def delete_temporary_upload(message) -> None:
+        if message:
+            try:
+                await message.delete()
+            except Exception:
+                pass
+
     def cancel_dl(self, text) -> types.InlineKeyboardMarkup:
         return self.ikm([[self.ikb(text=text, callback_data="cancel_dl")]])
 

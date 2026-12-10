@@ -158,24 +158,29 @@ class TgCall(PyTgCalls):
             return
         thumb_file = self.player_thumbs.get(chat_id)
         media_blocks = None
+        upload = None
         image = ""
         if thumb_file:
-            media_blocks = [
-                InputRichMessageMedia(
-                    id="player_cover",
-                    media=InputMediaPhoto(media=thumb_file, has_spoiler=True),
+            try:
+                rich_media, upload = await buttons.prepare_rich_photo(
+                    chat_id, thumb_file, "player_cover"
                 )
-            ]
-            image = '<img src="tg://photo?id=player_cover"/>'
+                media_blocks = [rich_media]
+                image = '<img src="tg://photo?id=player_cover"/>'
+            except Exception as exc:
+                logger.warning(f"Could not prepare player artwork in {chat_id}: {exc}")
         content = image + self._player_card_html(media, status, action)
-        return await self._render_player_card(
-            message,
-            chat_id,
-            media,
-            content,
-            buttons.controls(chat_id, status=status),
-            media_blocks,
-        )
+        try:
+            return await self._render_player_card(
+                message,
+                chat_id,
+                media,
+                content,
+                buttons.controls(chat_id, status=status),
+                media_blocks,
+            )
+        finally:
+            await buttons.delete_temporary_upload(upload)
 
     async def pause(self, chat_id: int) -> bool:
         client = await db.get_assistant(chat_id)
@@ -249,24 +254,31 @@ class TgCall(PyTgCalls):
                 self.player_thumbs[chat_id] = _thumb
                 image = ""
                 media_blocks = None
+                upload = None
                 if _thumb:
-                    media_blocks = [
-                        InputRichMessageMedia(
-                            id="player_cover",
-                            media=InputMediaPhoto(media=_thumb, has_spoiler=True),
+                    try:
+                        rich_media, upload = await buttons.prepare_rich_photo(
+                            chat_id, _thumb, "player_cover"
                         )
-                    ]
-                    image = '<img src="tg://photo?id=player_cover"/>'
+                        media_blocks = [rich_media]
+                        image = '<img src="tg://photo?id=player_cover"/>'
+                    except Exception as exc:
+                        logger.warning(
+                            f"Could not prepare player artwork in {chat_id}: {exc}"
+                        )
                 player_text = image + self._player_card_html(media)
                 keyboard = buttons.controls(chat_id)
-                await self._render_player_card(
-                    message,
-                    chat_id,
-                    media,
-                    player_text,
-                    keyboard,
-                    media_blocks,
-                )
+                try:
+                    await self._render_player_card(
+                        message,
+                        chat_id,
+                        media,
+                        player_text,
+                        keyboard,
+                        media_blocks,
+                    )
+                finally:
+                    await buttons.delete_temporary_upload(upload)
         except FileNotFoundError:
             await message.edit_text(style_error(_lang["error_no_file"].format(config.SUPPORT_CHAT)))
             await self.play_next(chat_id)

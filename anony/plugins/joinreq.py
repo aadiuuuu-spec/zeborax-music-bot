@@ -6,6 +6,7 @@ from html import escape
 from pyrogram import filters, enums, types
 
 from anony import app, config, db, logger
+from anony.helpers import buttons
 
 
 joinreq_settings = db.db.joinreq_settings
@@ -64,12 +65,38 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
 
     bot_name = escape(config.BOT_NAME)
     group_name = escape(chat.title or "this group")
+    display_name = escape(" ".join(
+        part for part in (user.first_name, user.last_name) if part
+    ).strip() or "there")
+    mention = f'<a href="tg://user?id={user.id}">{display_name}</a>'
     text = (
-        f"<blockquote>Welcome to {bot_name}!</blockquote>\n"
-        f"Your join request for <b>{group_name}</b> has been received. "
-        "The group admins will review it."
+        "👑 <b>JOIN REQUEST RECEIVED</b>\\n"
+        "<blockquote>"
+        f"Hey {mention} 👋\\n"
+        f"Your request to join <b>{group_name}</b> has been received.\\n"
+        "The group admins will review it shortly."
+        "</blockquote>\\n"
+        "<blockquote>"
+        f"🎧 <b>MEANWHILE, STREAM MUSIC WITH {bot_name}</b>\\n"
+        "♫ Music in voice chats\\n"
+        "⚡ Fast search • smooth playback\\n"
+        "📜 Queue • playlists • player controls\\n"
+        "<i>Try /play, /queue or /autoplay in your group.</i>"
+        "</blockquote>\\n"
+        "<i>Explore the music experience using the buttons below.</i>"
     )
+    # Telegram exposes user_chat_id for a short private-contact window after
+    # a join request. Fall back to the regular user ID on compatible builds.
+    recipient_id = getattr(request, "user_chat_id", None) or user.id
     try:
-        await app.send_message(user.id, text)
+        await app.send_photo(
+            chat_id=recipient_id,
+            photo=config.START_IMG,
+            caption=text,
+            reply_markup=buttons.join_request_markup(),
+        )
     except Exception as error:
-        logger.info(f"Join-request DM could not be sent to {user.id}: {error}")
+        logger.info(
+            f"Join-request DM could not be sent to {user.id} "
+            f"for chat {chat.id}: {error}"
+        )

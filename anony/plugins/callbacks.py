@@ -6,74 +6,30 @@
 from pyrogram import errors, filters, types
 
 from anony import anon, app, db, lang, queue, tg, yt
-from anony.helpers import Track, admin_check, buttons, can_manage_vc, utils
+from anony.helpers import admin_check, buttons, can_manage_vc
 
 
-@app.on_callback_query(filters.regex(r"^favorites (save|play) ") & ~app.bl_users)
+@app.on_callback_query(filters.regex(r"^favorites save ") & ~app.bl_users)
 @lang.language()
 async def _favorites_callback(_, query: types.CallbackQuery):
-    args = query.data.split()
-    action = args[1]
+    chat_id = int(query.data.split()[2])
+    media = queue.get_current(chat_id)
+    if not media:
+        return await query.answer(query.lang["not_playing"], show_alert=True)
 
-    if action == "save":
-        chat_id = int(args[2])
-        media = queue.get_current(chat_id)
-        if not media:
-            return await query.answer(query.lang["not_playing"], show_alert=True)
-        saved = await db.add_favorite(query.from_user.id, media)
+    from anony.helpers import Track
+    if not isinstance(media, Track):
         return await query.answer(
-            "♡ Added to your personal favorites."
-            if saved else "This track is already in your favorites.",
+            "Favorites currently supports YouTube tracks only.",
             show_alert=True,
         )
 
-    user_id, track_id = int(args[2]), args[3]
-    if query.from_user.id != user_id:
-        return await query.answer(
-            "This favorites list belongs to another user.",
-            show_alert=True,
-        )
-
-    saved = await db.get_favorite(user_id, track_id)
-    if not saved:
-        return await query.answer("This saved track no longer exists.", show_alert=True)
-
-    chat_id = query.message.chat.id
-    if await db.get_play_mode(chat_id):
-        admins = await db.get_admins(chat_id)
-        if (
-            query.from_user.id not in admins
-            and not await db.is_auth(chat_id, query.from_user.id)
-            and query.from_user.id not in app.sudoers
-        ):
-            return await query.answer(query.lang["play_admin"], show_alert=True)
-
-    track = Track(
-        id=str(saved["id"]),
-        title=saved.get("title") or "Unknown track",
-        url=saved.get("url") or "",
-        duration=saved.get("duration") or "00:00",
-        duration_sec=utils.to_seconds(saved.get("duration") or "00:00"),
-        thumbnail=saved.get("thumbnail") or None,
-        video=bool(saved.get("video", False)),
-        user=query.from_user.mention,
+    saved = await db.add_favorite(query.from_user.id, media)
+    return await query.answer(
+        "♡ Added to your personal favorites."
+        if saved else "This track is already in your favorites.",
+        show_alert=True,
     )
-    position = queue.add(chat_id, track)
-    if position != 0 or await db.get_call(chat_id):
-        await query.answer("Track added to the group queue.")
-        return await buttons.rich_send(
-            chat_id,
-            "<h2>♡ FAVORITE ADDED TO QUEUE</h2>"
-            f"<blockquote><b>{track.title}</b><br>Queue position: #{position}</blockquote>",
-            expandable=False,
-        )
-
-    await query.answer("Starting your saved track…")
-    message = await app.send_message(chat_id, query.lang["play_downloading"])
-    track.message_id = message.id
-    track.file_path = await yt.download(track.id, video=track.video)
-    await anon.play_media(chat_id=chat_id, message=message, media=track)
-
 
 @app.on_callback_query(filters.regex("cancel_dl") & ~app.bl_users)
 @lang.language()

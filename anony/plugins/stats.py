@@ -9,6 +9,7 @@ import sys
 
 import psutil
 from pyrogram import __version__, filters, types
+from pyrogram.errors import ChatSendMediaForbidden, ChatSendPhotosForbidden
 from pytgcalls import __version__ as pytgver
 
 from anony import app, config, db, lang, userbot
@@ -55,12 +56,22 @@ async def _stats(_, m: types.Message):
         )
     ] if config.PING_IMG else None
     image = '<img src="tg://photo?id=stats_cover"/>' if media_blocks else ""
-    await buttons.rich_edit(
-        sent,
+    content = (
         image
         + "<h2>📊 ZEBORAX BOT STATISTICS</h2>"
         + f"<blockquote expandable>{_utext}</blockquote>"
-        + "<footer>LIVE BOT & SYSTEM INFORMATION</footer>",
-        expandable=False,
-        media=media_blocks,
+        + "<footer>LIVE BOT & SYSTEM INFORMATION</footer>"
     )
+    try:
+        await buttons.rich_edit(
+            sent,
+            content,
+            expandable=False,
+            media=media_blocks,
+        )
+    except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
+        await buttons.rich_edit(
+            sent,
+            content.replace(image, ""),
+            expandable=False,
+        )

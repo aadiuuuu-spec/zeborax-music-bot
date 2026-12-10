@@ -7,6 +7,7 @@ import time
 import psutil
 
 from pyrogram import filters, types
+from pyrogram.errors import ChatSendMediaForbidden, ChatSendPhotosForbidden
 from anony import app, anon, boot, config, lang
 from anony.helpers import buttons
 
@@ -34,14 +35,26 @@ async def _ping(_, m: types.Message):
         )
     ] if config.PING_IMG else None
     image = '<img src="tg://photo?id=ping_cover"/>' if media_blocks else ""
-    await buttons.rich_edit(
-        sent,
+    content = (
         image
         + "<h2>⚡ ZEBORAX SYSTEM STATUS</h2>"
         + f"<blockquote expandable>{stats}</blockquote>"
-        + "<footer>LIVE RESPONSE  •  SYSTEM HEALTH</footer>",
-        reply_markup=buttons.ping_markup(m.lang["support"]),
-        expandable=False,
-        native_buttons=True,
-        media=media_blocks,
+        + "<footer>LIVE RESPONSE  •  SYSTEM HEALTH</footer>"
     )
+    try:
+        await buttons.rich_edit(
+            sent,
+            content,
+            reply_markup=buttons.ping_markup(m.lang["support"]),
+            expandable=False,
+            native_buttons=True,
+            media=media_blocks,
+        )
+    except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
+        await buttons.rich_edit(
+            sent,
+            content.replace(image, ""),
+            reply_markup=buttons.ping_markup(m.lang["support"]),
+            expandable=False,
+            native_buttons=True,
+        )

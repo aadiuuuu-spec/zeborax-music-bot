@@ -175,6 +175,7 @@ class Inline:
             self.ikb(
                 text=f"{name} ({code}) {'✔️' if code == _lang else ''}",
                 callback_data=f"lang_change {code}",
+                style=enums.ButtonStyle.SUCCESS if code == _lang else enums.ButtonStyle.DEFAULT,
             )
             for code, name in langs.items()
         ]
@@ -182,7 +183,7 @@ class Inline:
         return self.ikm(rows)
 
     def ping_markup(self, text: str) -> types.InlineKeyboardMarkup:
-        return self.ikm([[self.ikb(text=text, url=config.SUPPORT_CHAT)]])
+        return self.ikm([[self.ikb(text=text, url=config.SUPPORT_CHAT, style=enums.ButtonStyle.SUCCESS)]])
 
     def play_queued(
         self, chat_id: int, item_id: str, _text: str
@@ -219,7 +220,7 @@ class Inline:
     ) -> types.InlineKeyboardMarkup:
         _action = "pause" if playing else "resume"
         return self.ikm(
-            [[self.ikb(text=_text, callback_data=f"controls {_action} {chat_id} q")]]
+            [[self.ikb(text=_text, callback_data=f"controls {_action} {chat_id} q", style=enums.ButtonStyle.SUCCESS if playing else enums.ButtonStyle.PRIMARY)]]
         )
 
     def settings_markup(
@@ -232,21 +233,21 @@ class Inline:
                         text=lang["play_mode"] + " ➜",
                         callback_data="settings",
                     ),
-                    self.ikb(text=admin_only, callback_data="settings play"),
+                    self.ikb(text=admin_only, callback_data="settings play", style=enums.ButtonStyle.SUCCESS if admin_only else enums.ButtonStyle.DEFAULT),
                 ],
                 [
                     self.ikb(
                         text=lang["cmd_delete"] + " ➜",
                         callback_data="settings",
                     ),
-                    self.ikb(text=cmd_delete, callback_data="settings delete"),
+                    self.ikb(text=cmd_delete, callback_data="settings delete", style=enums.ButtonStyle.SUCCESS if cmd_delete else enums.ButtonStyle.DEFAULT),
                 ],
                 [
                     self.ikb(
                         text=lang["language"] + " ➜",
                         callback_data="settings",
                     ),
-                    self.ikb(text=lang_codes[language], callback_data="language"),
+                    self.ikb(text=lang_codes[language], callback_data="language", style=enums.ButtonStyle.PRIMARY),
                 ],
             ]
         )
@@ -282,7 +283,7 @@ class Inline:
                 self.ikb(text="🌐 𝖫ᴀɴɢ", callback_data="language", style=enums.ButtonStyle.SUCCESS),
                 self.ikb(text="𝖲ᴜᴘᴘᴏʀᴛ", url=config.SUPPORT_CHAT, style=enums.ButtonStyle.PRIMARY),
                 self.ikb(
-                    text="𝖮ᴡɴᴇʀ ↗",
+                    text="Developer ↗",
                     url=f"https://t.me/{config.OWNER_USERNAME.lstrip('@')}",
                     style=enums.ButtonStyle.SUCCESS,
                 ),

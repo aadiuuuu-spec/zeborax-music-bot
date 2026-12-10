@@ -14,12 +14,8 @@ from anony.helpers import Track
 
 
 SIZE = (1280, 720)
-ACCENTS = [
-    (255, 55, 95), (255, 55, 190), (180, 75, 255),
-    (55, 115, 255), (35, 210, 255), (35, 225, 155),
-    (255, 195, 55), (255, 120, 45), (255, 80, 145),
-    (100, 75, 255), (40, 240, 190), (255, 155, 45),
-]
+# Consistent ZeboraX palette: cool electric blue with a restrained violet tint.
+ACCENTS = [(72, 174, 255)]
 
 
 def _font(path: str, size: int):
@@ -119,7 +115,7 @@ class Thumbnail:
     async def generate(self, song: Track, size=SIZE) -> str:
         try:
             os.makedirs("cache", exist_ok=True)
-            output = f"cache/{song.id}_music_thumb_v5.png"
+            output = f"cache/{song.id}_music_thumb_v6.png"
             if os.path.exists(output):
                 return output
 
@@ -185,7 +181,7 @@ class Thumbnail:
                 draw.text((text_x, 75), "˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪",
                           font=self.brand_font, fill=(*accent, 255))
                 draw.ellipse((1080, 83, 1097, 100), fill=(*accent, 255))
-                draw.text((1110, 76), "PLAYING", font=self.views_font,
+                draw.text((1110, 76), "ON AIR", font=self.views_font,
                           fill=(235, 240, 250, 255))
 
                 title = _fit(song.title or "Unknown Track",

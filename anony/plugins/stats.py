@@ -20,7 +20,7 @@ from anony.plugins import all_modules
 async def _stats(_, m: types.Message):
     sent = await m.reply_photo(
         photo=config.PING_IMG,
-        caption=m.lang["stats_fetching"],
+        caption="<blockquote>" + m.lang["stats_fetching"] + "</blockquote>",
     )
 
     pid = os.getpid()
@@ -50,4 +50,4 @@ async def _stats(_, m: types.Message):
             __version__,
             pytgver,
         )
-    await sent.edit_caption(_utext)
+    await sent.edit_caption("<blockquote expandable>" + _utext + "</blockquote>")

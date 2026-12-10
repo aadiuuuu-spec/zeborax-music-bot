@@ -4,7 +4,6 @@
 
 
 from pyrogram import filters, types
-from pyrogram.errors import ChatSendMediaForbidden, ChatSendPhotosForbidden
 
 from anony import app, config, db, lang, queue, thumb
 from anony.helpers import Track, buttons
@@ -26,14 +25,17 @@ async def _queue_func(_, m: types.Message):
     ) if config.THUMB_GEN else None
     media_blocks = None
     media_html = ""
+    upload = None
     if _thumb:
-        media_blocks = [
-            types.InputRichMessageMedia(
-                id="queue_cover",
-                media=types.InputMediaPhoto(media=_thumb),
+        try:
+            rich_media, upload = await buttons.prepare_rich_photo(
+                m.chat.id, _thumb, "queue_cover"
             )
-        ]
-        media_html = '<img src="tg://photo?id=queue_cover"/>'
+            media_blocks = [rich_media]
+            media_html = '<img src="tg://photo?id=queue_cover"/>'
+        except Exception:
+            media_blocks = None
+            media_html = ""
 
     _text = (
         media_html
@@ -69,19 +71,23 @@ async def _queue_func(_, m: types.Message):
         _playing,
     )
     try:
-        await buttons.rich_edit(
-            _reply,
-            _text,
-            reply_markup=_buttons,
-            expandable=False,
-            native_buttons=True,
-            media=media_blocks,
-        )
-    except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
-        await buttons.rich_edit(
-            _reply,
-            _text.replace(media_html, ""),
-            reply_markup=_buttons,
-            expandable=False,
-            native_buttons=True,
-        )
+        try:
+            await buttons.rich_edit(
+                _reply,
+                _text,
+                reply_markup=_buttons,
+                expandable=False,
+                native_buttons=True,
+                media=media_blocks,
+            )
+        except Exception:
+            # A queue card must never fail just because Rich Message media did.
+            await buttons.rich_edit(
+                _reply,
+                _text.replace(media_html, ""),
+                reply_markup=_buttons,
+                expandable=False,
+                native_buttons=True,
+            )
+    finally:
+        await buttons.delete_temporary_upload(upload)

@@ -70,6 +70,7 @@ async def play_hndlr(
             thumbnail=saved.get("thumbnail") or None,
             video=bool(saved.get("video", False)),
         )
+        video = file.video
 
     elif media:
         setattr(sent, "lang", m.lang)

@@ -787,7 +787,7 @@ version = "2.2.28"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyaes" },
-    { name = "python-socks" },
+    { name = "python-socks", extra = ["asyncio"] },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/8b/93/966e1ab14e9fbf6917aa8fac96a1d445b39bd1b4f844c7ff5935d22e9308/kurigram-2.2.28.tar.gz", hash = "sha256:d54c839d8d1c944f0df6683cfd1a5d02342eb080c4de96b10ca5cb3e67c1d77a" }
 wheels = [

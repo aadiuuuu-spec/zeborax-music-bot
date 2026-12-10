@@ -228,7 +228,7 @@ class Inline:
             ],
             [
                 self.ikb(text="𝖲ᴜᴘᴘᴏʀᴛ", url=config.SUPPORT_CHAT, style=enums.ButtonStyle.SUCCESS),
-                self.ikb(text="𝖣ᴇᴠᴇʟᴏᴘᴇʀ", url="https://t.me/II_YUTA_II", style=enums.ButtonStyle.PRIMARY),
+                self.ikb(text="𝖣ᴇᴠᴇʟᴏᴘᴇʀ", url="https://t.me/Chocopie_paglu", style=enums.ButtonStyle.PRIMARY),
             ],
         ])
         return self.ikm(rows)

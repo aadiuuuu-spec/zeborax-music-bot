@@ -125,7 +125,13 @@ async def _send_event(chat_id: int, text: str, join_button: bool = False):
         return
     try:
         markup = await _vc_markup(chat_id) if join_button else None
-        sent = await app.send_message(chat_id, text, reply_markup=markup)
+        sent = await buttons.rich_send(
+            chat_id,
+            text,
+            reply_markup=markup,
+            expandable=False,
+            native_buttons=bool(markup),
+        )
         task = asyncio.create_task(_delete_event_later(sent))
         tasks.append(task)
         task.add_done_callback(lambda done: tasks.remove(done) if done in tasks else None)

@@ -44,19 +44,40 @@ async def start(_, message: types.Message):
         "https://raw.githubusercontent.com/aadiuuuu-spec/"
         "zeborax-music-bot/main/start.mp4"
     )
+    welcome_media = [
+        types.InputRichMessageMedia(
+            id="welcome_video",
+            media=types.InputMediaVideo(media=video_url),
+        )
+    ]
     rich_welcome = (
-        f'<video src="{html.escape(video_url, quote=True)}"></video>'
-        "<h2>♫ ᴢᴇʙᴏʀᴀX ᴍᴜsɪᴄ</h2>"
+        '<video src="tg://video?id=welcome_video"></video>'
+        "<h2>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ</h2>"
         f"<blockquote>{_text}</blockquote>"
-        "<footer>VOICE CHAT MUSIC  •  FAST SEARCH  •  PLAYER CONTROLS</footer>"
+        "<blockquote expandable>"
+        "⚡ FAST SONG SEARCH • SMOOTH PLAYBACK<br>"
+        "🎧 VOICE CHAT • QUEUE • PLAYER CONTROLS<br>"
+        "🔁 AUTOPLAY • LOOP • VOTE SKIP"
+        "</blockquote>"
+        "<footer>OPEN THE COMMAND CENTER TO EXPLORE EVERY FEATURE</footer>"
     )
-    await buttons.rich_reply(
-        message,
-        rich_welcome,
-        reply_markup=key,
-        expandable=False,
-        native_buttons=True,
-    )
+    try:
+        await buttons.rich_reply(
+            message,
+            rich_welcome,
+            reply_markup=key,
+            expandable=False,
+            native_buttons=True,
+            media=welcome_media,
+        )
+    except Exception as exc:
+        logger.warning(f"Rich welcome failed for {message.chat.id}: {exc}")
+        await message.reply_video(
+            video=video_url,
+            caption=_text,
+            reply_markup=key,
+            quote=not private,
+        )
 
     if private:
         if await db.is_user(message.from_user.id):

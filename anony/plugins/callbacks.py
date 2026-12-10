@@ -124,8 +124,9 @@ async def _controls(_, query: types.CallbackQuery):
             keyboard = buttons.controls(
                 chat_id, status=status if action != "resume" else None
             )
-        await query.edit_message_text(
-            f"{mtext}\n\n<blockquote>{reply}</blockquote>", reply_markup=keyboard
+        await buttons.rich_edit(
+            query.message, f"{mtext}\n\n<blockquote>{reply}</blockquote>",
+            reply_markup=keyboard,
         )
     except Exception:
         pass
@@ -153,8 +154,8 @@ async def _autoplay_toggle(_, query: types.CallbackQuery):
         "</blockquote>"
     )
     await query.answer("Autoplay enabled" if enabled else "Autoplay disabled")
-    await query.edit_message_text(
-        text, reply_markup=buttons.autoplay_markup(chat_id)
+    await buttons.rich_edit(
+        query.message, text, reply_markup=buttons.autoplay_markup(chat_id)
     )
 
 
@@ -166,8 +167,9 @@ async def _help(_, query: types.CallbackQuery):
         return await query.answer(url=f"https://t.me/{app.username}?start=help")
 
     if data[1] == "back":
-        return await query.edit_message_text(
-            text=query.lang["help_menu"], reply_markup=buttons.help_markup(query.lang)
+        return await buttons.rich_edit(
+            query.message, query.lang["help_menu"],
+            reply_markup=buttons.help_markup(query.lang)
         )
     elif data[1] == "close":
         try:
@@ -240,10 +242,10 @@ async def _help(_, query: types.CallbackQuery):
     category = data[1]
     if category not in pages:
         return await query.answer("Unknown help category.", show_alert=True)
-    await query.edit_message_text(
-        text=pages[category],
+    await buttons.rich_edit(
+        query.message,
+        pages[category],
         reply_markup=buttons.help_markup(query.lang, True),
-        disable_web_page_preview=True,
     )
 
 

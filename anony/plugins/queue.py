@@ -23,39 +23,54 @@ async def _queue_func(_, m: types.Message):
         if isinstance(_media, Track)
         else config.DEFAULT_THUMB
     ) if config.THUMB_GEN else None
-    _text = "<blockquote>" + m.lang["queue_curr"].format(
-        _media.url,
-        _media.title[:50],
-        _media.duration,
-        _media.user,
-    ) + "</blockquote>"
+    media_blocks = None
+    media_html = ""
+    if _thumb:
+        media_blocks = [
+            types.InputRichMessageMedia(
+                id="queue_cover",
+                media=types.InputMediaPhoto(media=_thumb),
+            )
+        ]
+        media_html = '<img src="tg://photo?id=queue_cover"/>'
+
+    _text = (
+        media_html
+        + "<h2>♫ NOW PLAYING</h2>"
+        + "<blockquote>"
+        + m.lang["queue_curr"].format(
+            _media.url,
+            _media.title[:50],
+            _media.duration,
+            _media.user,
+        )
+        + "</blockquote>"
+    )
     _queue.pop(0)
 
     if _queue:
-        _text += "<blockquote expandable>"
+        _text += (
+            f"<details><summary>UP NEXT · {len(_queue)}</summary>"
+            "<blockquote expandable>"
+        )
         for i, media in enumerate(_queue, start=1):
             if i == 15:
                 break
             _text += m.lang["queue_item"].format(
                 i + 1, media.title, media.duration
             )
-        _text += "</blockquote>"
+        _text += "</blockquote></details>"
 
     _playing = await db.playing(m.chat.id)
     _buttons = buttons.queue_markup(
-            m.chat.id,
-            m.lang["playing"] if _playing else m.lang["paused"],
-            _playing,
-        )
-    if thumb:
-        await _reply.edit_media(
-            media=types.InputMediaPhoto(
-                media=_thumb,
-                caption=_text,
-            ),
-            reply_markup=_buttons,
-        )
-    else:
-        await buttons.rich_edit(
-            _reply, _text, reply_markup=_buttons,
-        )
+        m.chat.id,
+        m.lang["playing"] if _playing else m.lang["paused"],
+        _playing,
+    )
+    await buttons.rich_edit(
+        _reply,
+        _text,
+        reply_markup=_buttons,
+        expandable=False,
+        media=media_blocks,
+    )

@@ -43,8 +43,9 @@ async def joinreq_settings_command(_, message: types.Message):
 
     if len(message.command) != 2 or message.command[1].lower() not in ("on", "off"):
         state = "ON" if await _enabled(message.chat.id) else "OFF"
-        return await message.reply_text(
-            f"Join Request Auto-DM is currently **{state}**.\n"
+        return await buttons.rich_reply(
+            message,
+            f"Join Request Auto-DM is currently <b>{state}</b>.\n"
             "Use /joinreq on or /joinreq off."
         )
 

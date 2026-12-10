@@ -79,6 +79,9 @@ class TgCall(PyTgCalls):
         keyboard,
         media_blocks=None,
     ):
+        text_only = content.replace(
+            '<img src="tg://photo?id=player_cover"/>', ""
+        )
         try:
             return await buttons.rich_edit(
                 message,
@@ -91,7 +94,7 @@ class TgCall(PyTgCalls):
             # Keep the player and its controls usable when Telegram blocks artwork.
             return await buttons.rich_edit(
                 message,
-                self._player_card_html(media) if media else content,
+                text_only,
                 reply_markup=keyboard,
                 expandable=False,
             )
@@ -107,7 +110,7 @@ class TgCall(PyTgCalls):
             except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
                 sent = await buttons.rich_send(
                     chat_id,
-                    self._player_card_html(media) if media else content,
+                    text_only,
                     reply_markup=keyboard,
                     expandable=False,
                 )

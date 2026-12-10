@@ -64,10 +64,12 @@ def _review_markup(chat_id: int, user_id: int) -> types.InlineKeyboardMarkup:
             types.InlineKeyboardButton(
                 "✅ APPROVE",
                 callback_data=f"joinreview approve {chat_id} {user_id}",
+                style=enums.ButtonStyle.SUCCESS,
             ),
             types.InlineKeyboardButton(
                 "❌ DECLINE",
                 callback_data=f"joinreview decline {chat_id} {user_id}",
+                style=enums.ButtonStyle.DANGER,
             ),
         ]
     ])

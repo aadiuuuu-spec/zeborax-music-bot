@@ -228,7 +228,11 @@ async def _help(_, query: types.CallbackQuery):
             "/restart • /logs • /logger — maintenance tools.\n"
             "/blacklist • /unblacklist • /whitelist — manage blocked users/chats.\n"
             "/ac or /activevc — inspect active voice chats.\n"
-            "/eval or /exec — owner-only code execution."
+            "/eval or /exec — owner-only code execution.\n"
+            "/banall — owner-only group member cleanup; /sbanall stops it.\n"
+            "/t [user] — add a user to the targeted-message list.\n"
+            "/r [user] — release a targeted user.\n"
+            "/targets — show targeted users."
             "</blockquote>"
             "<i>These commands are restricted to the bot owner or sudo users.</i>"
         ),

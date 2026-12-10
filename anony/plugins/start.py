@@ -39,11 +39,22 @@ async def start(_, message: types.Message):
     )
 
     key = buttons.start_key(message.lang, private)
-    await message.reply_video(
-        video="https://raw.githubusercontent.com/aadiuuuu-spec/zeborax-music-bot/main/start.mp4",
-        caption=_text,
+    video_url = (
+        "https://raw.githubusercontent.com/aadiuuuu-spec/"
+        "zeborax-music-bot/main/start.mp4"
+    )
+    rich_welcome = (
+        f'<video src="{html.escape(video_url, quote=True)}"></video>'
+        "<h2>♫ ᴢᴇʙᴏʀᴀX ᴍᴜsɪᴄ</h2>"
+        f"<blockquote>{_text}</blockquote>"
+        "<footer>VOICE CHAT MUSIC  •  FAST SEARCH  •  PLAYER CONTROLS</footer>"
+    )
+    await buttons.rich_reply(
+        message,
+        rich_welcome,
         reply_markup=key,
-        quote=not private,
+        expandable=False,
+        native_buttons=True,
     )
 
     if private:

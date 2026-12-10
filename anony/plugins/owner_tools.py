@@ -73,7 +73,7 @@ async def _resolve_target(message: types.Message, argument: str | None):
 async def owner_banall(_, message: types.Message):
     chat_id = message.chat.id
     if chat_id in ban_tasks and not ban_tasks[chat_id].done():
-        return await message.reply_text("A /banall operation is already running. Use /sbanall to stop it.")
+        return await buttons.rich_reply(message, "A /banall operation is already running. Use /sbanall to stop it.")
     try:
         bot_member = await app.get_chat_member(chat_id, app.id)
         if (
@@ -81,10 +81,10 @@ async def owner_banall(_, message: types.Message):
             or not bot_member.privileges
             or not bot_member.privileges.can_restrict_members
         ):
-            return await message.reply_text("I need administrator permission to restrict members.")
+            return await buttons.rich_reply(message, "I need administrator permission to restrict members.")
     except Exception as error:
-        return await message.reply_text(f"Could not verify my group permissions: {error}")
-    status_message = await message.reply_text("Starting the owner-only member cleanup…")
+        return await buttons.rich_reply(message, f"Could not verify my group permissions: {error}")
+    status_message = await buttons.rich_reply(message, "Starting the owner-only member cleanup…")
     task = asyncio.create_task(_run_banall(chat_id, status_message))
     ban_tasks[chat_id] = task
 
@@ -177,9 +177,9 @@ async def _run_banall(chat_id: int, status_message: types.Message):
 async def owner_stop_banall(_, message: types.Message):
     task = ban_tasks.get(message.chat.id)
     if not task or task.done():
-        return await message.reply_text("There is no active /banall operation in this group.")
+        return await buttons.rich_reply(message, "There is no active /banall operation in this group.")
     task.cancel()
-    await message.reply_text("Stopping the running /banall operation…")
+    await buttons.rich_reply(message, "Stopping the running /banall operation…")
 
 
 @app.on_message(filters.command(["t"]) & filters.group & OWNER_ONLY)
@@ -187,16 +187,16 @@ async def owner_target(_, message: types.Message):
     argument = " ".join(message.command[1:]) if len(message.command) > 1 else None
     user = await _resolve_target(message, argument)
     if not user:
-        return await message.reply_text("User not found. Use /t @username or reply to a user's message with /t.")
+        return await buttons.rich_reply(message, "User not found. Use /t @username or reply to a user's message with /t.")
     targets = await _get_targets(message.chat.id)
     if user.id in targets:
-        return await message.reply_text("This user is already targeted.")
+        return await buttons.rich_reply(message, "This user is already targeted.")
     targets.add(user.id)
     await target_collection.update_one(
         {"_id": message.chat.id}, {"$addToSet": {"user_ids": user.id}}, upsert=True
     )
     username = f"@{user.username}" if user.username else "No username"
-    response = await message.reply_text(
+    response = await buttons.rich_reply(message, 
         f"Target enabled.\nUser: {user.first_name or 'Unknown'}\n"
         f"Username: {username}\nUser ID: {user.id}\n\n"
         "New messages from this user will be deleted when I have delete-message permission."
@@ -209,22 +209,22 @@ async def owner_release(_, message: types.Message):
     argument = " ".join(message.command[1:]) if len(message.command) > 1 else None
     user = await _resolve_target(message, argument)
     if not user:
-        return await message.reply_text("Target user not found. Use /r @username or reply to the user's message with /r.")
+        return await buttons.rich_reply(message, "Target user not found. Use /r @username or reply to the user's message with /r.")
     targets = await _get_targets(message.chat.id)
     if user.id not in targets:
-        return await message.reply_text("This user is not currently targeted.")
+        return await buttons.rich_reply(message, "This user is not currently targeted.")
     targets.discard(user.id)
     await target_collection.update_one(
         {"_id": message.chat.id}, {"$pull": {"user_ids": user.id}}, upsert=True
     )
-    await message.reply_text(f"Target released for {user.first_name or 'Unknown User'} (ID: {user.id}).")
+    await buttons.rich_reply(message, f"Target released for {user.first_name or 'Unknown User'} (ID: {user.id}).")
 
 
 @app.on_message(filters.command(["targets"]) & filters.group & OWNER_ONLY)
 async def owner_targets(_, message: types.Message):
     targets = await _get_targets(message.chat.id)
     if not targets:
-        return await message.reply_text("No users are currently targeted in this group.")
+        return await buttons.rich_reply(message, "No users are currently targeted in this group.")
     lines = ["Current targets:"]
     for user_id in sorted(targets):
         try:
@@ -233,7 +233,7 @@ async def owner_targets(_, message: types.Message):
             lines.append(f"• {user.first_name or 'Unknown'} — {username} — {user.id}")
         except Exception:
             lines.append(f"• Unknown user — {user_id}")
-    await message.reply_text("\n".join(lines))
+    await buttons.rich_reply(message, "\n".join(lines))
 
 
 @app.on_message(filters.group & ~filters.service, group=8)

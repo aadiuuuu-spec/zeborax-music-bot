@@ -2,7 +2,7 @@
 
 import html
 
-from pyrogram import filters, types
+from pyrogram import enums, filters, types
 
 from anony import app, db, lang
 from anony.helpers import buttons
@@ -39,7 +39,7 @@ async def show_favorites(_, message: types.Message):
             buttons.ikb(
                 text=f"▶ Play {index}",
                 callback_data=f"favorites play {message.from_user.id} {track['id']}",
-                style=__import__("pyrogram").enums.ButtonStyle.SUCCESS,
+                style=enums.ButtonStyle.SUCCESS,
             )
         ]
         for index, track in enumerate(visible, start=1)

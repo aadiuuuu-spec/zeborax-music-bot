@@ -88,6 +88,7 @@ class TgCall(PyTgCalls):
                 content,
                 reply_markup=keyboard,
                 expandable=False,
+                native_buttons=True,
                 media=media_blocks,
             )
         except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
@@ -97,6 +98,7 @@ class TgCall(PyTgCalls):
                 text_only,
                 reply_markup=keyboard,
                 expandable=False,
+                native_buttons=True,
             )
         except MessageIdInvalid:
             try:

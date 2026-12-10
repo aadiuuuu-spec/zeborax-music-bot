@@ -140,8 +140,8 @@ class Inline:
     def _legacy_text(text: str) -> str:
         """Reduce Rich Message HTML to safe readable text for older-client/API fallback."""
         text = str(text or "")
-        text = re.sub(r"<br\\s*/?>", "\\n", text, flags=re.IGNORECASE)
-        text = re.sub(r"<li(?:\\s+[^>]*)?>", "• ", text, flags=re.IGNORECASE)
+        text = re.sub(r"<br\s*/?>", "\n", text, flags=re.IGNORECASE)
+        text = re.sub(r"<li(?:\s+[^>]*)?>", "• ", text, flags=re.IGNORECASE)
         text = re.sub(
             r"</(?:h[1-6]|p|blockquote|details|summary|footer|li|ul|ol|pre|figure)>",
             "\\n",

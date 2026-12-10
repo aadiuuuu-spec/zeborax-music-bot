@@ -4,10 +4,11 @@
 
 
 import html
+import re
 
 from pyrogram import enums, types
 
-from anony import app, config, lang
+from anony import app, config, lang, logger
 from anony.core.lang import lang_codes
 
 
@@ -135,6 +136,21 @@ class Inline:
             text = f"<{tag}>{text}</{tag}>"
         return types.InputRichMessage(html=text, media=media)
 
+    @staticmethod
+    def _legacy_text(text: str) -> str:
+        """Reduce Rich Message HTML to safe readable text for older-client/API fallback."""
+        text = str(text or "")
+        text = re.sub(r"<br\\s*/?>", "\\n", text, flags=re.IGNORECASE)
+        text = re.sub(r"<li(?:\\s+[^>]*)?>", "• ", text, flags=re.IGNORECASE)
+        text = re.sub(
+            r"</(?:h[1-6]|p|blockquote|details|summary|footer|li|ul|ol|pre|figure)>",
+            "\\n",
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(r"<[^>]+>", "", text)
+        return html.unescape(text).strip() or " "
+
     async def rich_reply(
         self, message: types.Message, text: str,
         reply_markup: types.InlineKeyboardMarkup = None,
@@ -154,7 +170,15 @@ class Inline:
                     media,
                 )
                 markup = None
-        return await message.reply_rich(rich_message=rich, reply_markup=markup)
+        try:
+            return await message.reply_rich(rich_message=rich, reply_markup=markup)
+        except Exception as exc:
+            logger.warning(f"Rich reply failed; using text fallback: {exc}")
+            return await message.reply_text(
+                self._legacy_text(text),
+                reply_markup=reply_markup,
+                quote=True,
+            )
 
     async def rich_edit(
         self, message: types.Message, text: str,
@@ -175,7 +199,14 @@ class Inline:
                     media,
                 )
                 markup = None
-        return await message.edit_text(rich_message=rich, reply_markup=markup)
+        try:
+            return await message.edit_text(rich_message=rich, reply_markup=markup)
+        except Exception as exc:
+            logger.warning(f"Rich edit failed; using text fallback: {exc}")
+            return await message.edit_text(
+                self._legacy_text(text),
+                reply_markup=reply_markup,
+            )
 
     async def rich_send(
         self,
@@ -199,12 +230,21 @@ class Inline:
                     media,
                 )
                 markup = None
-        return await app.send_rich_message(
-            chat_id=chat_id,
-            rich_message=rich,
-            reply_markup=markup,
-            **kwargs,
-        )
+        try:
+            return await app.send_rich_message(
+                chat_id=chat_id,
+                rich_message=rich,
+                reply_markup=markup,
+                **kwargs,
+            )
+        except Exception as exc:
+            logger.warning(f"Rich send failed; using text fallback: {exc}")
+            return await app.send_message(
+                chat_id=chat_id,
+                text=self._legacy_text(text),
+                reply_markup=reply_markup,
+                **kwargs,
+            )
 
     async def prepare_rich_photo(
         self, chat_id: int, photo: str, media_id: str

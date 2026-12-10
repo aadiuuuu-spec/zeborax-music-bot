@@ -199,7 +199,7 @@ async def _help(_, query: types.CallbackQuery):
             "<details open><summary>PLAYBACK COMMANDS</summary>"
             "<ul>"
             "<li><code>/play [song name or link]</code> — play audio.</li>"
-            "<li><code>/song [query]</code> — search multiple tracks and choose one to play.</li>"
+            "<li><code>/song [query]</code> — search multiple tracks, open a result, then use /play with its link.</li>"
             "<li><code>/favs</code> — open your personal saved-track library.</li>"
             "<li><code>/playfav [track ID]</code> — play a saved track through normal group permissions.</li>"
             "<li><code>/unfav [track ID]</code> — remove a saved track.</li>"

@@ -11,6 +11,8 @@ from anony.helpers import buttons
 @app.on_message(filters.command(["favs", "favorites"]) & filters.group & ~app.bl_users)
 @lang.language()
 async def show_favorites(_, message: types.Message):
+    if not message.from_user:
+        return
     tracks = await db.get_favorites(message.from_user.id)
     if not tracks:
         return await buttons.rich_reply(
@@ -48,6 +50,8 @@ async def show_favorites(_, message: types.Message):
 @app.on_message(filters.command("unfav") & filters.group & ~app.bl_users)
 @lang.language()
 async def remove_favorite(_, message: types.Message):
+    if not message.from_user:
+        return
     if len(message.command) < 2:
         return await buttons.rich_reply(
             message,

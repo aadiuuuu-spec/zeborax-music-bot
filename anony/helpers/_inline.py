@@ -14,6 +14,37 @@ class Inline:
         self.ikm = types.InlineKeyboardMarkup
         self.ikb = types.InlineKeyboardButton
 
+    @staticmethod
+    def _rich(text: str, expandable: bool = True) -> types.InputRichMessage:
+        """Build a native Telegram Rich Message with a clean quote layout."""
+        text = str(text or "")
+        if "<blockquote" not in text.lower():
+            tag = "blockquote expandable" if expandable else "blockquote"
+            text = f"<{tag}>{text}</blockquote>"
+        return types.InputRichMessage(html=text)
+
+    async def rich_reply(
+        self, message: types.Message, text: str,
+        reply_markup: types.InlineKeyboardMarkup = None,
+        expandable: bool = True,
+    ) -> types.Message | None:
+        """Reply with native Rich Messages, quoting the triggering message."""
+        return await message.reply_rich(
+            rich_message=self._rich(text, expandable),
+            reply_markup=reply_markup,
+        )
+
+    async def rich_edit(
+        self, message: types.Message, text: str,
+        reply_markup: types.InlineKeyboardMarkup = None,
+        expandable: bool = True,
+    ) -> types.Message | None:
+        """Edit a message into the same native Rich Message layout."""
+        return await message.edit_text(
+            rich_message=self._rich(text, expandable),
+            reply_markup=reply_markup,
+        )
+
     def cancel_dl(self, text) -> types.InlineKeyboardMarkup:
         return self.ikm([[self.ikb(text=text, callback_data="cancel_dl")]])
 
@@ -88,18 +119,18 @@ class Inline:
     ) -> types.InlineKeyboardMarkup:
         if back:
             rows = [[
-                self.ikb(text="‹ 𝖡ᴀᴄᴋ ᴛᴏ ᴍᴇɴᴜ", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
-                self.ikb(text="✕ 𝖢ʟᴏsᴇ", callback_data="help close", style=enums.ButtonStyle.DANGER),
+                self.ikb(text="‹ Back to Menu", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
+                self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER),
             ]]
         else:
             rows = [
                 [
-                    self.ikb(text="🎧 𝖬ᴜsɪᴄ", callback_data="help music", style=enums.ButtonStyle.PRIMARY),
-                    self.ikb(text="🛡 𝖦ʀᴏᴜᴘ 𝖠ᴅᴍɪɴ", callback_data="help group", style=enums.ButtonStyle.SUCCESS),
+                    self.ikb(text="🎧 Music & Playback", callback_data="help music", style=enums.ButtonStyle.PRIMARY),
+                    self.ikb(text="🛡 Group Settings", callback_data="help group", style=enums.ButtonStyle.SUCCESS),
                 ],
                 [
-                    self.ikb(text="⚙️ 𝖳ᴏᴏʟs", callback_data="help tools", style=enums.ButtonStyle.SUCCESS),
-                    self.ikb(text="👑 𝖲ᴜᴅᴏ / 𝖮ᴡɴᴇʀ", callback_data="help sudo", style=enums.ButtonStyle.PRIMARY),
+                    self.ikb(text="⚙️ Bot Tools", callback_data="help tools", style=enums.ButtonStyle.SUCCESS),
+                    self.ikb(text="👑 Owner / Sudo", callback_data="help sudo", style=enums.ButtonStyle.PRIMARY),
                 ],
                 [
                     self.ikb(text="✕ 𝖢ʟᴏsᴇ", callback_data="help close", style=enums.ButtonStyle.DANGER),

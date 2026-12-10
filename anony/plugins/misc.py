@@ -124,7 +124,7 @@ async def vc_watcher(sleep=15):
                         ),
                     )
                     await anon.stop(chat_id)
-                    await sent.reply_text(_lang["auto_left"])
+                    await buttons.rich_reply(sent, _lang["auto_left"])
                 except errors.MessageIdInvalid:
                     pass
 

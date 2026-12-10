@@ -184,43 +184,43 @@ async def _help(_, query: types.CallbackQuery):
     }
     extras = {
         "music": (
-            "\\n\\n<blockquote><b>MORE MUSIC CONTROLS</b>\\n"
-            "/loop [1-10|off] — repeat the current track.\\n"
-            "/shuffle — shuffle the upcoming queue.\\n"
-            "/clearqueue — clear upcoming tracks.\\n"
+            "\n\n<blockquote><b>MORE MUSIC CONTROLS</b>\n"
+            "/loop [1-10|off] — repeat the current track.\n"
+            "/shuffle — shuffle the upcoming queue.\n"
+            "/clearqueue — clear upcoming tracks.\n"
             "/voteskip — let listeners vote to skip.</blockquote>"
         ),
         "group": (
-            "\\n\\n<blockquote><b>GROUP SETTINGS & REQUESTS</b>\\n"
-            "/settings or /playmode — playback permissions, command deletion and language.\\n"
-            "/joinreq on|off — DM users when they request to join (admins only).\\n"
-            "/vclogger on|off — configure voice-chat logging.\\n"
-            "/auth, /unauth, /authlist — manage trusted playback users.\\n"
+            "\n\n<blockquote><b>GROUP SETTINGS & REQUESTS</b>\n"
+            "/settings or /playmode — playback permissions, command deletion and language.\n"
+            "/joinreq on|off — DM users when they request to join (admins only).\n"
+            "/vclogger on|off — configure voice-chat logging.\n"
+            "/auth, /unauth, /authlist — manage trusted playback users.\n"
             "/admincache or /reload — refresh the admin cache.</blockquote>"
         ),
         "tools": (
-            "\\n\\n<blockquote><b>QUICK TOOLS</b>\\n"
-            "/start — open the welcome panel.\\n"
-            "/help — open this command center.\\n"
-            "/lang — choose the bot language.\\n"
-            "/ping or /alive — check bot response and uptime.\\n"
+            "\n\n<blockquote><b>QUICK TOOLS</b>\n"
+            "/start — open the welcome panel.\n"
+            "/help — open this command center.\n"
+            "/lang — choose the bot language.\n"
+            "/ping or /alive — check bot response and uptime.\n"
             "/stats — view bot statistics.</blockquote>"
         ),
         "sudo": (
-            "\\n\\n<blockquote><b>OWNER / SUDO COMMANDS</b>\\n"
-            "/addsudo, /delsudo — manage sudo users.\\n"
-            "/listsudo — list sudo users.\\n"
-            "/broadcast — send a broadcast.\\n"
-            "/restart, /logs, /logger — maintenance tools.\\n"
-            "/blacklist, /unblacklist — manage blocked chats/users.\\n"
-            "/ac or /activevc — active voice chats.\\n"
+            "\n\n<blockquote><b>OWNER / SUDO COMMANDS</b>\n"
+            "/addsudo, /delsudo — manage sudo users.\n"
+            "/listsudo — list sudo users.\n"
+            "/broadcast — send a broadcast.\n"
+            "/restart, /logs, /logger — maintenance tools.\n"
+            "/blacklist, /unblacklist — manage blocked chats/users.\n"
+            "/ac or /activevc — active voice chats.\n"
             "/eval — owner-only code execution.</blockquote>"
         ),
     }
     category = data[1]
     if category not in sections:
         return await query.answer("Unknown help category.", show_alert=True)
-    body = "\\n\\n".join(query.lang[key] for key in sections[category])
+    body = "\n\n".join(query.lang[key] for key in sections[category])
     await query.edit_message_text(
         text=body + extras[category],
         reply_markup=buttons.help_markup(query.lang, True),

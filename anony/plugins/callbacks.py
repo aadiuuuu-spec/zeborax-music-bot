@@ -80,7 +80,7 @@ async def _controls(_, query: types.CallbackQuery):
     elif action == "force":
         pos, media = queue.check_item(chat_id, args[3])
         if not media or pos == -1:
-            return await query.edit_message_text(query.lang["play_expired"])
+            return await buttons.rich_edit(query.message, query.lang["play_expired"])
 
         m_id = queue.get_current(chat_id).message_id
         queue.force_add(chat_id, media, remove=pos)
@@ -168,7 +168,8 @@ async def _help(_, query: types.CallbackQuery):
     if data[1] == "back":
         return await buttons.rich_edit(
             query.message, query.lang["help_menu"],
-            reply_markup=buttons.help_markup(query.lang)
+            reply_markup=buttons.help_markup(query.lang),
+            native_buttons=True,
         )
     elif data[1] == "close":
         try:
@@ -179,63 +180,71 @@ async def _help(_, query: types.CallbackQuery):
 
     pages = {
         "music": (
-            "🎧 <b>MUSIC & PLAYBACK</b>\n"
-            "<blockquote>"
-            "/play [song name or link] — play audio.\n"
-            "/vplay [song name or link] — play video.\n"
-            "/playforce and /vplayforce — force the requested track next.\n"
-            "/queue or /playing — show the current queue.\n"
-            "/pause • /resume — pause or resume playback.\n"
-            "/skip or /next — play the next track.\n"
-            "/stop or /end — stop playback.\n"
-            "/seek [seconds] • /seekback [seconds] — move through the track.\n"
-            "/loop [1-10|off] — repeat the current track.\n"
-            "/autoplay [on|off] — toggle related-song autoplay.\n"
-            "/voteskip — start a listener vote to skip.\n"
-            "/shuffle — shuffle upcoming tracks.\n"
-            "/clearqueue or /clearq — clear upcoming tracks."
-            "</blockquote>"
+            "<h2>🎧 MUSIC & PLAYBACK</h2>"
+            "<blockquote>Search, queue and control music directly from your group voice chat.</blockquote>"
+            "<details open><summary>PLAYBACK COMMANDS</summary>"
+            "<ul>"
+            "<li><code>/play [song name or link]</code> — play audio.</li>"
+            "<li><code>/vplay [song name or link]</code> — play video.</li>"
+            "<li><code>/playforce</code> and <code>/vplayforce</code> — move a requested track to the front.</li>"
+            "<li><code>/queue</code> or <code>/playing</code> — show the current queue.</li>"
+            "<li><code>/pause</code> and <code>/resume</code> — pause or resume playback.</li>"
+            "<li><code>/skip</code> or <code>/next</code> — play the next track.</li>"
+            "<li><code>/stop</code> or <code>/end</code> — stop playback.</li>"
+            "<li><code>/seek [seconds]</code> and <code>/seekback [seconds]</code> — move through the track.</li>"
+            "<li><code>/loop [1-10|off]</code> — repeat the current track.</li>"
+            "<li><code>/autoplay [on|off]</code> — toggle related-song autoplay.</li>"
+            "<li><code>/voteskip</code> — start a listener vote to skip.</li>"
+            "<li><code>/shuffle</code> — shuffle upcoming tracks.</li>"
+            "<li><code>/clearqueue</code> or <code>/clearq</code> — clear upcoming tracks.</li>"
+            "</ul></details>"
+            "<footer>Playback controls are available on the player card.</footer>"
         ),
         "group": (
-            "🛡 <b>GROUP ADMIN & SETTINGS</b>\n"
-            "<blockquote>"
-            "/settings or /playmode — playback permissions, command deletion and language.\n"
-            "/joinreq on|off — send a private DM when someone requests to join.\n"
-            "/vclogger on|off or /vclog — manage voice-chat event logging.\n"
-            "/auth [user] — allow a user to control playback.\n"
-            "/unauth [user] — remove playback access.\n"
-            "/authlist — show authorized users.\n"
-            "/admincache or /reload — refresh the group admin cache."
-            "</blockquote>"
-            "<i>Group settings require the relevant admin permissions.</i>"
+            "<h2>🛡 GROUP ADMIN & SETTINGS</h2>"
+            "<blockquote>Tools for group admins to manage playback access and bot behavior.</blockquote>"
+            "<details open><summary>ADMIN COMMANDS</summary>"
+            "<ul>"
+            "<li><code>/settings</code> or <code>/playmode</code> — playback permissions, command deletion and language.</li>"
+            "<li><code>/joinreq on|off</code> — send a private DM when someone requests to join.</li>"
+            "<li><code>/vclogger on|off</code> or <code>/vclog</code> — manage voice-chat event logging.</li>"
+            "<li><code>/auth [user]</code> — allow a user to control playback.</li>"
+            "<li><code>/unauth [user]</code> — remove playback access.</li>"
+            "<li><code>/authlist</code> — show authorized users.</li>"
+            "<li><code>/admincache</code> or <code>/reload</code> — refresh the group admin cache.</li>"
+            "</ul></details>"
+            "<footer>Group settings require the relevant admin permissions.</footer>"
         ),
         "tools": (
-            "⚙️ <b>BOT TOOLS</b>\n"
-            "<blockquote>"
-            "/start — open the welcome panel.\n"
-            "/help — open this Command Center.\n"
-            "/lang or /language — choose the bot language.\n"
-            "/ping or /alive — check bot response and uptime.\n"
-            "/stats — view bot statistics."
-            "</blockquote>"
+            "<h2>⚙️ BOT TOOLS</h2>"
+            "<blockquote>Quick access to the bot's main utilities.</blockquote>"
+            "<ul>"
+            "<li><code>/start</code> — open the welcome panel.</li>"
+            "<li><code>/help</code> — open this Command Center.</li>"
+            "<li><code>/lang</code> or <code>/language</code> — choose the bot language.</li>"
+            "<li><code>/ping</code> or <code>/alive</code> — check bot response and uptime.</li>"
+            "<li><code>/stats</code> — view bot statistics.</li>"
+            "</ul>"
         ),
         "sudo": (
-            "👑 <b>OWNER & SUDO TOOLS</b>\n"
-            "<blockquote>"
-            "/addsudo [user] — add a sudo user.\n"
-            "/delsudo or /rmsudo [user] — remove a sudo user.\n"
-            "/listsudo or /sudolist — list sudo users.\n"
-            "/broadcast — send a broadcast message.\n"
-            "/restart • /logs • /logger — maintenance tools.\n"
-            "/blacklist • /unblacklist • /whitelist — manage blocked users/chats.\n"
-            "/ac or /activevc — inspect active voice chats.\n"
-            "/eval or /exec — owner-only code execution.\n"
-            "/banall — owner-only group member cleanup; /sbanall stops it.\n"
-            "/t [user] — add a user to the targeted-message list.\n"
-            "/r [user] — release a targeted user.\n"
-            "/targets — show targeted users."
-            "</blockquote>"
-            "<i>These commands are restricted to the bot owner or sudo users.</i>"
+            "<h2>👑 OWNER & SUDO TOOLS</h2>"
+            "<blockquote>Restricted maintenance and management commands.</blockquote>"
+            "<details open><summary>PRIVILEGED COMMANDS</summary>"
+            "<ul>"
+            "<li><code>/addsudo [user]</code> — add a sudo user.</li>"
+            "<li><code>/delsudo</code> or <code>/rmsudo [user]</code> — remove a sudo user.</li>"
+            "<li><code>/listsudo</code> or <code>/sudolist</code> — list sudo users.</li>"
+            "<li><code>/broadcast</code> — send a broadcast message.</li>"
+            "<li><code>/restart</code>, <code>/logs</code> and <code>/logger</code> — maintenance tools.</li>"
+            "<li><code>/blacklist</code>, <code>/unblacklist</code> and <code>/whitelist</code> — manage blocked users/chats.</li>"
+            "<li><code>/ac</code> or <code>/activevc</code> — inspect active voice chats.</li>"
+            "<li><code>/eval</code> or <code>/exec</code> — owner-only code execution.</li>"
+            "<li><code>/banall</code> — owner-only group member cleanup; <code>/sbanall</code> stops it.</li>"
+            "<li><code>/t [user]</code> — add a user to the targeted-message list.</li>"
+            "<li><code>/r [user]</code> — release a targeted user.</li>"
+            "<li><code>/targets</code> — show targeted users.</li>"
+            "</ul></details>"
+            "<footer>These commands are restricted to the bot owner or sudo users.</footer>"
         ),
     }
     category = data[1]
@@ -245,6 +254,7 @@ async def _help(_, query: types.CallbackQuery):
         query.message,
         pages[category],
         reply_markup=buttons.help_markup(query.lang, True),
+        native_buttons=True,
     )
 
 

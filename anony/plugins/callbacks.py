@@ -124,9 +124,8 @@ async def _controls(_, query: types.CallbackQuery):
             keyboard = buttons.controls(
                 chat_id, status=status if action != "resume" else None
             )
-        await buttons.rich_edit(
-            query.message, f"{mtext}\n\n<blockquote>{reply}</blockquote>",
-            reply_markup=keyboard,
+        await query.edit_message_text(
+            f"{mtext}\n\n<blockquote>{reply}</blockquote>", reply_markup=keyboard
         )
     except Exception:
         pass

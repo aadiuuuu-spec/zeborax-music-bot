@@ -152,14 +152,23 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
         + "<footer>Explore the music experience using the buttons below.</footer>"
     )
     try:
-        await buttons.rich_send(
-            recipient_id,
-            dm_text,
-            reply_markup=buttons.join_request_markup(),
-            expandable=False,
-            native_buttons=True,
-            media=media_blocks,
-        )
+        try:
+            await buttons.rich_send(
+                recipient_id,
+                dm_text,
+                reply_markup=buttons.join_request_markup(),
+                expandable=False,
+                native_buttons=True,
+                media=media_blocks,
+            )
+        except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
+            await buttons.rich_send(
+                recipient_id,
+                dm_text.replace(media_html, ""),
+                reply_markup=buttons.join_request_markup(),
+                expandable=False,
+                native_buttons=True,
+            )
     except Exception as error:
         logger.info(
             f"Join-request DM could not be sent to {user.id} "

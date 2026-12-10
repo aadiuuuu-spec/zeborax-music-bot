@@ -56,7 +56,6 @@ async def _queue_func(_, m: types.Message):
             reply_markup=_buttons,
         )
     else:
-        await _reply.edit_text(
-            text=_text,
-            reply_markup=_buttons,
+        await buttons.rich_edit(
+            _reply, _text, reply_markup=_buttons,
         )

@@ -32,21 +32,19 @@ async def _queue_func(_, m: types.Message):
                 m.chat.id, _thumb, "queue_cover"
             )
             media_blocks = [rich_media]
-            media_html = '<img src="tg://photo?id=queue_cover"/>'
+            media_html = '<figure><img src="tg://photo?id=queue_cover"/><figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴘʟᴀʏʙᴀᴄᴋ ǫᴜᴇᴜᴇ</figcaption></figure>'
         except Exception:
             media_blocks = None
             media_html = ""
 
     _text = (
         media_html
-        + "<h2>♫ NOW PLAYING</h2>"
+        + "<h2>🎧 ɴᴏᴡ ᴘʟᴀʏɪɴɢ</h2>"
         + "<blockquote>"
-        + m.lang["queue_curr"].format(
-            _media.url,
-            _media.title[:50],
-            _media.duration,
-            _media.user,
-        )
+        + "♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴄᴜʀʀᴇɴᴛ ᴛʀᴀᴄᴋ<br>"
+        + f'🎶 <b>ᴛʀᴀᴄᴋ:</b> <a href="{_media.url}">{_media.title[:50]}</a><br>'
+        + f"⏱ <b>ᴅᴜʀᴀᴛɪᴏɴ:</b> {_media.duration}<br>"
+        + f"👤 <b>ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ:</b> {_media.user}"
         + "</blockquote>"
     )
     _queue.pop(0)

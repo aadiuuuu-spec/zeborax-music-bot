@@ -56,7 +56,10 @@ async def track_time():
         raise
 
 
-_PLAYER_CARD_REFRESH = {}\n\n\nasync def update_timer(sleep=12):
+_PLAYER_CARD_REFRESH = {}
+
+
+async def update_timer(sleep=12):
     while True:
         await asyncio.sleep(sleep)
         for chat_id in list(db.active_calls):

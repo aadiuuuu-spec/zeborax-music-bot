@@ -44,22 +44,15 @@ async def start(_, message: types.Message):
     )
     rich_welcome = (
         '<blockquote expandable>'
-        '<figure><video src="tg://video?id=welcome_video"></video>'
-        '<figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴡᴇʟᴄᴏᴍᴇ</figcaption></figure>'
+        '<video src="tg://video?id=welcome_video"></video>'
         "<h2>🎶 ʜᴇʏ ʙᴧʙʏ</h2>"
-        "<p>ʏᴏᴜʀ ᴠɪʙᴇs ꜱєєм ꜱσ ғɪηє ᴛσᴅᴧʏ<br>"
-        f"<b>{display_name}</b></p>"
+        f"<p>ʏᴏᴜʀ ᴠɪʙᴇs ꜱєєм ꜱσ ғɪηє ᴛσᴅᴧʏ<br><b>{display_name}</b></p>"
         "<h3>🎶 ⊚ ᴛʜɪꜱ ɪꜱ ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪ 🎶</h3>"
-        "<p>➻ ᴍᴧɢɪᴄᴧʟ ᴍᴜsɪᴄ • sɪʟᴇɴᴛ ғᴇᴇʟ 🎧<br>"
-        "ғᴏʀ ɢᴜɪᴅᴀɴᴄᴇ, ᴛᴀᴘ ᴏη ʜᴇʟᴘ ᴀɴᴅ ᴇɴᴊᴏʏ ᴛʜᴇ ᴠɪʙᴇ ✨</p>"
-        "<details><summary>✦ ᴍᴜsɪᴄ ғᴇᴀᴛᴜʀᴇs</summary>"
-        "<ul><li>ᴍᴜsɪᴄ ɪɴ ᴠᴏɪᴄᴇ ᴄʜᴀᴛs</li>"
-        "<li>ǫᴜɪᴄᴋ sᴇᴀʀᴄʜ • sᴍᴏᴏᴛʜ ᴘʟᴀʏʙᴀᴄᴋ</li>"
-        "<li>ǫᴜᴇᴜᴇ • ᴘʟᴀʏᴇʀ ᴄᴏɴᴛʀᴏʟs</li></ul></details>"
-        "<details><summary>QUICK START</summary>"
-        "Send <code>/play song name</code> to start a voice-chat stream.<br>"
-        "Use <code>/help</code> for all commands.</details>"
-        "<footer>ᴘʀᴇss ᴀ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ sᴛᴀʀᴛᴇᴅ.</footer>"
+        "<p>ᴍᴜsɪᴄ ɪɴ ᴠᴏɪᴄᴇ ᴄʜᴀᴛs • ғᴀsᴛ sᴇᴀʀᴄʜ<br>"
+        "sᴍᴏᴏᴛʜ ᴘʟᴀʏʙᴀᴄᴋ • ǫᴜᴇᴜᴇ • ᴀᴜᴛᴏᴘʟᴀʏ</p>"
+        "<p><b>QUICK START</b><br>"
+        "Send <code>/play song name</code> to start.<br>"
+        "Use <code>/help</code> for all commands.</p>"
         "</blockquote>"
     )
     try:
@@ -71,6 +64,7 @@ async def start(_, message: types.Message):
                 expandable=False,
                 native_buttons=True,
                 media=[rich_media],
+                fallback=False,
             )
         else:
             await buttons.rich_reply(
@@ -80,15 +74,39 @@ async def start(_, message: types.Message):
                 expandable=False,
                 native_buttons=True,
                 media=[rich_media],
+                fallback=False,
             )
     except Exception as exc:
-        logger.warning(f"Rich welcome failed for {message.chat.id}: {exc}")
-        await message.reply_video(
-            video=video_url,
-            caption=buttons._legacy_text(rich_welcome),
-            reply_markup=key,
-            quote=not private,
+        logger.warning(f"Rich welcome with video failed for {message.chat.id}: {exc}")
+        text_only = rich_welcome.replace(
+            '<video src="tg://video?id=welcome_video"></video>', ""
         )
+        try:
+            if private:
+                await buttons.rich_send(
+                    chat_id=message.chat.id,
+                    text=text_only,
+                    reply_markup=key,
+                    expandable=False,
+                    native_buttons=True,
+                    fallback=False,
+                )
+            else:
+                await buttons.rich_reply(
+                    message,
+                    text_only,
+                    reply_markup=key,
+                    expandable=False,
+                    native_buttons=True,
+                    fallback=False,
+                )
+        except Exception as text_exc:
+            logger.error(f"Rich welcome text failed for {message.chat.id}: {text_exc}")
+            await message.reply_text(
+                buttons._legacy_text(text_only),
+                reply_markup=key,
+                quote=not private,
+            )
 
     if private:
         if await db.is_user(message.from_user.id):
@@ -154,15 +172,14 @@ async def _new_member(_, message: types.Message):
             bot_name = html.escape(config.BOT_NAME)
             welcome_card = (
                 '<blockquote expandable>'
-                '<figure><video src="tg://video?id=group_welcome"></video>'
-                '<figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴡᴇʟᴄᴏᴍᴇ</figcaption></figure>'
-                f"<h2>🎧 THANKS FOR ADDING {bot_name}!</h2>"
-                "<p>"
-                f"HEY {added_by} 👋<br>"
-                f"THANK YOU FOR ADDING {bot_name} TO {group_name}!<br>"
-                "STREAM MUSIC IN YOUR VOICE CHAT AND ENJOY THE FEATURES.<br>"
-                "TYPE <code>/play</code> TO START PLAYING! 🏠"
-                "</p></blockquote>"
+                '<video src="tg://video?id=group_welcome"></video>'
+                f"<h3>🎧 THANKS FOR ADDING {bot_name}!</h3>"
+                f"<p>HEY {added_by} 👋<br>"
+                f"THANK YOU FOR ADDING {bot_name} TO {group_name}.</p>"
+                "<p>♫ MUSIC IN VOICE CHATS<br>"
+                "FAST SEARCH • SMOOTH PLAYBACK • QUEUE</p>"
+                "<p>Send <code>/play song name</code> to start.</p>"
+                "</blockquote>"
             )
             group_video_url = (
                 "https://raw.githubusercontent.com/aadiuuuu-spec/"
@@ -180,14 +197,30 @@ async def _new_member(_, message: types.Message):
                     expandable=False,
                     native_buttons=True,
                     media=[rich_media],
+                    fallback=False,
                 )
             except Exception as exc:
                 logger.warning(
-                    f"Group welcome Rich Message failed in {message.chat.id}: {exc}"
+                    f"Group welcome video Rich Message failed in {message.chat.id}: {exc}"
                 )
-                await message.reply_video(
-                    video=group_video_url,
-                    caption=buttons._legacy_text(welcome_card),
-                    reply_markup=buttons.start_key(message.lang, False),
-                    quote=True,
+                text_only = welcome_card.replace(
+                    '<video src="tg://video?id=group_welcome"></video>', ""
                 )
+                try:
+                    await buttons.rich_reply(
+                        message,
+                        text_only,
+                        reply_markup=buttons.start_key(message.lang, False),
+                        expandable=False,
+                        native_buttons=True,
+                        fallback=False,
+                    )
+                except Exception as text_exc:
+                    logger.error(
+                        f"Group welcome text failed in {message.chat.id}: {text_exc}"
+                    )
+                    await message.reply_text(
+                        buttons._legacy_text(text_only),
+                        reply_markup=buttons.start_key(message.lang, False),
+                        quote=True,
+                    )

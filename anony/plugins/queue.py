@@ -43,14 +43,13 @@ async def _queue_func(_, m: types.Message):
             media_html = ""
 
     _text = (
-        "<blockquote expandable>"
-        + media_html
+        media_html
         + "<h2>🎧 ɴᴏᴡ ᴘʟᴀʏɪɴɢ</h2>"
         + "<p>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴄᴜʀʀᴇɴᴛ ᴛʀᴀᴄᴋ<br>"
         + f'🎶 <b>ᴛʀᴀᴄᴋ:</b> <a href="{html.escape(str(_media.url or ""), quote=True)}">{html.escape(str(_media.title or "Unknown")[:50])}</a><br>'
         + f"⏱ <b>ᴅᴜʀᴀᴛɪᴏɴ:</b> {html.escape(str(_media.duration or '0:00'))}<br>"
         + f"👤 <b>ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ:</b> {html.escape(str(_media.user or 'Unknown'))}"
-        + "</p></blockquote>"
+        + "</p>"
     )
     _queue.pop(0)
 

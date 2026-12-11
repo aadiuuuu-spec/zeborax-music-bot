@@ -7,6 +7,7 @@ import html
 import re
 
 from pyrogram import enums, types
+from pyrogram.errors import MessageNotModified
 
 from anony import app, config, lang, logger
 from anony.core.lang import lang_codes
@@ -214,6 +215,10 @@ class Inline:
                 markup = None
         try:
             return await message.edit_text(rich_message=rich, reply_markup=markup)
+        except MessageNotModified:
+            # Telegram reports this when the card and keyboard already match.
+            # Treat it as a successful no-op instead of logging a false failure.
+            return message
         except Exception as exc:
             logger.warning(f"Rich edit failed: {exc}")
             if not fallback:

@@ -503,7 +503,7 @@ class Inline:
         if private:
             rows.append([
                 self.ikb(
-                    text="♫ 𝖮ᴘᴇɴ 𝖬ᴜsɪᴄ 𝖠ᴘᴘ",
+                    text="♫ OPEN MUSIC APP",
                     web_app=types.WebAppInfo(url=config.MUSIC_APP_URL),
                     style=enums.ButtonStyle.SUCCESS,
                 )
@@ -511,17 +511,34 @@ class Inline:
         rows.extend([
             [
                 self.ikb(
-                    text="➕ 𝖠ᴅᴅ 𝖹ᴇᴠᴏʀᴀX ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ",
+                    text="➕ ADD TO GROUP",
                     url=f"https://t.me/{app.username}?startgroup=true",
-                    style=enums.ButtonStyle.SUCCESS,
+                    style=enums.ButtonStyle.PRIMARY,
                 )
             ],
             [
                 self.ikb(
-                    text="📖 𝖮ᴘᴇɴ 𝖢ᴏᴍᴍᴀɴᴅ 𝖢ᴇɴᴛᴇʀ",
+                    text="📖 COMMANDS",
                     callback_data="help",
+                    style=enums.ButtonStyle.SUCCESS,
+                ),
+                self.ikb(
+                    text="🌐 LANGUAGE",
+                    callback_data="language",
                     style=enums.ButtonStyle.PRIMARY,
-                )
+                ),
+            ],
+            [
+                self.ikb(
+                    text="✦ SUPPORT",
+                    url=config.SUPPORT_CHAT,
+                    style=enums.ButtonStyle.SUCCESS,
+                ),
+                self.ikb(
+                    text="✦ DEVELOPER",
+                    url="https://t.me/II_YUTA_II",
+                    style=enums.ButtonStyle.PRIMARY,
+                ),
             ],
         ])
         return self.ikm(rows)

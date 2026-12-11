@@ -46,8 +46,8 @@ async def start(_, message: types.Message):
     )
     upload = None
     rich_welcome = (
-        '<figure><video src="tg://video?id=welcome_video"></video>'
-        '<figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴡᴇʟᴄᴏᴍᴇ</figcaption></figure>'
+        '<blockquote expandable><figure><video src="tg://video?id=welcome_video"></video>'
+        '<figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴡᴇʟᴄᴏᴍᴇ</figcaption></figure></blockquote>'
         "<h2>🎶 ʜᴇʏ ʙᴧʙʏ</h2>"
         "<blockquote>"
         "ʏᴏᴜʀ ᴠɪʙᴇs ꜱєєм ꜱσ ғɪηє ᴛσᴅᴧʏ<br>"

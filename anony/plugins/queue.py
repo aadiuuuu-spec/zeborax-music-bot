@@ -37,19 +37,21 @@ async def _queue_func(_, m: types.Message):
             await buttons.delete_temporary_upload(upload)
             upload = None
             media_blocks = [rich_media]
-            media_html = '<blockquote expandable><figure><img src="tg://photo?id=queue_cover"/><figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴘʟᴀʏʙᴀᴄᴋ ǫᴜᴇᴜᴇ</figcaption></figure></blockquote>'
+            media_html = '<figure><img src="tg://photo?id=queue_cover"/><figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴘʟᴀʏʙᴀᴄᴋ ǫᴜᴇᴜᴇ</figcaption></figure>'
         except Exception:
             media_blocks = None
             media_html = ""
 
     _text = (
-        media_html
+        "<blockquote expandable>"
+        + media_html
         + "<h2>🎧 ɴᴏᴡ ᴘʟᴀʏɪɴɢ</h2>"
         + "<blockquote>"
         + "♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴄᴜʀʀᴇɴᴛ ᴛʀᴀᴄᴋ<br>"
         + f'🎶 <b>ᴛʀᴀᴄᴋ:</b> <a href="{html.escape(str(_media.url or ""), quote=True)}">{html.escape(str(_media.title or "Unknown")[:50])}</a><br>'
         + f"⏱ <b>ᴅᴜʀᴀᴛɪᴏɴ:</b> {html.escape(str(_media.duration or '0:00'))}<br>"
         + f"👤 <b>ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ:</b> {html.escape(str(_media.user or 'Unknown'))}"
+        + "</blockquote>"
         + "</blockquote>"
     )
     _queue.pop(0)

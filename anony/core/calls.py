@@ -74,11 +74,9 @@ class TgCall(PyTgCalls):
         return (
             "<p>➻ Sᴛᴀʀᴛᴇᴅ Sᴛʀᴇᴀᴍɪɴɢ</p>"
             "<hr/>"
-            "<blockquote>"
             f'<p>🎶 <b>𝖳ɪᴛʟᴇ :</b> <a href="{url}">{title}</a><br>'
             f"⏱ <b>𝖣ᴜʀᴀᴛɪᴏɴ :</b> {duration}<br>"
             f"✨ <b>𝖯ʟᴀʏᴇᴅ 𝖡ʏ :</b> {played_by}</p>"
-            "</blockquote>"
             f"{action_line}"
         )
 

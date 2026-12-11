@@ -119,6 +119,15 @@ class Inline:
         return "".join(rendered_rows)
 
     @staticmethod
+    def _with_keyboard(rich_html: str, keyboard_html: str) -> str:
+        """Keep native Rich Message buttons inside the card's outer quote."""
+        content = str(rich_html or "").rstrip()
+        closing = content.lower().rfind("</blockquote>")
+        if closing >= 0 and content[closing + len("</blockquote>"):].strip() == "":
+            return content[:closing] + "<hr/>" + keyboard_html + content[closing:]
+        return f"<blockquote>{content}<hr/>{keyboard_html}</blockquote>"
+
+    @staticmethod
     def _rich(
         text: str,
         expandable: bool = True,
@@ -165,7 +174,7 @@ class Inline:
             keyboard = self._keyboard_html(reply_markup)
             if keyboard:
                 rich = self._rich(
-                    f'{rich.html}<blockquote><hr/>{keyboard}</blockquote>',
+                    self._with_keyboard(rich.html, keyboard),
                     expandable,
                     media,
                 )
@@ -502,15 +511,6 @@ class Inline:
                     callback_data="help",
                     style=enums.ButtonStyle.PRIMARY,
                 )
-            ],
-            [
-                self.ikb(text="🌐 𝖫ᴀɴɢ", callback_data="language", style=enums.ButtonStyle.SUCCESS),
-                self.ikb(text="𝖲ᴜᴘᴘᴏʀᴛ", url=config.SUPPORT_CHAT, style=enums.ButtonStyle.PRIMARY),
-                self.ikb(
-                    text="Developer ↗",
-                    url=f"https://t.me/{config.OWNER_USERNAME.lstrip('@')}",
-                    style=enums.ButtonStyle.SUCCESS,
-                ),
             ],
         ])
         return self.ikm(rows)

@@ -172,6 +172,7 @@ class TgCall(PyTgCalls):
         chat_id: int,
         status: str | None = None,
         action: str | None = None,
+        playing: bool = True,
     ):
         media = queue.get_current(chat_id)
         if not media:
@@ -203,7 +204,7 @@ class TgCall(PyTgCalls):
             chat_id,
             media,
             content,
-            buttons.controls(chat_id),
+            buttons.controls(chat_id, playing=playing),
             media_blocks,
         )
 

@@ -11,7 +11,7 @@ from pyrogram import types
 
 from anony import config
 from anony.helpers import Media, buttons, utils
-from anony.helpers._text import user_mention
+from anony.user_text import user_mention
 
 
 class Telegram:

@@ -80,7 +80,7 @@ class YouTube:
     async def search(self, query: str, m_id: int, video: bool = False) -> Track | None:
         try:
             _search = VideosSearch(query, limit=1, with_live=False)
-            results = await asyncio.wait_for(_search.next(), timeout=8)
+            results = await asyncio.wait_for(_search.next(), timeout=6)
         except Exception:
             return None
         if results and results["result"]:
@@ -105,7 +105,7 @@ class YouTube:
         """Return a bounded list of playable search results for the /song picker."""
         try:
             search = VideosSearch(query, limit=max(1, min(limit, 10)), with_live=False)
-            results = await asyncio.wait_for(search.next(), timeout=8)
+            results = await asyncio.wait_for(search.next(), timeout=6)
         except asyncio.CancelledError:
             raise
         except Exception as error:
@@ -319,7 +319,7 @@ class YouTube:
     async def playlist(self, limit: int, user: str, url: str, video: bool) -> list[Track | None]:
         tracks = []
         try:
-            plist = await asyncio.wait_for(Playlist.get(url), timeout=8)
+            plist = await asyncio.wait_for(Playlist.get(url), timeout=6)
             for data in plist["videos"][:limit]:
                 track = Track(
                     id=data.get("id"),

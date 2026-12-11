@@ -3,7 +3,7 @@
 # This file is part of AnonXMusic
 
 
-from pyrogram import filters, types
+import html\n\nfrom pyrogram import filters, types
 
 from anony import anon, app, db, lang
 from anony.helpers import buttons, can_manage_vc
@@ -21,6 +21,17 @@ async def _stop(_, m: types.Message):
     if not call:
         return await buttons.rich_reply(m, m.lang["not_playing"])
 
-    await buttons.rich_reply(m, 
-        f"<blockquote>{m.lang['play_stopped'].format(m.from_user.mention)}</blockquote>"
+    display_name = html.escape(
+        " ".join(
+            part for part in (
+                m.from_user.first_name,
+                m.from_user.last_name,
+            ) if part
+        ).strip() or "A group member"
+    )
+    ended_text = m.lang["play_stopped"].format(display_name)
+    await buttons.rich_reply(
+        m,
+        f"<blockquote expandable><h3>⏹ STREAM ENDED</h3><p>{ended_text}</p></blockquote>",
+        native_buttons=False,
     )

@@ -56,8 +56,6 @@ async def start(_, message: types.Message):
         "✦ ǫᴜɪᴄᴋ sᴇᴀʀᴄʜ • sᴍᴏᴏᴛʜ ᴘʟᴀʏʙᴀᴄᴋ<br>"
         "✦ ǫᴜᴇᴜᴇ • ᴘʟᴀʏᴇʀ ᴄᴏηᴛʀᴏʟs</p>"
         "<hr/>"
-        "<p><b>QUICK START</b></p>"
-        "<pre>/play song name\n/help</pre>"
         "<p>ᴘʀᴇss ᴀ ʙᴜᴛᴛᴏη ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ sᴛᴀʀᴛᴇᴅ.</p>"
         "</blockquote>"
     )

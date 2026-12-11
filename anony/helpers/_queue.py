@@ -93,6 +93,34 @@ class Queue:
         items.extend(upcoming)
         return len(upcoming)
 
+    def move_upcoming(
+        self, chat_id: int, from_position: int, to_position: int
+    ) -> bool:
+        """Move one upcoming track to another 1-based upcoming position.
+
+        Position 1 is the first track after the currently playing item. The
+        current track is never moved or replaced.
+        """
+        items = self.queues[chat_id]
+        if not items or from_position < 1 or to_position < 1:
+            return False
+
+        current = items[0]
+        upcoming = list(items)[1:]
+        if (
+            from_position > len(upcoming)
+            or to_position > len(upcoming)
+            or from_position == to_position
+        ):
+            return False
+
+        track = upcoming.pop(from_position - 1)
+        upcoming.insert(to_position - 1, track)
+        items.clear()
+        items.append(current)
+        items.extend(upcoming)
+        return True
+
     def clear_upcoming(self, chat_id: int) -> int:
         """Remove queued tracks but keep the currently playing track untouched."""
         items = self.queues[chat_id]

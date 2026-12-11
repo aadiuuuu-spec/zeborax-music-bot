@@ -97,6 +97,15 @@ async def _controls(_, query: types.CallbackQuery):
         status = query.lang["skipped"]
         reply = query.lang["play_skipped"].format(user)
 
+    elif action == "shuffle":
+        count = queue.shuffle_upcoming(chat_id)
+        status = "QUEUE SHUFFLED" if count else "QUEUE UNCHANGED"
+        reply = (
+            f"🔀 Shuffled {count} upcoming tracks. The current track was not changed."
+            if count
+            else "Not enough upcoming tracks to shuffle."
+        )
+
     elif action == "force":
         pos, media = queue.check_item(chat_id, args[3])
         if not media or pos == -1:
@@ -215,6 +224,7 @@ async def _help(_, query: types.CallbackQuery):
             "<code>/favs</code> (alias: <code>/favorites</code>) — open your personal saved-track library.<br>"
             "<code>/playfav [track ID]</code> — play a saved track through normal group permissions.<br>"
             "<code>/unfav [track ID]</code> — remove a saved track.<br>"
+            "<code>/move [from] [to]</code> — reorder upcoming tracks without changing the current track.<br>"
             "</blockquote></details>"
             "<details><summary>⏯ PLAYER CONTROLS</summary><blockquote>"
             "<code>/pause</code> — pause playback.<br>"

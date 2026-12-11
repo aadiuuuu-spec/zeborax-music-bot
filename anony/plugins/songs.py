@@ -31,7 +31,7 @@ async def song_search(_, message: types.Message):
         return await buttons.rich_edit(
             status,
             "<h2>ɴᴏ ʀᴇsᴜʟᴛs ғᴏᴜɴᴅ</h2>"
-            "<blockquote>Try a shorter song title or include the artist name.</blockquote>",
+            "<p>ᴛʀʏ ᴀ sʜᴏʀᴛᴇʀ ᴛɪᴛʟᴇ ᴏʀ ᴀᴅᴅ ᴛʜᴇ ᴀʀᴛɪsᴛ ɴᴀᴍᴇ.</p>",
             expandable=False,
         )
 

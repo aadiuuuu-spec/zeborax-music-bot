@@ -320,7 +320,7 @@ class TgCall(PyTgCalls):
                     image
                     + self._player_card_html(media)
                 )
-                await self._render_player_card(
+                player_message = await self._render_player_card(
                     message,
                     chat_id,
                     media,
@@ -333,7 +333,7 @@ class TgCall(PyTgCalls):
                     if old_task and not old_task.done():
                         old_task.cancel()
                     self.thumb_tasks[chat_id] = asyncio.create_task(
-                        self._attach_player_thumb(message, chat_id, media)
+                        self._attach_player_thumb(player_message or message, chat_id, media)
                     )
         except FileNotFoundError:
             await message.edit_text(style_error(_lang["error_no_file"].format(config.SUPPORT_CHAT)))

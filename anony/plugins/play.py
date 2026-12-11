@@ -41,6 +41,7 @@ async def play_hndlr(
     m3u8: bool = False,
     video: bool = False,
     url: str = None,
+    assistant_join_task=None,
 ) -> None:
     sent = await m.reply_text(random.choice(["🔍", "🦋", "✨", "🌙", "💫"]))
     file = None
@@ -158,6 +159,9 @@ async def play_hndlr(
         else:
             # Keep the initial emoji message visible until playback starts.
             file.file_path = await yt.download(file.id, video=video)
+
+    if assistant_join_task is not None and not await assistant_join_task:
+        return
 
     await anon.play_media(chat_id=m.chat.id, message=sent, media=file)
     if not tracks:

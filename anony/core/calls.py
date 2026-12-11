@@ -43,6 +43,7 @@ class TgCall(PyTgCalls):
     def __init__(self):
         self.clients = []
         self.player_thumbs = {}
+        self.thumb_tasks = {}
 
     def _player_card_html(
         self,
@@ -232,11 +233,30 @@ class TgCall(PyTgCalls):
         await db.set_loop(chat_id, 0)
 
         self.player_thumbs.pop(chat_id, None)
+        thumb_task = self.thumb_tasks.pop(chat_id, None)
+        if thumb_task and not thumb_task.done():
+            thumb_task.cancel()
         try:
             await client.leave_call(chat_id, close=False)
         except Exception:
             pass
 
+
+    async def _attach_player_thumb(
+        self, message: Message, chat_id: int, media: Track
+    ) -> None:
+        """Generate artwork after audio has started; never delay voice playback."""
+        try:
+            thumb_file = await thumb.generate(media)
+            current = queue.get_current(chat_id)
+            if not thumb_file or not current or current.id != media.id:
+                return
+            self.player_thumbs[chat_id] = thumb_file
+            await self.update_player_card(message, chat_id)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.warning(f"Deferred player artwork failed in {chat_id}: {exc}")
 
     async def play_media(
         self,
@@ -247,10 +267,10 @@ class TgCall(PyTgCalls):
     ) -> None:
         client = await db.get_assistant(chat_id)
         _lang = await lang.get_lang(chat_id)
+        # Telegram media uses the configured static cover. YouTube artwork is
+        # generated asynchronously after the stream is already running.
         _thumb = (
-            await thumb.generate(media)
-            if isinstance(media, Track)
-            else config.DEFAULT_THUMB
+            config.DEFAULT_THUMB if not isinstance(media, Track) else None
         ) if config.THUMB_GEN else None
 
         if not media.file_path:
@@ -278,7 +298,7 @@ class TgCall(PyTgCalls):
             if not seek_time:
                 media.time = 1
                 await db.add_call(chat_id)
-                self.player_thumbs[chat_id] = _thumb
+                self.player_thumbs.pop(chat_id, None)
                 image = ""
                 media_blocks = None
                 if _thumb:
@@ -300,7 +320,7 @@ class TgCall(PyTgCalls):
                     image
                     + self._player_card_html(media)
                 )
-                await self._render_player_card(
+                player_message = await self._render_player_card(
                     message,
                     chat_id,
                     media,
@@ -308,6 +328,13 @@ class TgCall(PyTgCalls):
                     buttons.controls(chat_id),
                     media_blocks,
                 )
+                if isinstance(media, Track) and config.THUMB_GEN:
+                    old_task = self.thumb_tasks.pop(chat_id, None)
+                    if old_task and not old_task.done():
+                        old_task.cancel()
+                    self.thumb_tasks[chat_id] = asyncio.create_task(
+                        self._attach_player_thumb(player_message or message, chat_id, media)
+                    )
         except FileNotFoundError:
             await message.edit_text(style_error(_lang["error_no_file"].format(config.SUPPORT_CHAT)))
             await self.play_next(chat_id)

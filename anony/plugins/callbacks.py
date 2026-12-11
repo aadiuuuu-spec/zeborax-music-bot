@@ -140,6 +140,7 @@ async def _controls(_, query: types.CallbackQuery):
                 chat_id,
                 status=status if action != "resume" else None,
                 action=reply,
+                playing=action != "pause",
             )
     except Exception:
         pass

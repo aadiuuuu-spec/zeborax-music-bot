@@ -194,10 +194,8 @@ class TgCall(PyTgCalls):
             except Exception as exc:
                 logger.warning(f"Could not prepare player artwork in {chat_id}: {exc}")
         content = (
-            "<blockquote expandable>"
-            + image
+            image
             + self._player_card_html(media, status, action)
-            + "</blockquote>"
         )
         return await self._render_player_card(
             message,
@@ -296,10 +294,8 @@ class TgCall(PyTgCalls):
                             f"Could not prepare player artwork in {chat_id}: {exc}"
                         )
                 player_text = (
-                    "<blockquote expandable>"
-                    + image
+                    image
                     + self._player_card_html(media)
-                    + "</blockquote>"
                 )
                 await self._render_player_card(
                     message,

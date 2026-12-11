@@ -162,6 +162,7 @@ async def _autoplay_toggle(_, query: types.CallbackQuery):
                 query.message,
                 chat_id,
                 status=f"AUTOPLAY {status}",
+                playing=await db.playing(chat_id),
             )
         except Exception as exc:
             logger.warning(

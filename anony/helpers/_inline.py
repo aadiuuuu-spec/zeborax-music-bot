@@ -298,64 +298,45 @@ class Inline:
         timer: str = None,
         remove: bool = False,
     ) -> types.InlineKeyboardMarkup:
-        keyboard = []
-        if status:
-            keyboard.append(
-                [self.ikb(text=status, callback_data=f"controls status {chat_id}")]
-            )
-        elif timer:
-            keyboard.append(
-                [self.ikb(text=timer, callback_data=f"controls status {chat_id}")]
-            )
+        """Compact in-card playback controls; status belongs in card text, not as a button."""
+        if remove:
+            return self.ikm([])
 
-        if not remove:
-            keyboard.extend([
-                [
-                    self.ikb(
-                        text="Ⅱ Pause",
-                        callback_data=f"controls pause {chat_id}",
-                        style=enums.ButtonStyle.SUCCESS,
-                        icon_custom_emoji_id="5219672809936006424",
-                    ),
-                    self.ikb(
-                        text="▶ Resume",
-                        callback_data=f"controls resume {chat_id}",
-                        style=enums.ButtonStyle.PRIMARY,
-                        icon_custom_emoji_id="5219943216781995020",
-                    ),
-                    self.ikb(
-                        text="»| Skip",
-                        callback_data=f"controls skip {chat_id}",
-                        style=enums.ButtonStyle.SUCCESS,
-                        icon_custom_emoji_id="5222148368955877900",
-                    ),
-                    self.ikb(
-                        text="■ Stop",
-                        callback_data=f"controls stop {chat_id}",
-                        style=enums.ButtonStyle.PRIMARY,
-                        icon_custom_emoji_id="5357592447557848986",
-                    ),
-                ],
-                [
-                    self.ikb(
-                        text="⟲ Replay",
-                        callback_data=f"controls replay {chat_id}",
-                        style=enums.ButtonStyle.PRIMARY,
-                        icon_custom_emoji_id="5222108309795908493",
-                    ),
-                    self.ikb(
-                        text="⚡ Autoplay",
-                        callback_data=f"autoplay toggle {chat_id}",
-                        style=enums.ButtonStyle.SUCCESS,
-                    ),
-                    self.ikb(
-                        text="♡ Favorite",
-                        callback_data=f"favorites save {chat_id}",
-                        style=enums.ButtonStyle.SUCCESS,
-                    ),
-                ],
-            ])
-        return self.ikm(keyboard)
+        return self.ikm([
+            [
+                self.ikb(
+                    text="Ⅱ PAUSE",
+                    callback_data=f"controls pause {chat_id}",
+                    style=enums.ButtonStyle.SUCCESS,
+                    icon_custom_emoji_id="5219672809936006424",
+                ),
+                self.ikb(
+                    text="▶ RESUME",
+                    callback_data=f"controls resume {chat_id}",
+                    style=enums.ButtonStyle.PRIMARY,
+                    icon_custom_emoji_id="5219943216781995020",
+                ),
+                self.ikb(
+                    text="»| SKIP",
+                    callback_data=f"controls skip {chat_id}",
+                    style=enums.ButtonStyle.SUCCESS,
+                    icon_custom_emoji_id="5222148368955877900",
+                ),
+                self.ikb(
+                    text="■ STOP",
+                    callback_data=f"controls stop {chat_id}",
+                    style=enums.ButtonStyle.DANGER,
+                    icon_custom_emoji_id="5357592447557848986",
+                ),
+            ],
+            [
+                self.ikb(
+                    text="⚡ AUTOPLAY",
+                    callback_data=f"autoplay toggle {chat_id}",
+                    style=enums.ButtonStyle.SUCCESS,
+                ),
+            ],
+        ])
 
     def help_markup(
         self, _lang: dict, back: bool = False

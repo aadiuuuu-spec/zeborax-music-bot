@@ -99,6 +99,7 @@ async def _controls(_, query: types.CallbackQuery):
 
     elif action == "shuffle":
         count = queue.shuffle_upcoming(chat_id)
+        status = "QUEUE SHUFFLED" if count else "QUEUE UNCHANGED"
         reply = (
             f"🔀 Shuffled {count} upcoming tracks. The current track was not changed."
             if count

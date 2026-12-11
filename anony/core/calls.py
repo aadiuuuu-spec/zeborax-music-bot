@@ -54,7 +54,7 @@ class TgCall(PyTgCalls):
         elapsed = min(elapsed, total) if total else elapsed
         width = 12
         filled = min(int((elapsed / total) * width), width) if total else 0
-        progress = "━" * filled + ("●" if filled < width else "") + "━" * (width - filled - (1 if filled < width else 0))
+        progress = "━" * filled + ("♡" if filled < width else "") + "━" * (width - filled - (1 if filled < width else 0))
 
         def clock(seconds):
             seconds = max(int(seconds or 0), 0)
@@ -64,7 +64,7 @@ class TgCall(PyTgCalls):
 
         duration = clock(total) if total else "LIVE"
         timing = f"{clock(elapsed)} / {clock(total)}" if total else f"{clock(elapsed)} / LIVE"
-        action_line = f"<p>✦ {escape(action)}</p>" if action else ""
+        # `action` is built from trusted locale markup plus an HTML-safe user mention.\n        # Preserve its formatting instead of escaping the tags into visible text.\n        action_line = f"<p>✦ {action}</p>" if action else ""
         return (
             f"<blockquote>🔊 Sᴏᴜɴᴅ Ɛɴɢᴀɢᴇᴅ ┊ {escape(duration)} ◤</blockquote>"
             "<blockquote>"

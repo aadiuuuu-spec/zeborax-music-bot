@@ -166,6 +166,7 @@ class Inline:
         expandable: bool = True,
         native_buttons: bool = True,
         media: list[types.InputRichMessageMedia] | None = None,
+        fallback: bool = True,
     ) -> types.Message | None:
         """Reply with a native Rich Message and optionally native rich buttons."""
         rich = self._rich(text, expandable, media)
@@ -182,7 +183,9 @@ class Inline:
         try:
             return await message.reply_rich(rich_message=rich, reply_markup=markup)
         except Exception as exc:
-            logger.warning(f"Rich reply failed; using text fallback: {exc}")
+            logger.warning(f"Rich reply failed: {exc}")
+            if not fallback:
+                raise
             return await message.reply_text(
                 self._legacy_text(text),
                 reply_markup=reply_markup,
@@ -195,6 +198,7 @@ class Inline:
         expandable: bool = True,
         native_buttons: bool = True,
         media: list[types.InputRichMessageMedia] | None = None,
+        fallback: bool = True,
     ) -> types.Message | None:
         """Edit a message into the same native Rich Message layout."""
         rich = self._rich(text, expandable, media)
@@ -211,7 +215,9 @@ class Inline:
         try:
             return await message.edit_text(rich_message=rich, reply_markup=markup)
         except Exception as exc:
-            logger.warning(f"Rich edit failed; using text fallback: {exc}")
+            logger.warning(f"Rich edit failed: {exc}")
+            if not fallback:
+                raise
             return await message.edit_text(
                 self._legacy_text(text),
                 reply_markup=reply_markup,
@@ -225,6 +231,7 @@ class Inline:
         expandable: bool = True,
         native_buttons: bool = True,
         media: list[types.InputRichMessageMedia] | None = None,
+        fallback: bool = True,
         **kwargs,
     ) -> types.Message:
         """Send a Rich Message to a chat without requiring a source message."""
@@ -247,7 +254,9 @@ class Inline:
                 **kwargs,
             )
         except Exception as exc:
-            logger.warning(f"Rich send failed; using text fallback: {exc}")
+            logger.warning(f"Rich send failed: {exc}")
+            if not fallback:
+                raise
             return await app.send_message(
                 chat_id=chat_id,
                 text=self._legacy_text(text),

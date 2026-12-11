@@ -73,18 +73,17 @@ class TgCall(PyTgCalls):
         )
         action_line = f"<p>✦ {escape(action)}</p>" if action else ""
         return (
-            "<h2>🎧 STARTED PLAYING</h2>"
+            "<h3>🎧 STARTED PLAYING</h3>"
             "<p>♫ ZEVORAX MUSIC • LIVE STREAM</p>"
-            "<blockquote><b>🎵 TRACK</b><br>"
-            f'<a href="{url}">{title}</a></blockquote>'
-            "<blockquote><b>⏱ PROGRESS</b><br>"
-            f"{progress_line}</blockquote>"
+            "<p><b>🎵 TRACK</b><br>"
+            f'<a href="{url}">{title}</a></p>'
+            "<p><b>⏱ PROGRESS</b><br>"
+            f"{progress_line}</p>"
             "<p><b>DURATION</b> · "
             f"{duration}<br><b>STATUS</b> · {display_status}</p>"
-            "<blockquote><b>👤 REQUESTER</b><br>"
-            f"{played_by}</blockquote>"
+            "<p><b>👤 REQUESTER</b><br>"
+            f"{played_by}</p>"
             f"{action_line}"
-            "<footer>Use the controls below.</footer>"
         )
 
     async def _render_player_card(
@@ -96,12 +95,7 @@ class TgCall(PyTgCalls):
         keyboard,
         media_blocks=None,
     ):
-        text_only = re.sub(
-            r"<figure>.*?</figure>",
-            "",
-            content,
-            flags=re.DOTALL,
-        )
+        text_only = re.sub(r"<img\b[^>]*?/?>", "", content, flags=re.IGNORECASE)
         try:
             return await buttons.rich_edit(
                 message,
@@ -110,6 +104,7 @@ class TgCall(PyTgCalls):
                 expandable=False,
                 native_buttons=True,
                 media=media_blocks,
+                fallback=False,
             )
         except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
             # Keep a single player message; never post artwork as a second message.
@@ -119,18 +114,24 @@ class TgCall(PyTgCalls):
                 reply_markup=keyboard,
                 expandable=False,
                 native_buttons=True,
+                fallback=False,
             )
         except MessageIdInvalid:
             return await self._send_player_fallback(
                 message, chat_id, media, content, media_blocks, keyboard
             )
         except Exception as exc:
-            logger.warning(
-                f"Rich player card failed in {chat_id}; retrying as one Rich Message: {exc}"
-            )
-            return await self._send_player_fallback(
-                message, chat_id, media, content, media_blocks, keyboard
-            )
+            logger.exception(f"Player Rich Message edit failed in {chat_id}: {exc}")
+            if media_blocks:
+                return await buttons.rich_edit(
+                    message,
+                    text_only,
+                    reply_markup=keyboard,
+                    expandable=False,
+                    native_buttons=True,
+                    fallback=False,
+                )
+            raise
 
     async def _send_player_fallback(
         self, message: Message, chat_id: int, media, content: str,
@@ -145,23 +146,17 @@ class TgCall(PyTgCalls):
                 expandable=False,
                 native_buttons=True,
                 media=media_blocks,
+                fallback=False,
             )
-        except Exception as exc:
-            logger.warning(
-                f"Rich player resend failed in {chat_id}; sending text-only card: {exc}"
-            )
-            text_only = re.sub(
-                r"<figure>.*?</figure>",
-                "",
-                content,
-                flags=re.DOTALL,
-            )
+        except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
+            text_only = re.sub(r"<img\\b[^>]*?/?>", "", content, flags=re.IGNORECASE)
             sent = await buttons.rich_send(
                 chat_id=chat_id,
                 text=text_only,
                 reply_markup=keyboard,
                 expandable=False,
                 native_buttons=True,
+                fallback=False,
             )
         if media:
             media.message_id = sent.id
@@ -193,8 +188,7 @@ class TgCall(PyTgCalls):
                     )
                 ]
                 image = (
-                    '<figure><img src="tg://photo?id=player_cover"/>'
-                    '<figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption></figure>'
+                    '<img src="tg://photo?id=player_cover"/>'
                 )
             except Exception as exc:
                 logger.warning(f"Could not prepare player artwork in {chat_id}: {exc}")
@@ -294,8 +288,7 @@ class TgCall(PyTgCalls):
                             )
                         ]
                         image = (
-                            '<figure><img src="tg://photo?id=player_cover"/>'
-                            '<figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption></figure>'
+                            '<img src="tg://photo?id=player_cover"/>'
                         )
                     except Exception as exc:
                         logger.warning(

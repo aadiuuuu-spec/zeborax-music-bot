@@ -17,5 +17,8 @@ def clean_track_title(value, limit: int = 40) -> str:
 
 def clean_requester(value) -> str:
     """Turn a Telegram mention or escaped mention into safe plain display text."""
-    text = re.sub(r"<[^>]*>", "", str(value or ""))
+    text = str(value or "")
+    for _ in range(2):
+        text = unescape(text)
+        text = re.sub(r"<[^>]*>", "", text)
     return unescape(text).strip() or "Unknown"

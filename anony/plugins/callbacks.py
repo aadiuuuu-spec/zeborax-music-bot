@@ -92,6 +92,17 @@ async def _controls(_, query: types.CallbackQuery):
             )
         reply = query.lang["play_resumed"].format(user)
 
+    elif action == "toggle":
+        was_playing = await db.playing(chat_id)
+        if was_playing:
+            await anon.pause(chat_id)
+            status = query.lang["paused"]
+            reply = query.lang["play_paused"].format(user)
+        else:
+            await anon.resume(chat_id)
+            status = None
+            reply = query.lang["play_resumed"].format(user)
+
     elif action == "skip":
         await anon.play_next(chat_id)
         status = query.lang["skipped"]
@@ -138,7 +149,7 @@ async def _controls(_, query: types.CallbackQuery):
             await anon.update_player_card(
                 query.message,
                 chat_id,
-                status=status if action != "resume" else None,
+                status=status if action not in ["resume", "toggle"] or status else None,
                 action=reply,
             )
     except Exception:

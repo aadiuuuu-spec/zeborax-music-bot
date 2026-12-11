@@ -80,8 +80,11 @@ class TgCall(PyTgCalls):
         keyboard,
         media_blocks=None,
     ):
-        text_only = content.replace(
-            '<img src="tg://photo?id=player_cover"/>', ""
+        text_only = re.sub(
+            r'<figure><img src="tg://photo\\?id=player_cover"/>.*?</figure>',
+            "",
+            content,
+            flags=re.DOTALL,
         )
         try:
             return await buttons.rich_edit(
@@ -262,7 +265,7 @@ class TgCall(PyTgCalls):
                             chat_id, _thumb, "player_cover"
                         )
                         media_blocks = [rich_media]
-                        image = '<img src="tg://photo?id=player_cover"/>'
+                        image = '<figure><img src="tg://photo?id=player_cover"/><figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ɴᴏᴡ ᴘʟᴀʏɪɴɢ</figcaption></figure>'
                     except Exception as exc:
                         logger.warning(
                             f"Could not prepare player artwork in {chat_id}: {exc}"

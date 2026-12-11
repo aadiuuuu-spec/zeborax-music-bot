@@ -11,6 +11,7 @@ from pyrogram import filters, types
 
 from anony import anon, app, config, db, lang, queue, tg, yt
 from anony.helpers import Track, buttons, utils
+from anony.helpers._text import clean_requester, clean_track_title
 from anony.helpers._play import checkUB
 
 
@@ -131,9 +132,9 @@ async def play_hndlr(
                 sent,
                 m.lang["play_queued"].format(
                     position,
-                    file.url,
-                    file.title,
-                    m.from_user.mention,
+                    html.escape(str(file.url or ""), quote=True),
+                    html.escape(clean_track_title(file.title)),
+                    html.escape(clean_requester(m.from_user.mention)),
                 ),
                 reply_markup=buttons.play_queued(
                     m.chat.id, file.id, m.lang["play_now"]

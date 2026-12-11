@@ -67,8 +67,8 @@ def _vclog_text(enabled: bool) -> str:
     status = "ᴇɴᴀʙʟᴇᴅ" if enabled else "ᴅɪsᴀʙʟᴇᴅ"
     return (
         f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
-        "<b>ᴠᴄ ʟᴏɢɢᴇʀ</b>\n\n"
-        "sᴇɴᴅs ᴀʟᴇʀᴛs ᴡʜᴇɴ ᴍᴇᴍʙᴇʀs ᴊᴏɪɴ ᴏʀ ʟᴇᴀᴠᴇ ᴛʜᴇ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ.\n\n"
+        "<b>ᴠᴄ ʟᴏɢɢᴇʀ</b><br><br>"
+        "sᴇɴᴅs ᴀʟᴇʀᴛs ᴡʜᴇɴ ᴍᴇᴍʙᴇʀs ᴊᴏɪɴ ᴏʀ ʟᴇᴀᴠᴇ ᴛʜᴇ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ.<br><br>"
         f"<b>• sᴛᴀᴛᴜs :</b> <code>{status}</code>"
     )
 
@@ -291,8 +291,8 @@ async def member_activity_logger(_, update: types.ChatMemberUpdated):
         chat_id,
         f'<tg-emoji emoji-id="{EMOJI_ADMIN}">🛡️</tg-emoji> '
         f"<b>{action}</b>\n\n"
-        f"<b>• ᴜsᴇʀ :</b> {user_name}\n"
-        f"<b>• ɪᴅ :</b> <code>{user_id}</code>\n"
+        f"<b>• ᴜsᴇʀ :</b> {user_name}<br>"
+        f"<b>• ɪᴅ :</b> <code>{user_id}</code><br>"
         f"<b>• ʙʏ :</b> {by}",
     )
 
@@ -348,8 +348,8 @@ async def _participant_watcher():
                         await _send_event(
                             chat_id,
                             f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
-                            "<b>ᴊᴏɪɴᴇᴅ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ</b>\n\n"
-                            f"<b>• ᴜsᴇʀ :</b> {mention}\n"
+                            "<b>ᴊᴏɪɴᴇᴅ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ</b><br><br>"
+                            f"<b>• ᴜsᴇʀ :</b> {mention}<br>"
                             f"<b>• ɪᴅ :</b> <code>{user_id}</code>\n"
                             f"<b>• ᴀᴜᴛʜ :</b> {role}",
                             join_button=True,
@@ -360,7 +360,7 @@ async def _participant_watcher():
                         await _send_event(
                             chat_id,
                             f'<tg-emoji emoji-id="{EMOJI_LEAVE}">🌙</tg-emoji> '
-                            "<b>ʟᴇꜰᴛ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ</b>\n\n"
+                            "<b>ʟᴇꜰᴛ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ</b><br><br>"
                             f"<b>• ᴜsᴇʀ :</b> {mention}\n"
                             f"<b>• ɪᴅ :</b> <code>{user_id}</code>",
                             join_button=True,

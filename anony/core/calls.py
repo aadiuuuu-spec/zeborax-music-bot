@@ -64,7 +64,9 @@ class TgCall(PyTgCalls):
 
         duration = clock(total) if total else "LIVE"
         timing = f"{clock(elapsed)} / {clock(total)}" if total else f"{clock(elapsed)} / LIVE"
-        # `action` is built from trusted locale markup plus an HTML-safe user mention.\n        # Preserve its formatting instead of escaping the tags into visible text.\n        action_line = f"<p>✦ {action}</p>" if action else ""
+        # `action` is built from trusted locale markup plus an HTML-safe user mention.
+        # Preserve its formatting instead of escaping the tags into visible text.
+        action_line = f"<p>✦ {action}</p>" if action else ""
         return (
             f"<blockquote>🔊 Sᴏᴜɴᴅ Ɛɴɢᴀɢᴇᴅ ┊ {escape(duration)} ◤</blockquote>"
             "<blockquote>"

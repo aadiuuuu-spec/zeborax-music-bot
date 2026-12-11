@@ -56,9 +56,9 @@ async def start(_, message: types.Message):
         "<ul><li>ᴍᴜsɪᴄ ɪɴ ᴠᴏɪᴄᴇ ᴄʜᴀᴛs</li>"
         "<li>ǫᴜɪᴄᴋ sᴇᴀʀᴄʜ • sᴍᴏᴏᴛʜ ᴘʟᴀʏʙᴀᴄᴋ</li>"
         "<li>ǫᴜᴇᴜᴇ • ᴘʟᴀʏᴇʀ ᴄᴏɴᴛʀᴏʟs</li></ul></details>"
-        "<blockquote><b>QUICK START</b><br>"
+        "<details><summary>QUICK START</summary>"
         "Send <code>/play song name</code> to start a voice-chat stream.<br>"
-        "Use <code>/help</code> for all commands.</blockquote>"
+        "Use <code>/help</code> for all commands.</details>"
         "<footer>ᴘʀᴇss ᴀ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ sᴛᴀʀᴛᴇᴅ.</footer>"
         "</blockquote>"
     )

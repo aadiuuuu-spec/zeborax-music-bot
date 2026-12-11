@@ -149,7 +149,7 @@ class TgCall(PyTgCalls):
                 fallback=False,
             )
         except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
-            text_only = re.sub(r"<img\\b[^>]*?/?>", "", content, flags=re.IGNORECASE)
+            text_only = re.sub(r"<img\b[^>]*?/?>", "", content, flags=re.IGNORECASE)
             sent = await buttons.rich_send(
                 chat_id=chat_id,
                 text=text_only,

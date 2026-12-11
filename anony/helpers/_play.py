@@ -134,6 +134,11 @@ def checkUB(play):
         join_task = None
         if chat_id not in db.active_calls:
             join_task = asyncio.create_task(_join_assistant(m, chat_id))
+            # Retrieve failures even when the track is only queued and the
+            # handler returns without needing to await the join task.
+            join_task.add_done_callback(
+                lambda task: task.exception() if not task.cancelled() else None
+            )
 
         if await db.get_cmd_delete(chat_id):
             try:

@@ -5,7 +5,7 @@
 
 from pyrogram import errors, filters, types
 
-from anony import anon, app, db, lang, queue, tg, yt
+from anony import anon, app, db, lang, logger, queue, tg, yt
 from anony.helpers import admin_check, buttons, can_manage_vc
 
 

@@ -6,6 +6,8 @@
 import asyncio
 import signal
 import importlib
+import os
+from pathlib import Path
 
 from anony import (anon, app, config, db, logger,
                    stop, thumb, userbot, yt)
@@ -31,6 +33,21 @@ async def idle():
 async def main():
     await db.connect()
     await app.boot()
+    revision = (
+        os.getenv("HEROKU_SLUG_COMMIT")
+        or os.getenv("RENDER_GIT_COMMIT")
+        or os.getenv("RAILWAY_GIT_COMMIT_SHA")
+        or os.getenv("SOURCE_VERSION")
+        or os.getenv("GIT_COMMIT")
+        or "unknown"
+    )
+    logger.info(
+        "RUNTIME_FINGERPRINT revision=%s cwd=%s entry=%s bot=@%s",
+        revision,
+        Path.cwd(),
+        Path(__file__).resolve(),
+        getattr(app, "username", "unknown"),
+    )
     await userbot.boot()
     await anon.boot()
     await thumb.start()

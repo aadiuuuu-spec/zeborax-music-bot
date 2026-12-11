@@ -170,7 +170,7 @@ class TgCall(PyTgCalls):
                     chat_id, thumb_file, "player_cover"
                 )
                 media_blocks = [rich_media]
-                image = '<figure><img src="tg://photo?id=player_cover"/><figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ɴᴏᴡ ᴘʟᴀʏɪɴɢ</figcaption></figure>'
+                image = '<blockquote expandable><figure><img src="tg://photo?id=player_cover"/><figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ɴᴏᴡ ᴘʟᴀʏɪɴɢ</figcaption></figure></blockquote>'
             except Exception as exc:
                 logger.warning(f"Could not prepare player artwork in {chat_id}: {exc}")
         content = image + self._player_card_html(media, status, action)

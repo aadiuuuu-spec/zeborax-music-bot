@@ -22,5 +22,5 @@ async def _resume(_, m: types.Message):
     await anon.resume(m.chat.id)
     await buttons.rich_reply(m, 
         text=m.lang["play_resumed"].format(m.from_user.mention),
-        reply_markup=buttons.controls(m.chat.id),
+        reply_markup=buttons.controls(m.chat.id, playing=True),
     )

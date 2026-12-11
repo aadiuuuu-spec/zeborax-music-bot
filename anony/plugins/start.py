@@ -46,15 +46,24 @@ async def start(_, message: types.Message):
     )
     upload = None
     rich_welcome = (
-        '<video src="tg://video?id=welcome_video"></video>'
-        "<h2>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ</h2>"
-        f"<blockquote>{_text}</blockquote>"
-        "<blockquote expandable>"
-        "⚡ FAST SONG SEARCH • SMOOTH PLAYBACK<br>"
-        "🎧 VOICE CHAT • QUEUE • PLAYER CONTROLS<br>"
-        "🔁 AUTOPLAY • LOOP • VOTE SKIP"
+        '<figure><video src="tg://video?id=welcome_video"></video>'
+        '<figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴡᴇʟᴄᴏᴍᴇ</figcaption></figure>'
+        "<h2>🎶 ʜᴇʏ ʙᴧʙʏ</h2>"
+        "<blockquote>"
+        "ʏᴏᴜʀ ᴠɪʙᴇs ꜱєєм ꜱσ ғɪηє ᴛσᴅᴧʏ<br>"
+        f"<b>{display_name}</b>"
         "</blockquote>"
-        "<footer>OPEN THE COMMAND CENTER TO EXPLORE EVERY FEATURE</footer>"
+        "<h3>🎶 ⊚ ᴛʜɪꜱ ɪꜱ ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪ 🎶</h3>"
+        "<blockquote>"
+        "➻ ᴍᴧɢɪᴄᴧʟ ᴍᴜsɪᴄ • sɪʟᴇɴᴛ ғᴇᴇʟ 🎧<br>"
+        "ғᴏʀ ɢᴜɪᴅᴀɴᴄᴇ, ᴛᴀᴘ ᴏη ʜᴇʟᴘ ᴀɴᴅ ᴇɴᴊᴏʏ ᴛʜᴇ ᴠɪʙᴇ ✨"
+        "</blockquote>"
+        "<blockquote>"
+        "✦ ᴍᴜsɪᴄ ɪɴ ᴠᴏɪᴄᴇ ᴄʜᴀᴛs<br>"
+        "✦ ǫᴜɪᴄᴋ sᴇᴀʀᴄʜ • sᴍᴏᴏᴛʜ ᴘʟᴀʏʙᴀᴄᴋ<br>"
+        "✦ ǫᴜᴇᴜᴇ • ᴘʟᴀʏᴇʀ ᴄᴏɴᴛʀᴏʟs"
+        "</blockquote>"
+        "<footer>ᴘʀᴇss ᴀ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ sᴛᴀʀᴛᴇᴅ.</footer>"
     )
     try:
         rich_media, upload = await buttons.prepare_rich_video(
@@ -84,7 +93,7 @@ async def start(_, message: types.Message):
         upload = None
         await message.reply_video(
             video=video_url,
-            caption=_text,
+            caption=buttons._legacy_text(rich_welcome),
             reply_markup=key,
             quote=not private,
         )

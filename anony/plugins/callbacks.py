@@ -201,8 +201,8 @@ async def _help(_, query: types.CallbackQuery):
 
     pages = {
         "music": (
-            "<h2>🎧 MUSIC & PLAYBACK</h2>"
-            "<p>Search, queue and control music directly from your group voice chat.</p>"
+            "<h2>🎧 ᴍᴜsɪᴄ & ᴘʟᴀʏʙᴀᴄᴋ</h2>"
+            "<p>sᴇᴀʀᴄʜ, ǫᴜᴇᴜᴇ ᴀɴᴅ ᴄᴏɴᴛʀᴏʟ ᴍᴜsɪᴄ ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ.</p>"
             "<details open><summary>PLAYBACK COMMANDS</summary>"
             "<ul>"
             "<li><code>/play [song name or link]</code> — play audio.</li>"
@@ -226,8 +226,8 @@ async def _help(_, query: types.CallbackQuery):
             "<footer>Playback controls are available on the player card.</footer>"
         ),
         "group": (
-            "<h2>🛡 GROUP ADMIN & SETTINGS</h2>"
-            "<p>Tools for group admins to manage playback access and bot behavior.</p>"
+            "<h2>🛡 ɢʀᴏᴜᴘ ᴀᴅᴍɪɴ & sᴇᴛᴛɪɴɢs</h2>"
+            "<p>ᴛᴏᴏʟs ғᴏʀ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴛᴏ ᴍᴀɴᴀɢᴇ ᴘʟᴀʏʙᴀᴄᴋ ᴀɴᴅ ʙᴏᴛ sᴇᴛᴛɪɴɢs.</p>"
             "<details open><summary>ADMIN COMMANDS</summary>"
             "<ul>"
             "<li><code>/settings</code> or <code>/playmode</code> — playback permissions, command deletion and language.</li>"
@@ -241,8 +241,8 @@ async def _help(_, query: types.CallbackQuery):
             "<footer>Group settings require the relevant admin permissions.</footer>"
         ),
         "tools": (
-            "<h2>⚙️ BOT TOOLS</h2>"
-            "<p>Quick access to the bot's main utilities.</p>"
+            "<h2>⚙️ ʙᴏᴛ ᴛᴏᴏʟs</h2>"
+            "<p>ǫᴜɪᴄᴋ ᴀᴄᴄᴇss ᴛᴏ ᴛʜᴇ ʙᴏᴛ's ᴍᴀɪɴ ᴛᴏᴏʟs.</p>"
             "<ul>"
             "<li><code>/start</code> — open the welcome panel.</li>"
             "<li><code>/help</code> — open this Command Center.</li>"
@@ -252,8 +252,8 @@ async def _help(_, query: types.CallbackQuery):
             "</ul>"
         ),
         "sudo": (
-            "<h2>👑 OWNER & SUDO TOOLS</h2>"
-            "<p>Restricted maintenance and management commands.</p>"
+            "<h2>👑 ᴏᴡɴᴇʀ & sᴜᴅᴏ ᴛᴏᴏʟs</h2>"
+            "<p>ʀᴇsᴛʀɪᴄᴛᴇᴅ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ᴀɴᴅ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ ᴄᴏᴍᴍᴀɴᴅs.</p>"
             "<details open><summary>PRIVILEGED COMMANDS</summary>"
             "<ul>"
             "<li><code>/addsudo [user]</code> — add a sudo user.</li>"

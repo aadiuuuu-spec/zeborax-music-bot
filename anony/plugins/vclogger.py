@@ -66,10 +66,12 @@ async def _is_admin(client, chat_id: int, user_id: int) -> bool:
 def _vclog_text(enabled: bool) -> str:
     status = "ᴇɴᴀʙʟᴇᴅ" if enabled else "ᴅɪsᴀʙʟᴇᴅ"
     return (
+        "<blockquote>"
         f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
         "<b>ᴠᴄ ʟᴏɢɢᴇʀ</b><br><br>"
         "sᴇɴᴅs ᴀʟᴇʀᴛs ᴡʜᴇɴ ᴍᴇᴍʙᴇʀs ᴊᴏɪɴ ᴏʀ ʟᴇᴀᴠᴇ ᴛʜᴇ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ.<br><br>"
         f"<b>• sᴛᴀᴛᴜs :</b> <code>{status}</code>"
+        "</blockquote>"
     )
 
 
@@ -125,6 +127,7 @@ async def _send_event(chat_id: int, text: str, join_button: bool = False):
         return
     try:
         markup = await _vc_markup(chat_id) if join_button else None
+        text = f"<blockquote>{text}</blockquote>"
         sent = await buttons.rich_send(
             chat_id,
             text,
@@ -164,7 +167,7 @@ async def vclogger_command(client, message: types.Message):
         client, message.chat.id, message.from_user.id
     ):
         return await buttons.rich_reply(message, 
-            "<b>ᴏɴʟʏ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴄᴀɴ ᴄʜᴀɴɢᴇ ᴠᴄ ʟᴏɢɢᴇʀ.</b>"
+            "<blockquote><b>ᴏɴʟʏ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴄᴀɴ ᴄʜᴀɴɢᴇ ᴠᴄ ʟᴏɢɢᴇʀ.</b></blockquote>"
         )
 
     chat_id = message.chat.id
@@ -387,3 +390,4 @@ async def _participant_watcher():
 
 
 tasks.append(asyncio.create_task(_participant_watcher()))
+

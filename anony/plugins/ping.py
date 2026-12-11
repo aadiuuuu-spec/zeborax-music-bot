@@ -38,7 +38,7 @@ async def _ping(_, m: types.Message):
     content = (
         image
         + "<h2>⚡ ZEBORAX SYSTEM STATUS</h2>"
-        + f"{stats}"
+        + f"<blockquote>{stats}</blockquote>"
         + "<footer>LIVE RESPONSE  •  SYSTEM HEALTH</footer>"
     )
     try:

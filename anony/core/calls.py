@@ -54,21 +54,20 @@ class TgCall(PyTgCalls):
         duration = escape(str(media.duration or "0:00"))
         display_status = escape(status or "PLAYING")
         action_line = (
-            f"<blockquote>✦ {escape(action)}</blockquote>" if action else ""
+            f"<p>✦ {escape(action)}</p>" if action else ""
         )
         return (
             "<h2>🎧 STARTED PLAYING</h2>"
-            "<blockquote>♫ ZEVORAX MUSIC • LIVE STREAM</blockquote>"
-            "<blockquote expandable>"
-            f'🎵 <b>TRACK</b><br><a href="{url}">{title}</a>'
-            "</blockquote>"
+            "<p>♫ ZEVORAX MUSIC • LIVE STREAM</p>"
+            "<details><summary>🎵 TRACK</summary>"
+            f'<p><a href="{url}">{title}</a></p></details>'
             "<p>"
             f"⏱ <b>DURATION</b> · {duration}<br>"
             f"🔊 <b>STATUS</b> · {display_status}"
             "</p>"
-            "<blockquote>"
+            "<p>"
             f"👤 <b>REQUESTER</b><br>{played_by}"
-            "</blockquote>"
+            "</p>"
             f"{action_line}"
             "<footer>Choose a control below.</footer>"
         )
@@ -178,10 +177,8 @@ class TgCall(PyTgCalls):
                 )
                 media_blocks = [rich_media]
                 image = (
-                    '<blockquote expandable><figure>'
-                    '<img src="tg://photo?id=player_cover"/>'
-                    '<figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption>'
-                    '</figure></blockquote>'
+                    '<figure><img src="tg://photo?id=player_cover"/>'
+                    '<figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption></figure>'
                 )
             except Exception as exc:
                 logger.warning(f"Could not prepare player artwork in {chat_id}: {exc}")
@@ -189,7 +186,12 @@ class TgCall(PyTgCalls):
                 # Keep the temporary upload out of the chat. Its Telegram file_id
                 # remains usable by the attached Rich Message after deletion.
                 await buttons.delete_temporary_upload(upload)
-        content = image + self._player_card_html(media, status, action)
+        content = (
+            "<blockquote expandable>"
+            + image
+            + self._player_card_html(media, status, action)
+            + "</blockquote>"
+        )
         return await self._render_player_card(
             message,
             chat_id,
@@ -279,10 +281,8 @@ class TgCall(PyTgCalls):
                         )
                         media_blocks = [rich_media]
                         image = (
-                            '<blockquote expandable><figure>'
-                            '<img src="tg://photo?id=player_cover"/>'
-                            '<figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption>'
-                            '</figure></blockquote>'
+                            '<figure><img src="tg://photo?id=player_cover"/>'
+                            '<figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption></figure>'
                         )
                     except Exception as exc:
                         logger.warning(
@@ -292,7 +292,12 @@ class TgCall(PyTgCalls):
                         # The upload message is temporary only; do not leave a
                         # second artwork message below the player card.
                         await buttons.delete_temporary_upload(upload)
-                player_text = image + self._player_card_html(media)
+                player_text = (
+                    "<blockquote expandable>"
+                    + image
+                    + self._player_card_html(media)
+                    + "</blockquote>"
+                )
                 await self._render_player_card(
                     message,
                     chat_id,

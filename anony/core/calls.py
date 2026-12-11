@@ -52,24 +52,25 @@ class TgCall(PyTgCalls):
         raw_user = unescape(re.sub(r"<[^>]*>", "", raw_user)).strip()
         played_by = escape(raw_user or "Unknown")
         duration = escape(str(media.duration or "0:00"))
-        display_status = status or "PLAYING"
-        status_line = f'<br>🔊 <b>STATUS:</b> {escape(display_status)}'
-        action_line = f"<blockquote>{escape(action)}</blockquote>" if action else ""
+        display_status = escape(status or "PLAYING")
+        action_line = (
+            f"<blockquote>✦ {escape(action)}</blockquote>" if action else ""
+        )
         return (
             "<h2>🎧 STARTED PLAYING</h2>"
-            "<blockquote>"
-            "♫ ZEVORAX MUSIC • LIVE STREAM<br>"
-            f"⏱ <b>DURATION:</b> {duration}"
-            f"{status_line}"
-            "</blockquote>"
+            "<blockquote>♫ ZEVORAX MUSIC • LIVE STREAM</blockquote>"
             "<blockquote expandable>"
-            f'🎵 <b>TRACK:</b> <a href="{url}">{title}</a>'
+            f'🎵 <b>TRACK</b><br><a href="{url}">{title}</a>'
             "</blockquote>"
+            "<p>"
+            f"⏱ <b>DURATION</b> · {duration}<br>"
+            f"🔊 <b>STATUS</b> · {display_status}"
+            "</p>"
             "<blockquote>"
-            f"👤 <b>REQUESTER:</b> {played_by}"
+            f"👤 <b>REQUESTER</b><br>{played_by}"
             "</blockquote>"
             f"{action_line}"
-            "<footer>Use the controls below to manage playback.</footer>"
+            "<footer>Choose a control below.</footer>"
         )
 
     async def _render_player_card(

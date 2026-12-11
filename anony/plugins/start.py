@@ -56,7 +56,7 @@ async def start(_, message: types.Message):
         "✦ ǫᴜɪᴄᴋ sᴇᴀʀᴄʜ • sᴍᴏᴏᴛʜ ᴘʟᴀʏʙᴀᴄᴋ<br>"
         "✦ ǫᴜᴇᴜᴇ • ᴘʟᴀʏᴇʀ ᴄᴏɴᴛʀᴏʟs</p>"
         "<hr/>"
-        "<p>ᴘʀᴇss ᴀ ʙᴜᴛᴛᴏη ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ sᴛᴀʀᴛᴇᴅ.</p>"
+        "<p>ᴘʀᴇss ᴀ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ sᴛᴀʀᴛᴇᴅ.</p>"
         "</blockquote>"
     )
     try:
@@ -228,7 +228,3 @@ async def _new_member(_, message: types.Message):
                         reply_markup=buttons.start_key(message.lang, False),
                         quote=True,
                     )
-
-# Harmless redeploy trigger: welcome flow remains unchanged.
-
-# Deployment trigger: no runtime behavior changed.

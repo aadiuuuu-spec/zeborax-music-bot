@@ -8,7 +8,7 @@ import inspect
 from pyrogram import enums, filters, types
 
 from anony import app, db, logger, tasks, userbot
-from anony.helpers import buttons
+from anony.helpers import buttons, user_mention
 
 
 EMOJI_VC = "5933749305155260825"
@@ -145,9 +145,9 @@ async def _send_event(chat_id: int, text: str, join_button: bool = False):
 async def _get_user_meta(chat_id: int, user_id: int):
     try:
         user = await app.get_users(int(user_id))
-        mention = user.mention
+        mention = user_mention(user)
     except Exception:
-        mention = f'<a href="tg://user?id={int(user_id)}">ᴜsᴇʀ</a>'
+        mention = user_mention(int(user_id))
 
     role = "ᴍᴇᴍʙᴇʀ"
     try:
@@ -242,8 +242,8 @@ async def vc_invited_handler(_, message: types.Message):
     users = message.video_chat_members_invited.users or []
     if not users:
         return
-    inviter = message.from_user.mention if message.from_user else "ᴀᴅᴍɪɴ"
-    invited = ", ".join(user.mention for user in users[:5])
+    inviter = user_mention(message.from_user) if message.from_user else "ᴀᴅᴍɪɴ"
+    invited = ", ".join(user_mention(user) for user in users[:5])
     await _send_event(
         message.chat.id,
         f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
@@ -287,9 +287,9 @@ async def member_activity_logger(_, update: types.ChatMemberUpdated):
     else:
         action = "ᴍᴇᴍʙᴇʀ sᴛᴀᴛᴜs ᴜᴘᴅᴀᴛᴇᴅ"
 
-    user_name = subject.mention if subject else "ᴜɴᴋɴᴏᴡɴ"
+    user_name = user_mention(subject) if subject else "ᴜɴᴋɴᴏᴡɴ"
     user_id = subject.id if subject else 0
-    by = actor.mention if actor else "ᴜɴᴋɴᴏᴡɴ"
+    by = user_mention(actor) if actor else "ᴜɴᴋɴᴏᴡɴ"
     await _send_event(
         chat_id,
         f'<tg-emoji emoji-id="{EMOJI_ADMIN}">🛡️</tg-emoji> '

@@ -121,17 +121,14 @@ class Inline:
 
     @staticmethod
     def _with_keyboard(rich_html: str, keyboard_html: str) -> str:
-        """Keep native Rich Message buttons inside the card's outer quote."""
+        """Append native Rich Message buttons without adding a quote wrapper."""
         content = str(rich_html or "").rstrip()
-        closing = content.lower().rfind("</blockquote>")
-        if closing >= 0 and content[closing + len("</blockquote>"):].strip() == "":
-            return content[:closing] + "<hr/>" + keyboard_html + content[closing:]
-        return f"<blockquote>{content}<hr/>{keyboard_html}</blockquote>"
+        return f"{content}<hr/>{keyboard_html}"
 
     @staticmethod
     def _rich(
         text: str,
-        expandable: bool = True,
+        expandable: bool = False,
         media: list[types.InputRichMessageMedia] | None = None,
     ) -> types.InputRichMessage:
         """Build a structured native Telegram Rich Message."""
@@ -141,9 +138,8 @@ class Inline:
             "<p", "<details", "<hr", "<img", "<video", "<audio",
             "<figure", "<table", "<ul", "<ol", "<pre", "<tg-button-row",
         )
-        if not any(tag in text.lower() for tag in structural_tags):
-            tag = "blockquote expandable" if expandable else "blockquote"
-            text = f"<{tag}>{text}</{tag}>"
+        if expandable and not any(tag in text.lower() for tag in structural_tags):
+            text = f"<blockquote expandable>{text}</blockquote>"
         return types.InputRichMessage(html=text, media=media)
 
     @staticmethod
@@ -164,7 +160,7 @@ class Inline:
     async def rich_reply(
         self, message: types.Message, text: str,
         reply_markup: types.InlineKeyboardMarkup = None,
-        expandable: bool = True,
+        expandable: bool = False,
         native_buttons: bool = True,
         media: list[types.InputRichMessageMedia] | None = None,
         fallback: bool = True,
@@ -196,7 +192,7 @@ class Inline:
     async def rich_edit(
         self, message: types.Message, text: str,
         reply_markup: types.InlineKeyboardMarkup = None,
-        expandable: bool = True,
+        expandable: bool = False,
         native_buttons: bool = True,
         media: list[types.InputRichMessageMedia] | None = None,
         fallback: bool = True,
@@ -233,7 +229,7 @@ class Inline:
         chat_id: int | str,
         text: str,
         reply_markup: types.InlineKeyboardMarkup = None,
-        expandable: bool = True,
+        expandable: bool = False,
         native_buttons: bool = True,
         media: list[types.InputRichMessageMedia] | None = None,
         fallback: bool = True,

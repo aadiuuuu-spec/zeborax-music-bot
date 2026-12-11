@@ -52,9 +52,11 @@ class TgCall(PyTgCalls):
         total = max(int(getattr(media, "duration_sec", 0) or 0), 0)
         elapsed = max(int(getattr(media, "time", 0) or 0), 0)
         elapsed = min(elapsed, total) if total else elapsed
-        width = 12
+        width = 8
         filled = min(int((elapsed / total) * width), width) if total else 0
-        progress = "━" * filled + ("♡" if filled < width else "") + "━" * (width - filled - (1 if filled < width else 0))
+        progress_before = "━" * filled
+        progress_after = "━" * (width - filled - (1 if filled < width else 0))
+        progress_marker = "♡" if filled < width else ""
 
         def clock(seconds):
             seconds = max(int(seconds or 0), 0)
@@ -66,15 +68,18 @@ class TgCall(PyTgCalls):
         timing = f"{clock(elapsed)} / {clock(total)}" if total else f"{clock(elapsed)} / LIVE"
         # `action` is built from trusted locale markup plus an HTML-safe user mention.
         # Preserve its formatting instead of escaping the tags into visible text.
+        player_state = "▶ Nᴏᴡ Pʟᴀʏɪɴɢ" if playing else "Ⅱ Pᴀᴜsᴇᴅ"
+        status_line = f"<p>✦ {escape(status)}</p>" if status else ""
         action_line = f"<p>✦ {action}</p>" if action else ""
         return (
-            f"<blockquote>🔊 Sᴏᴜɴᴅ Ɛɴɢᴀɢᴇᴅ ┊ {escape(duration)} ◤</blockquote>"
+            f"<blockquote>{player_state} ┊ {escape(duration)}</blockquote>"
             "<blockquote>"
             f'🎼 𝖳ɪᴛʟᴇ : <a href="{url}">{title}</a><br>'
             f"👤 𝖯ʟᴀʏᴇᴅ 𝖡ʏ : {played_by}"
             "</blockquote>"
-            f"<p>⏱ <code>{timing}  {progress}</code></p>"
-            f"{action_line}"
+            f"<p>⏱ <code>{timing}</code> <code>{progress_before}</code>"
+            f"<b>{progress_marker}</b><code>{progress_after}</code></p>"
+            f"{status_line}{action_line}"
         )
 
     async def _render_player_card(
@@ -186,7 +191,7 @@ class TgCall(PyTgCalls):
                 logger.warning(f"Could not prepare player artwork in {chat_id}: {exc}")
         content = (
             image
-            + self._player_card_html(media, status, action)
+            + self._player_card_html(media, status, action, playing)
         )
         autoplay_enabled = await db.get_autoplay(chat_id)
         return await self._render_player_card(

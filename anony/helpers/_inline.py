@@ -326,7 +326,7 @@ class Inline:
         return self.ikm([
             [
                 self.ikb(
-                    text="Ⅱ ᴘᴀᴜsᴇ" if playing else "▶ ʀᴇsᴜᴍᴇ",
+                    text="Ⅱ PAUSE" if playing else "▶ RESUME",
                     callback_data=f"controls {'pause' if playing else 'resume'} {chat_id}",
                     style=enums.ButtonStyle.PRIMARY,
                     icon_custom_emoji_id=(
@@ -334,36 +334,34 @@ class Inline:
                         else "5219943216781995020"
                     ),
                 ),
-            ],
-            [
                 self.ikb(
-                    text="»| ꜱᴋɪᴘ",
+                    text="»| SKIP",
                     callback_data=f"controls skip {chat_id}",
                     style=enums.ButtonStyle.PRIMARY,
                     icon_custom_emoji_id="5222148368955877900",
                 ),
+            ],
+            [
                 self.ikb(
-                    text="■ ꜱᴛᴏᴘ",
+                    text="■ STOP",
                     callback_data=f"controls stop {chat_id}",
                     style=enums.ButtonStyle.DANGER,
                     icon_custom_emoji_id="5357592447557848986",
                 ),
-            ],
-            [
                 self.ikb(
-                    text="♡ sᴀᴠᴇ",
+                    text="♡ SAVE",
                     callback_data=f"favorites save {chat_id}",
                     style=enums.ButtonStyle.SUCCESS,
                 ),
-                self.ikb(
-                    text="🔀 sʜᴜꜰꜰʟᴇ",
-                    callback_data=f"controls shuffle {chat_id}",
-                    style=enums.ButtonStyle.PRIMARY,
-                ),
             ],
             [
                 self.ikb(
-                    text="⚡ ᴀᴜᴛᴏᴘʟᴀʏ: ᴏɴ" if autoplay else "⚡ ᴀᴜᴛᴏᴘʟᴀʏ: ᴏꜰꜰ",
+                    text="⇄ SHUFFLE",
+                    callback_data=f"controls shuffle {chat_id}",
+                    style=enums.ButtonStyle.PRIMARY,
+                ),
+                self.ikb(
+                    text="⚡ AUTO ON" if autoplay else "⚡ AUTO OFF",
                     callback_data=f"autoplay toggle {chat_id}",
                     style=enums.ButtonStyle.SUCCESS if autoplay else enums.ButtonStyle.PRIMARY,
                 ),

@@ -37,7 +37,7 @@ async def _ping(_, m: types.Message):
     image = '<img src="tg://photo?id=ping_cover"/>' if media_blocks else ""
     content = (
         image
-        + "<h2>⚡ ZEBORAX SYSTEM STATUS</h2>"
+        + "<h2>⚡ ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ SYSTEM STATUS</h2>"
         + f"<blockquote>{stats}</blockquote>"
         + "<footer>LIVE RESPONSE  •  SYSTEM HEALTH</footer>"
     )

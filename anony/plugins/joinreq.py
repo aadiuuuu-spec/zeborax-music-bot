@@ -6,7 +6,7 @@ from html import escape
 from pyrogram import filters, enums, types
 
 from anony import app, config, db, logger
-from anony.helpers import buttons
+from anony.helpers import buttons, user_mention
 
 
 joinreq_settings = db.db.joinreq_settings
@@ -83,10 +83,7 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
         return
 
     group_name = escape(chat.title or "this group")
-    display_name = escape(" ".join(
-        part for part in (user.first_name, user.last_name) if part
-    ).strip() or "Unknown")
-    mention = f'<a href="tg://user?id={user.id}">{display_name}</a>'
+    mention = user_mention(user)
     username = f"@{escape(user.username)}" if user.username else "Not set"
     try:
         requested_at = request.date.strftime("%d %b %Y • %H:%M")
@@ -199,16 +196,13 @@ async def review_join_request(_, query: types.CallbackQuery):
 
         try:
             applicant = await app.get_users(user_id)
-            applicant_name = escape(applicant.first_name or "Telegram User")
             applicant_username = (
                 f"@{escape(applicant.username)}" if applicant.username else "Not set"
             )
-            applicant_mention = (
-                f'<a href="tg://user?id={user_id}">{applicant_name}</a>'
-            )
+            applicant_mention = user_mention(applicant)
         except Exception:
             applicant_username = "Not available"
-            applicant_mention = f'<code>{user_id}</code>'
+            applicant_mention = user_mention(user_id)
         try:
             group_title = escape((await app.get_chat(chat_id)).title or "Group")
         except Exception:

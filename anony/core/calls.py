@@ -19,6 +19,7 @@ from pytgcalls.pytgcalls_session import PyTgCallsSession
 from anony import (app, config, db, lang, logger,
                    queue, thumb, userbot, yt)
 from anony.helpers import Media, Track, buttons
+from anony.helpers._text import clean_requester, clean_track_title
 
 _SMALL_CAPS = str.maketrans({
     "a": "ᴀ", "b": "ʙ", "c": "ᴄ", "d": "ᴅ", "e": "ᴇ",
@@ -44,14 +45,9 @@ class TgCall(PyTgCalls):
         self.player_thumbs = {}
 
     def _player_card_html(self, media, status: str | None = None, action: str | None = None) -> str:
-        raw_title = str(media.title or "Unknown").split("|", 1)[0].strip() or "Unknown"
-        if len(raw_title) > 40:
-            raw_title = re.sub(r"[\(\[]+$", "", raw_title[:40].rstrip()).rstrip() + "…"
-        title = escape(raw_title)
+        title = escape(clean_track_title(media.title))
         url = escape(str(media.url or ""), quote=True)
-        raw_user = str(media.user or "Unknown")
-        raw_user = unescape(re.sub(r"<[^>]*>", "", raw_user)).strip()
-        played_by = escape(raw_user or "Unknown")
+        played_by = escape(clean_requester(media.user))
 
         total = max(int(getattr(media, "duration_sec", 0) or 0), 0)
         elapsed = max(int(getattr(media, "time", 0) or 0), 0)
@@ -72,7 +68,7 @@ class TgCall(PyTgCalls):
         return (
             f"<blockquote>🎶 Sᴏᴜɴᴅ Ɛɴɢᴀɢᴇᴅ ┊ {escape(duration)} ◤</blockquote>"
             "<blockquote>"
-            f'🎶 𝖳ɪᴛʟᴇ : <a href="{url}">{title}</a>\n'
+            f'🎶 𝖳ɪᴛʟᴇ : <a href="{url}">{title}</a><br>'
             f"🎶 𝖯ʟᴀʏᴇᴅ 𝖡ʏ : {played_by}"
             "</blockquote>"
             f"<p>⏱ <code>{timing}  {progress}</code></p>"

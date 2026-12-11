@@ -13,5 +13,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Show repository state
+        run: |
+          git status
+          git log -n 2 --oneline
       - name: Compile Python files
         run: python -m compileall -q anony

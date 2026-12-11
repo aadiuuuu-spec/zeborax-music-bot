@@ -43,6 +43,23 @@ class TgCall(PyTgCalls):
         self.clients = []
         self.player_thumbs = {}
 
+    @staticmethod
+    def _player_timer_label(media) -> str:
+        total = max(int(getattr(media, "duration_sec", 0) or 0), 0)
+        elapsed = max(int(getattr(media, "time", 0) or 0), 0)
+        elapsed = min(elapsed, total) if total else elapsed
+        width = 12
+        filled = min(int((elapsed / total) * width), width) if total else 0
+        bar = "━" * filled + "●" + "━" * max(width - filled - 1, 0)
+
+        def clock(seconds):
+            seconds = max(int(seconds or 0), 0)
+            hours, remainder = divmod(seconds, 3600)
+            minutes, seconds = divmod(remainder, 60)
+            return f"{hours}:{minutes:02d}:{seconds:02d}" if hours else f"{minutes:02d}:{seconds:02d}"
+
+        return f"{clock(elapsed)} {bar} {clock(total) if total else 'LIVE'}"
+
     def _player_card_html(self, media, status: str | None = None, action: str | None = None) -> str:
         raw_title = str(media.title or "Unknown")
         short_title = raw_title.split("|", 1)[0].split("(", 1)[0].strip() or raw_title
@@ -51,38 +68,17 @@ class TgCall(PyTgCalls):
         raw_user = str(media.user or "Unknown")
         raw_user = unescape(re.sub(r"<[^>]*>", "", raw_user)).strip()
         played_by = escape(raw_user or "Unknown")
-        duration = escape(str(media.duration or "0:00"))
-        display_status = escape(status or "PLAYING")
+        duration = escape(str(media.duration or "LIVE"))
 
-        total = max(int(getattr(media, "duration_sec", 0) or 0), 0)
-        elapsed = max(int(getattr(media, "time", 0) or 0), 0)
-        elapsed = min(elapsed, total) if total else elapsed
-        width = 14
-        filled = min(int((elapsed / total) * width), width) if total else 0
-        progress = "━" * filled + ("●" if filled < width else "●") + "━" * max(width - filled - 1, 0)
-
-        def clock(seconds):
-            seconds = max(int(seconds or 0), 0)
-            hours, remainder = divmod(seconds, 3600)
-            minutes, seconds = divmod(remainder, 60)
-            return f"{hours}:{minutes:02d}:{seconds:02d}" if hours else f"{minutes:02d}:{seconds:02d}"
-
-        progress_line = (
-            f"<code>{clock(elapsed)} {progress} -{clock(max(total - elapsed, 0))}</code>"
-            if total else f"<code>{clock(elapsed)} {progress} LIVE</code>"
-        )
         action_line = f"<p>✦ {escape(action)}</p>" if action else ""
         return (
-            "<h3>🎶 ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ</h3>"
-            "<p>♫ ʟɪᴠᴇ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ sᴛʀᴇᴀᴍ</p>"
-            "<p><b>🎵 ᴛʀᴀᴄᴋ</b><br>"
-            f'<a href="{url}">{title}</a></p>'
-            "<p><b>⏱ ᴘʀᴏɢʀᴇss</b><br>"
-            f"{progress_line}</p>"
-            "<p><b>ᴅᴜʀᴀᴛɪᴏɴ</b> · "
-            f"{duration}<br><b>sᴛᴀᴛᴜs</b> · {display_status}</p>"
-            "<p><b>👤 ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ</b><br>"
-            f"{played_by}</p>"
+            "<p>➻ Sᴛᴀʀᴛᴇᴅ Sᴛʀᴇᴀᴍɪɴɢ</p>"
+            "<hr/>"
+            "<blockquote>"
+            f'<p>🎶 <b>𝖳ɪᴛʟᴇ :</b> <a href="{url}">{title}</a><br>'
+            f"⏱ <b>𝖣ᴜʀᴀᴛɪᴏɴ :</b> {duration}<br>"
+            f"✨ <b>𝖯ʟᴀʏᴇᴅ 𝖡ʏ :</b> {played_by}</p>"
+            "</blockquote>"
             f"{action_line}"
         )
 
@@ -198,12 +194,17 @@ class TgCall(PyTgCalls):
             + self._player_card_html(media, status, action)
             + "</blockquote>"
         )
+        timer = self._player_timer_label(media)
+        playing = await db.playing(chat_id)
+        autoplay = await db.get_autoplay(chat_id)
         return await self._render_player_card(
             message,
             chat_id,
             media,
             content,
-            buttons.controls(chat_id),
+            buttons.controls(
+                chat_id, timer=timer, playing=playing, autoplay=autoplay
+            ),
             media_blocks,
         )
 
@@ -305,7 +306,12 @@ class TgCall(PyTgCalls):
                     chat_id,
                     media,
                     player_text,
-                    buttons.controls(chat_id),
+                    buttons.controls(
+                        chat_id,
+                        timer=self._player_timer_label(media),
+                        playing=await db.playing(chat_id),
+                        autoplay=await db.get_autoplay(chat_id),
+                    ),
                     media_blocks,
                 )
         except FileNotFoundError:

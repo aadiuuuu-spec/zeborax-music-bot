@@ -320,25 +320,33 @@ class Inline:
         status: str = None,
         timer: str = None,
         remove: bool = False,
+        playing: bool = True,
+        autoplay: bool = False,
     ) -> types.InlineKeyboardMarkup:
-        """Compact in-card playback controls; status belongs in card text, not as a button."""
+        """Render the timer and playback controls inside the player card."""
         if remove:
             return self.ikm([])
 
-        return self.ikm([
+        rows = []
+        if timer:
+            rows.append([
+                self.ikb(
+                    text=timer,
+                    callback_data=f"controls status {chat_id}",
+                    style=enums.ButtonStyle.PRIMARY,
+                )
+            ])
+        rows.extend([
             [
                 self.ikb(
-                    text="Ⅱ PAUSE",
-                    callback_data=f"controls pause {chat_id}",
-                    style=enums.ButtonStyle.SUCCESS,
-                    icon_custom_emoji_id="5219672809936006424",
-                ),
-                self.ikb(
-                    text="▶ RESUME",
-                    callback_data=f"controls resume {chat_id}",
-                    style=enums.ButtonStyle.PRIMARY,
-                    icon_custom_emoji_id="5219943216781995020",
-                ),
+                    text="Ⅱ PAUSE" if playing else "▶ RESUME",
+                    callback_data=f"controls toggle {chat_id}",
+                    style=enums.ButtonStyle.SUCCESS if playing else enums.ButtonStyle.PRIMARY,
+                    icon_custom_emoji_id=(
+                        "5219672809936006424" if playing
+                        else "5219943216781995020"
+                    ),
+                )
             ],
             [
                 self.ikb(
@@ -356,12 +364,13 @@ class Inline:
             ],
             [
                 self.ikb(
-                    text="⚡ AUTOPLAY",
+                    text="⚡ AUTOPLAY ON" if autoplay else "⚡ AUTOPLAY OFF",
                     callback_data=f"autoplay toggle {chat_id}",
-                    style=enums.ButtonStyle.SUCCESS,
-                ),
+                    style=enums.ButtonStyle.SUCCESS if autoplay else enums.ButtonStyle.DEFAULT,
+                )
             ],
         ])
+        return self.ikm(rows)
 
     def help_markup(
         self, _lang: dict, back: bool = False

@@ -155,11 +155,18 @@ async def _autoplay_toggle(_, query: types.CallbackQuery):
     await db.set_autoplay(chat_id, enabled)
     status = "ᴇɴᴀʙʟᴇᴅ" if enabled else "ᴅɪsᴀʙʟᴇᴅ"
     if action == "toggle":
-        await query.answer("Autoplay enabled" if enabled else "Autoplay disabled", show_alert=True)
+        await query.answer("Autoplay enabled" if enabled else "Autoplay disabled")
         try:
-            await query.edit_message_reply_markup(reply_markup=buttons.controls(chat_id))
-        except Exception:
-            pass
+            await anon.update_player_card(
+                query.message,
+                chat_id,
+                status=f"AUTOPLAY {status}",
+            )
+        except Exception as exc:
+            logger.warning(
+                f"Could not refresh Rich player card after autoplay toggle "
+                f"in {chat_id}: {exc}"
+            )
         return
     text = (
         "<blockquote>⚡ <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴇᴛᴛɪɴɢs</b>\n\n"

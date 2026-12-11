@@ -12,7 +12,7 @@ from ntgcalls import (ConnectionNotFound, TelegramServerError,
                       TransportParseException)
 from pyrogram.errors import (ChatSendMediaForbidden, ChatSendPhotosForbidden,
                              MessageIdInvalid)
-from pyrogram.types import Message
+from pyrogram.types import InputMediaPhoto, InputRichMessageMedia, Message
 from pytgcalls import PyTgCalls, exceptions, types
 from pytgcalls.pytgcalls_session import PyTgCallsSession
 
@@ -53,23 +53,38 @@ class TgCall(PyTgCalls):
         played_by = escape(raw_user or "Unknown")
         duration = escape(str(media.duration or "0:00"))
         display_status = escape(status or "PLAYING")
-        action_line = (
-            f"<p>✦ {escape(action)}</p>" if action else ""
+
+        total = max(int(getattr(media, "duration_sec", 0) or 0), 0)
+        elapsed = max(int(getattr(media, "time", 0) or 0), 0)
+        elapsed = min(elapsed, total) if total else elapsed
+        width = 14
+        filled = min(int((elapsed / total) * width), width) if total else 0
+        progress = "━" * filled + ("●" if filled < width else "●") + "━" * max(width - filled - 1, 0)
+
+        def clock(seconds):
+            seconds = max(int(seconds or 0), 0)
+            hours, remainder = divmod(seconds, 3600)
+            minutes, seconds = divmod(remainder, 60)
+            return f"{hours}:{minutes:02d}:{seconds:02d}" if hours else f"{minutes:02d}:{seconds:02d}"
+
+        progress_line = (
+            f"<code>{clock(elapsed)} {progress} -{clock(max(total - elapsed, 0))}</code>"
+            if total else f"<code>{clock(elapsed)} {progress} LIVE</code>"
         )
+        action_line = f"<p>✦ {escape(action)}</p>" if action else ""
         return (
             "<h2>🎧 STARTED PLAYING</h2>"
             "<p>♫ ZEVORAX MUSIC • LIVE STREAM</p>"
-            "<details><summary>🎵 TRACK</summary>"
-            f'<p><a href="{url}">{title}</a></p></details>'
-            "<p>"
-            f"⏱ <b>DURATION</b> · {duration}<br>"
-            f"🔊 <b>STATUS</b> · {display_status}"
-            "</p>"
-            "<p>"
-            f"👤 <b>REQUESTER</b><br>{played_by}"
-            "</p>"
+            "<blockquote><b>🎵 TRACK</b><br>"
+            f'<a href="{url}">{title}</a></blockquote>'
+            "<blockquote><b>⏱ PROGRESS</b><br>"
+            f"{progress_line}</blockquote>"
+            "<p><b>DURATION</b> · "
+            f"{duration}<br><b>STATUS</b> · {display_status}</p>"
+            "<blockquote><b>👤 REQUESTER</b><br>"
+            f"{played_by}</blockquote>"
             f"{action_line}"
-            "<footer>Choose a control below.</footer>"
+            "<footer>Use the controls below.</footer>"
         )
 
     async def _render_player_card(
@@ -169,23 +184,20 @@ class TgCall(PyTgCalls):
         thumb_file = self.player_thumbs.get(chat_id)
         media_blocks = None
         image = ""
-        upload = None
         if thumb_file:
             try:
-                rich_media, upload = await buttons.prepare_rich_photo(
-                    chat_id, thumb_file, "player_cover"
-                )
-                media_blocks = [rich_media]
+                media_blocks = [
+                    InputRichMessageMedia(
+                        id="player_cover",
+                        media=InputMediaPhoto(media=thumb_file),
+                    )
+                ]
                 image = (
                     '<figure><img src="tg://photo?id=player_cover"/>'
                     '<figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption></figure>'
                 )
             except Exception as exc:
                 logger.warning(f"Could not prepare player artwork in {chat_id}: {exc}")
-            finally:
-                # Keep the temporary upload out of the chat. Its Telegram file_id
-                # remains usable by the attached Rich Message after deletion.
-                await buttons.delete_temporary_upload(upload)
         content = (
             "<blockquote expandable>"
             + image
@@ -273,13 +285,14 @@ class TgCall(PyTgCalls):
                 self.player_thumbs[chat_id] = _thumb
                 image = ""
                 media_blocks = None
-                upload = None
                 if _thumb:
                     try:
-                        rich_media, upload = await buttons.prepare_rich_photo(
-                            chat_id, _thumb, "player_cover"
-                        )
-                        media_blocks = [rich_media]
+                        media_blocks = [
+                            InputRichMessageMedia(
+                                id="player_cover",
+                                media=InputMediaPhoto(media=_thumb),
+                            )
+                        ]
                         image = (
                             '<figure><img src="tg://photo?id=player_cover"/>'
                             '<figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption></figure>'
@@ -288,10 +301,6 @@ class TgCall(PyTgCalls):
                         logger.warning(
                             f"Could not prepare player artwork in {chat_id}: {exc}"
                         )
-                    finally:
-                        # The upload message is temporary only; do not leave a
-                        # second artwork message below the player card.
-                        await buttons.delete_temporary_upload(upload)
                 player_text = (
                     "<blockquote expandable>"
                     + image

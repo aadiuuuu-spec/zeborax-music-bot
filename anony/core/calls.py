@@ -82,7 +82,7 @@ class TgCall(PyTgCalls):
         media_blocks=None,
     ):
         text_only = re.sub(
-            r'<blockquote expandable><figure><img src="tg://photo\?id=player_cover"/>.*?</figure></blockquote>',
+            r"<figure>.*?</figure>",
             "",
             content,
             flags=re.DOTALL,
@@ -136,7 +136,7 @@ class TgCall(PyTgCalls):
                 f"Rich player resend failed in {chat_id}; sending text-only card: {exc}"
             )
             text_only = re.sub(
-                r'<blockquote expandable><figure><img src="tg://photo\?id=player_cover"/>.*?</figure></blockquote>',
+                r"<figure>.*?</figure>",
                 "",
                 content,
                 flags=re.DOTALL,

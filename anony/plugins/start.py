@@ -33,12 +33,6 @@ async def start(_, message: types.Message):
     private = message.chat.type == enums.ChatType.PRIVATE
     full_name = " ".join(part for part in (message.from_user.first_name, message.from_user.last_name) if part).strip() or "User"
     display_name = html.escape(full_name)
-    _text = (
-        message.lang["start_pm"].format(display_name, config.BOT_NAME)
-        if private
-        else message.lang["start_gp"].format(config.BOT_NAME)
-    )
-
     key = buttons.start_key(message.lang, private)
     video_url = (
         "https://raw.githubusercontent.com/aadiuuuu-spec/"
@@ -69,6 +63,10 @@ async def start(_, message: types.Message):
         rich_media, upload = await buttons.prepare_rich_video(
             message.chat.id, video_url, "welcome_video"
         )
+        # Delete the temporary upload before publishing the card so users only
+        # see the final quoted Rich Message, not a second video message.
+        await buttons.delete_temporary_upload(upload)
+        upload = None
         if private:
             await buttons.rich_send(
                 chat_id=message.chat.id,
@@ -179,6 +177,9 @@ async def _new_member(_, message: types.Message):
                     "zeborax-music-bot/main/start.mp4",
                     "group_welcome",
                 )
+                # Keep the temporary upload invisible as a standalone message.
+                await buttons.delete_temporary_upload(upload)
+                upload = None
                 await buttons.rich_reply(
                     message,
                     '<blockquote expandable><figure><video src="tg://video?id=group_welcome"></video>'

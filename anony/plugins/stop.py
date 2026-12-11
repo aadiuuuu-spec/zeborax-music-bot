@@ -3,12 +3,11 @@
 # This file is part of AnonXMusic
 
 
-import html
-
 from pyrogram import filters, types
 
 from anony import anon, app, db, lang, logger
 from anony.helpers import buttons, can_manage_vc
+from anony.helpers._text import clean_requester, user_mention
 
 
 @app.on_message(filters.command(["end", "stop"]) & filters.group & ~app.bl_users)
@@ -23,14 +22,7 @@ async def _stop(_, m: types.Message):
     if not call:
         return await buttons.rich_reply(m, m.lang["not_playing"])
 
-    display_name = html.escape(
-        " ".join(
-            part for part in (
-                m.from_user.first_name,
-                m.from_user.last_name,
-            ) if part
-        ).strip() or "A group member"
-    )
+    display_name = clean_requester(user_mention(m.from_user))
     ended_text = m.lang["play_stopped"].format(display_name)
     try:
         await buttons.rich_reply(

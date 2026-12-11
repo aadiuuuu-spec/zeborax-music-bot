@@ -140,6 +140,7 @@ async def _controls(_, query: types.CallbackQuery):
                 chat_id,
                 status=status if action != "resume" else None,
                 action=reply,
+                playing=action != "pause",
             )
     except Exception:
         pass
@@ -161,6 +162,7 @@ async def _autoplay_toggle(_, query: types.CallbackQuery):
                 query.message,
                 chat_id,
                 status=f"AUTOPLAY {status}",
+                playing=await db.playing(chat_id),
             )
         except Exception as exc:
             logger.warning(

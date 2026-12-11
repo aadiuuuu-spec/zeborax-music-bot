@@ -281,7 +281,7 @@ async def _help(_, query: types.CallbackQuery):
             "</ul></details>"
             "<details><summary>🛠 OWNER-ONLY TOOLS</summary><ul>"
             "<li><code>/ac</code> — show the active voice-chat count (sudo).</li>"
-            "<li><code>/activevc</code> (alias: <code>/ac</code>) — list active voice chats (sudo).</li>"
+            "<li><code>/activevc</code> — list active voice chats (sudo).</li>"
             "<li><code>/eval [code]</code> — execute code (owner only).</li>"
             "<li><code>/exec [code]</code> (alias: <code>/eval</code>) — execute code (owner only).</li>"
             "<li><code>/banall</code> — run the owner-only group member cleanup.</li>"

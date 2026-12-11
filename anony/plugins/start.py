@@ -38,7 +38,10 @@ async def start(_, message: types.Message):
         "https://raw.githubusercontent.com/aadiuuuu-spec/"
         "zeborax-music-bot/main/start.mp4"
     )
-    upload = None
+    rich_media = types.InputRichMessageMedia(
+        id="welcome_video",
+        media=types.InputMediaVideo(media=video_url),
+    )
     rich_welcome = (
         '<blockquote expandable>'
         '<figure><video src="tg://video?id=welcome_video"></video>'
@@ -46,23 +49,20 @@ async def start(_, message: types.Message):
         "<h2>🎶 ʜᴇʏ ʙᴧʙʏ</h2>"
         "<p>ʏᴏᴜʀ ᴠɪʙᴇs ꜱєєм ꜱσ ғɪηє ᴛσᴅᴧʏ<br>"
         f"<b>{display_name}</b></p>"
-        "<h3>🎶 ⊚ ᴛʜɪꜱ ɪs ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪ 🎶</h3>"
+        "<h3>🎶 ⊚ ᴛʜɪꜱ ɪꜱ ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪ 🎶</h3>"
         "<p>➻ ᴍᴧɢɪᴄᴧʟ ᴍᴜsɪᴄ • sɪʟᴇɴᴛ ғᴇᴇʟ 🎧<br>"
         "ғᴏʀ ɢᴜɪᴅᴀɴᴄᴇ, ᴛᴀᴘ ᴏη ʜᴇʟᴘ ᴀɴᴅ ᴇɴᴊᴏʏ ᴛʜᴇ ᴠɪʙᴇ ✨</p>"
+        "<details><summary>✦ ᴍᴜsɪᴄ ғᴇᴀᴛᴜʀᴇs</summary>"
         "<ul><li>ᴍᴜsɪᴄ ɪɴ ᴠᴏɪᴄᴇ ᴄʜᴀᴛs</li>"
         "<li>ǫᴜɪᴄᴋ sᴇᴀʀᴄʜ • sᴍᴏᴏᴛʜ ᴘʟᴀʏʙᴀᴄᴋ</li>"
-        "<li>ǫᴜᴇᴜᴇ • ᴘʟᴀʏᴇʀ ᴄᴏɴᴛʀᴏʟs</li></ul>"
+        "<li>ǫᴜᴇᴜᴇ • ᴘʟᴀʏᴇʀ ᴄᴏɴᴛʀᴏʟs</li></ul></details>"
+        "<blockquote><b>QUICK START</b><br>"
+        "Send <code>/play song name</code> to start a voice-chat stream.<br>"
+        "Use <code>/help</code> for all commands.</blockquote>"
         "<footer>ᴘʀᴇss ᴀ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ sᴛᴀʀᴛᴇᴅ.</footer>"
         "</blockquote>"
     )
     try:
-        rich_media, upload = await buttons.prepare_rich_video(
-            message.chat.id, video_url, "welcome_video"
-        )
-        # Delete the temporary upload before publishing the card so users only
-        # see the final quoted Rich Message, not a second video message.
-        await buttons.delete_temporary_upload(upload)
-        upload = None
         if private:
             await buttons.rich_send(
                 chat_id=message.chat.id,
@@ -83,16 +83,12 @@ async def start(_, message: types.Message):
             )
     except Exception as exc:
         logger.warning(f"Rich welcome failed for {message.chat.id}: {exc}")
-        await buttons.delete_temporary_upload(upload)
-        upload = None
         await message.reply_video(
             video=video_url,
             caption=buttons._legacy_text(rich_welcome),
             reply_markup=key,
             quote=not private,
         )
-    finally:
-        await buttons.delete_temporary_upload(upload)
 
     if private:
         if await db.is_user(message.from_user.id):
@@ -168,17 +164,15 @@ async def _new_member(_, message: types.Message):
                 "TYPE <code>/play</code> TO START PLAYING! 🏠"
                 "</p></blockquote>"
             )
-            upload = None
+            group_video_url = (
+                "https://raw.githubusercontent.com/aadiuuuu-spec/"
+                "zeborax-music-bot/main/start.mp4"
+            )
+            rich_media = types.InputRichMessageMedia(
+                id="group_welcome",
+                media=types.InputMediaVideo(media=group_video_url),
+            )
             try:
-                rich_media, upload = await buttons.prepare_rich_video(
-                    message.chat.id,
-                    "https://raw.githubusercontent.com/aadiuuuu-spec/"
-                    "zeborax-music-bot/main/start.mp4",
-                    "group_welcome",
-                )
-                # Keep the temporary upload invisible as a standalone message.
-                await buttons.delete_temporary_upload(upload)
-                upload = None
                 await buttons.rich_reply(
                     message,
                     welcome_card,
@@ -192,11 +186,8 @@ async def _new_member(_, message: types.Message):
                     f"Group welcome Rich Message failed in {message.chat.id}: {exc}"
                 )
                 await message.reply_video(
-                    video="https://raw.githubusercontent.com/aadiuuuu-spec/"
-                    "zeborax-music-bot/main/start.mp4",
+                    video=group_video_url,
                     caption=buttons._legacy_text(welcome_card),
                     reply_markup=buttons.start_key(message.lang, False),
                     quote=True,
                 )
-            finally:
-                await buttons.delete_temporary_upload(upload)

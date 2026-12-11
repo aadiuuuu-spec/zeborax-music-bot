@@ -155,7 +155,7 @@ class Inline:
         self, message: types.Message, text: str,
         reply_markup: types.InlineKeyboardMarkup = None,
         expandable: bool = True,
-        native_buttons: bool = False,
+        native_buttons: bool = True,
         media: list[types.InputRichMessageMedia] | None = None,
     ) -> types.Message | None:
         """Reply with a native Rich Message and optionally native rich buttons."""
@@ -184,7 +184,7 @@ class Inline:
         self, message: types.Message, text: str,
         reply_markup: types.InlineKeyboardMarkup = None,
         expandable: bool = True,
-        native_buttons: bool = False,
+        native_buttons: bool = True,
         media: list[types.InputRichMessageMedia] | None = None,
     ) -> types.Message | None:
         """Edit a message into the same native Rich Message layout."""
@@ -214,7 +214,7 @@ class Inline:
         text: str,
         reply_markup: types.InlineKeyboardMarkup = None,
         expandable: bool = True,
-        native_buttons: bool = False,
+        native_buttons: bool = True,
         media: list[types.InputRichMessageMedia] | None = None,
         **kwargs,
     ) -> types.Message:

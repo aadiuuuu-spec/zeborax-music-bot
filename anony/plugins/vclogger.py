@@ -66,10 +66,10 @@ async def _is_admin(client, chat_id: int, user_id: int) -> bool:
 def _vclog_text(enabled: bool) -> str:
     status = "ᴇɴᴀʙʟᴇᴅ" if enabled else "ᴅɪsᴀʙʟᴇᴅ"
     return (
-        f'<blockquote><tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
+        f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
         "<b>ᴠᴄ ʟᴏɢɢᴇʀ</b>\n\n"
         "sᴇɴᴅs ᴀʟᴇʀᴛs ᴡʜᴇɴ ᴍᴇᴍʙᴇʀs ᴊᴏɪɴ ᴏʀ ʟᴇᴀᴠᴇ ᴛʜᴇ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ.\n\n"
-        f"<b>• sᴛᴀᴛᴜs :</b> <code>{status}</code></blockquote>"
+        f"<b>• sᴛᴀᴛᴜs :</b> <code>{status}</code>"
     )
 
 
@@ -164,7 +164,7 @@ async def vclogger_command(client, message: types.Message):
         client, message.chat.id, message.from_user.id
     ):
         return await buttons.rich_reply(message, 
-            "<blockquote><b>ᴏɴʟʏ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴄᴀɴ ᴄʜᴀɴɢᴇ ᴠᴄ ʟᴏɢɢᴇʀ.</b></blockquote>"
+            "<b>ᴏɴʟʏ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴄᴀɴ ᴄʜᴀɴɢᴇ ᴠᴄ ʟᴏɢɢᴇʀ.</b>"
         )
 
     chat_id = message.chat.id
@@ -216,8 +216,8 @@ async def vclog_toggle_callback(client, query: types.CallbackQuery):
 async def vc_started_handler(_, message: types.Message):
     await _send_event(
         message.chat.id,
-        f'<blockquote><tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
-        "<b>ᴠᴏɪᴄᴇ ᴄʜᴀᴛ sᴛᴀʀᴛᴇᴅ</b></blockquote>",
+        f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
+        "<b>ᴠᴏɪᴄᴇ ᴄʜᴀᴛ sᴛᴀʀᴛᴇᴅ</b>",
         join_button=True,
     )
 
@@ -227,8 +227,8 @@ async def vc_ended_handler(_, message: types.Message):
     _VC_MEMBER_CACHE.pop(message.chat.id, None)
     await _send_event(
         message.chat.id,
-        f'<blockquote><tg-emoji emoji-id="{EMOJI_LEAVE}">🌙</tg-emoji> '
-        "<b>ᴠᴏɪᴄᴇ ᴄʜᴀᴛ ᴇɴᴅᴇᴅ</b></blockquote>",
+        f'<tg-emoji emoji-id="{EMOJI_LEAVE}">🌙</tg-emoji> '
+        "<b>ᴠᴏɪᴄᴇ ᴄʜᴀᴛ ᴇɴᴅᴇᴅ</b>",
     )
 
 
@@ -243,8 +243,8 @@ async def vc_invited_handler(_, message: types.Message):
     invited = ", ".join(user.mention for user in users[:5])
     await _send_event(
         message.chat.id,
-        f'<blockquote><tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
-        f"<b>{inviter}</b> ɪɴᴠɪᴛᴇᴅ <b>{invited}</b> ᴛᴏ ᴠᴄ.</blockquote>",
+        f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
+        f"<b>{inviter}</b> ɪɴᴠɪᴛᴇᴅ <b>{invited}</b> ᴛᴏ ᴠᴄ.",
         join_button=True,
     )
 
@@ -289,11 +289,11 @@ async def member_activity_logger(_, update: types.ChatMemberUpdated):
     by = actor.mention if actor else "ᴜɴᴋɴᴏᴡɴ"
     await _send_event(
         chat_id,
-        f'<blockquote><tg-emoji emoji-id="{EMOJI_ADMIN}">🛡️</tg-emoji> '
+        f'<tg-emoji emoji-id="{EMOJI_ADMIN}">🛡️</tg-emoji> '
         f"<b>{action}</b>\n\n"
         f"<b>• ᴜsᴇʀ :</b> {user_name}\n"
         f"<b>• ɪᴅ :</b> <code>{user_id}</code>\n"
-        f"<b>• ʙʏ :</b> {by}</blockquote>",
+        f"<b>• ʙʏ :</b> {by}",
     )
 
 
@@ -347,11 +347,11 @@ async def _participant_watcher():
                         mention, role = await _get_user_meta(chat_id, user_id)
                         await _send_event(
                             chat_id,
-                            f'<blockquote><tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
+                            f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
                             "<b>ᴊᴏɪɴᴇᴅ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ</b>\n\n"
                             f"<b>• ᴜsᴇʀ :</b> {mention}\n"
                             f"<b>• ɪᴅ :</b> <code>{user_id}</code>\n"
-                            f"<b>• ᴀᴜᴛʜ :</b> {role}</blockquote>",
+                            f"<b>• ᴀᴜᴛʜ :</b> {role}",
                             join_button=True,
                         )
 
@@ -359,10 +359,10 @@ async def _participant_watcher():
                         mention, _ = await _get_user_meta(chat_id, user_id)
                         await _send_event(
                             chat_id,
-                            f'<blockquote><tg-emoji emoji-id="{EMOJI_LEAVE}">🌙</tg-emoji> '
+                            f'<tg-emoji emoji-id="{EMOJI_LEAVE}">🌙</tg-emoji> '
                             "<b>ʟᴇꜰᴛ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ</b>\n\n"
                             f"<b>• ᴜsᴇʀ :</b> {mention}\n"
-                            f"<b>• ɪᴅ :</b> <code>{user_id}</code></blockquote>",
+                            f"<b>• ɪᴅ :</b> <code>{user_id}</code>",
                             join_button=True,
                         )
                 except Exception as error:

@@ -32,9 +32,8 @@ async def _autoplay(_, m: types.Message):
         enabled = await db.get_autoplay(m.chat.id)
         status = "ᴇɴᴀʙʟᴇᴅ" if enabled else "ᴅɪsᴀʙʟᴇᴅ"
         text = (
-            "<blockquote>⚡ <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴇᴛᴛɪɴɢs</b>\n\n"
+            "⚡ <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴇᴛᴛɪɴɢs</b>\n\n"
             f"ᴄᴜʀʀᴇɴᴛ sᴛᴀᴛᴜs: <b>{status}</b>."
-            "</blockquote>"
         )
         return await buttons.rich_reply(m, 
             text, reply_markup=buttons.autoplay_markup(m.chat.id)

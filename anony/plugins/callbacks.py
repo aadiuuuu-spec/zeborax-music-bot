@@ -171,9 +171,8 @@ async def _autoplay_toggle(_, query: types.CallbackQuery):
             )
         return
     text = (
-        "<blockquote>⚡ <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴇᴛᴛɪɴɢs</b>\n\n"
+        "⚡ <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴇᴛᴛɪɴɢs</b>\n\n"
         f"ᴀᴜᴛᴏᴘʟᴀʏ ɪs ᴄᴜʀʀᴇɴᴛʟʏ <b>{status}</b>."
-        "</blockquote>"
     )
     await query.answer("Autoplay enabled" if enabled else "Autoplay disabled")
     await buttons.rich_edit(

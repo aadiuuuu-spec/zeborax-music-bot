@@ -16,7 +16,7 @@ def admin_check(func):
         async def reply(text):
             if isinstance(update, types.Message):
                 return await update.reply_rich(
-                    rich_message=types.InputRichMessage(html=f"<blockquote expandable>{text}</blockquote>")
+                    rich_message=types.InputRichMessage(html=text)
                 )
             else:
                 return await update.answer(text, show_alert=True)
@@ -66,7 +66,7 @@ def can_manage_vc(func):
         if isinstance(update, types.Message):
             return await update.reply_rich(
                 rich_message=types.InputRichMessage(
-                    html=f"<blockquote expandable>{update.lang['user_no_perms']}</blockquote>"
+                    html=update.lang['user_no_perms']
                 )
             )
         else:

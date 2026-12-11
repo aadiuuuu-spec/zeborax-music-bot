@@ -18,5 +18,5 @@ async def _skip(_, m: types.Message):
 
     await anon.play_next(m.chat.id)
     await buttons.rich_reply(m, 
-        f"<blockquote>{m.lang['play_skipped'].format(m.from_user.mention)}</blockquote>"
+        f"{m.lang['play_skipped'].format(m.from_user.mention)}"
     )

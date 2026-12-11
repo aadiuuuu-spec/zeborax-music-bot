@@ -191,9 +191,12 @@ async def _new_member(_, message: types.Message):
                 logger.warning(
                     f"Group welcome Rich Message failed in {message.chat.id}: {exc}"
                 )
-                await message.reply_text(
-                    buttons._legacy_text(welcome_card),
+                await message.reply_video(
+                    video="https://raw.githubusercontent.com/aadiuuuu-spec/"
+                    "zeborax-music-bot/main/start.mp4",
+                    caption=buttons._legacy_text(welcome_card),
                     reply_markup=buttons.start_key(message.lang, False),
+                    quote=True,
                 )
             finally:
                 await buttons.delete_temporary_upload(upload)

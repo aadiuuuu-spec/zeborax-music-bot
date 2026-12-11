@@ -149,7 +149,7 @@ async def _controls(_, query: types.CallbackQuery):
             await anon.update_player_card(
                 query.message,
                 chat_id,
-                status=status if action not in ["resume", "toggle"] or status else None,
+                status=status if action not in ["resume", "toggle"] else (status if action == "toggle" else None),
                 action=reply,
             )
     except Exception:

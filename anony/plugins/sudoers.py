@@ -25,11 +25,11 @@ async def _sudo(_, m: types.Message):
         await buttons.rich_reply(m, m.lang["sudo_added"].format(user_mention(user)))
     else:
         if user.id not in app.sudoers:
-            return await buttons.rich_reply(m, m.lang["sudo_not"].format(user.mention))
+            return await buttons.rich_reply(m, m.lang["sudo_not"].format(user_mention(user)))
 
         app.sudoers.discard(user.id)
         await db.del_sudo(user.id)
-        await buttons.rich_reply(m, m.lang["sudo_removed"].format(user.mention))
+        await buttons.rich_reply(m, m.lang["sudo_removed"].format(user_mention(user)))
 
 
 o_mention = None

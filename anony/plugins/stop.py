@@ -35,7 +35,7 @@ async def _stop(_, m: types.Message):
     try:
         await buttons.rich_reply(
             m,
-            f"<h3>⏹ STREAM ENDED</h3><p>{ended_text}</p>",
+            f"<blockquote><h3>⏹ STREAM ENDED</h3><p>{ended_text}</p></blockquote>",
             native_buttons=False,
             fallback=False,
         )

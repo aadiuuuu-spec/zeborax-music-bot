@@ -6,7 +6,7 @@
 from pyrogram import filters, types
 
 from anony import anon, app, db, lang, queue
-from anony.helpers import buttons, can_manage_vc
+from anony.helpers import buttons, can_manage_vc, user_mention
 
 
 @app.on_message(filters.command(["pause"]) & filters.group & ~app.bl_users)
@@ -29,7 +29,7 @@ async def _pause(_, m: types.Message):
                     player_message,
                     m.chat.id,
                     status=m.lang["paused"],
-                    action=m.lang["play_paused"].format(m.from_user.mention),
+                    action=m.lang["play_paused"].format(user_mention(m.from_user)),
                     playing=False,
                 )
         except Exception:

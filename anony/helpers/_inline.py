@@ -10,6 +10,7 @@ from pyrogram import enums, types
 from pyrogram.errors import MessageNotModified
 
 from anony import app, config, lang, logger
+from anony.user_text import user_mention
 from anony.core.lang import lang_codes
 
 

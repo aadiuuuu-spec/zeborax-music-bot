@@ -6,7 +6,7 @@
 from pyrogram import filters, types
 
 from anony import anon, app, db, lang, queue
-from anony.helpers import buttons, can_manage_vc
+from anony.helpers import buttons, can_manage_vc, user_mention
 
 
 @app.on_message(filters.command(["seek", "seekback"]) & filters.group & ~app.bl_users)
@@ -48,5 +48,5 @@ async def _seek(_, m: types.Message):
     await anon.play_media(m.chat.id, sent, media, start_from)
     media.time = start_from
     await buttons.rich_edit(
-        sent, m.lang["play_seeked"].format(stype, start_from, m.from_user.mention)
+        sent, m.lang["play_seeked"].format(stype, start_from, user_mention(m.from_user))
     )

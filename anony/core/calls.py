@@ -52,9 +52,8 @@ class TgCall(PyTgCalls):
         raw_user = unescape(re.sub(r"<[^>]*>", "", raw_user)).strip()
         played_by = escape(raw_user or "Unknown")
         duration = escape(str(media.duration or "0:00"))
-        status_line = (
-            f'<br>🔊 <b>STATUS:</b> {escape(status)}' if status else ""
-        )
+        display_status = status or "PLAYING"
+        status_line = f'<br>🔊 <b>STATUS:</b> {escape(display_status)}'
         action_line = f"<blockquote>{escape(action)}</blockquote>" if action else ""
         return (
             "<h2>🎧 STARTED PLAYING</h2>"
@@ -187,7 +186,7 @@ class TgCall(PyTgCalls):
             chat_id,
             media,
             content,
-            buttons.controls(chat_id, status=status),
+            buttons.controls(chat_id, status=status or "● PLAYING"),
             media_blocks,
         )
 
@@ -277,7 +276,7 @@ class TgCall(PyTgCalls):
                             f"Could not prepare player artwork in {chat_id}: {exc}"
                         )
                 player_text = image + self._player_card_html(media)
-                keyboard = buttons.controls(chat_id)
+                keyboard = buttons.controls(chat_id, status="● PLAYING")
                 await self._render_player_card(
                     message,
                     chat_id,

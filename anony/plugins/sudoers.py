@@ -6,7 +6,7 @@
 from pyrogram import filters, types
 
 from anony import app, db, lang
-from anony.helpers import buttons, utils
+from anony.helpers import buttons, user_mention, utils
 
 
 @app.on_message(filters.command(["addsudo", "delsudo", "rmsudo"]) & filters.user(app.owner))
@@ -18,7 +18,7 @@ async def _sudo(_, m: types.Message):
 
     if m.command[0] == "addsudo":
         if user.id in app.sudoers:
-            return await buttons.rich_reply(m, m.lang["sudo_already"].format(user.mention))
+            return await buttons.rich_reply(m, m.lang["sudo_already"].format(user_mention(user)))
 
         app.sudoers.add(user.id)
         await db.add_sudo(user.id)
@@ -41,7 +41,7 @@ async def _listsudo(_, m: types.Message):
     sent = await buttons.rich_reply(m, m.lang["sudo_fetching"])
 
     if not o_mention:
-        o_mention = (await app.get_users(app.owner)).mention
+        o_mention = user_mention(await app.get_users(app.owner))
     txt = m.lang["sudo_owner"].format(o_mention)
     sudoers = await db.get_sudoers()
     if sudoers:

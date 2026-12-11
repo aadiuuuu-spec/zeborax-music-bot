@@ -181,8 +181,8 @@ async def _new_member(_, message: types.Message):
                 )
                 await buttons.rich_reply(
                     message,
-                    '<figure><video src="tg://video?id=group_welcome"></video>'
-                    '<figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴡᴇʟᴄᴏᴍᴇ</figcaption></figure>'
+                    '<blockquote expandable><figure><video src="tg://video?id=group_welcome"></video>'
+                    '<figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴡᴇʟᴄᴏᴍᴇ</figcaption></figure></blockquote>'
                     + welcome_card,
                     reply_markup=buttons.start_key(message.lang, False),
                     expandable=False,

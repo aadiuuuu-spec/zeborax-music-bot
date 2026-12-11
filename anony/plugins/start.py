@@ -43,7 +43,6 @@ async def start(_, message: types.Message):
         media=types.InputMediaVideo(media=video_url),
     )
     rich_welcome = (
-        '<blockquote expandable>'
         '<video src="tg://video?id=welcome_video"></video>'
         "<h2>🎶 ʜᴇʏ ʙᴧʙʏ</h2>"
         f"<p>ʏᴏᴜʀ ᴠɪʙᴇs ꜱєєм ꜱσ ғɪηє ᴛσᴅᴧʏ<br><b>{display_name}</b></p>"
@@ -57,7 +56,6 @@ async def start(_, message: types.Message):
         "✦ ǫᴜᴇᴜᴇ • ᴘʟᴀʏᴇʀ ᴄᴏɴᴛʀᴏʟs</p>"
         "<hr/>"
         "<p>ᴘʀᴇss ᴀ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ sᴛᴀʀᴛᴇᴅ.</p>"
-        "</blockquote>"
     )
     try:
         if private:
@@ -175,7 +173,6 @@ async def _new_member(_, message: types.Message):
             group_name = html.escape(message.chat.title or "your group")
             bot_name = html.escape(config.BOT_NAME)
             welcome_card = (
-                '<blockquote expandable>'
                 '<video src="tg://video?id=group_welcome"></video>'
                 f"<h3>🎧 THANKS FOR ADDING {bot_name}!</h3>"
                 f"<p>HEY {added_by} 👋<br>"
@@ -183,7 +180,6 @@ async def _new_member(_, message: types.Message):
                 "<p>♫ MUSIC IN VOICE CHATS<br>"
                 "FAST SEARCH • SMOOTH PLAYBACK • QUEUE</p>"
                 "<p>Send <code>/play song name</code> to start.</p>"
-                "</blockquote>"
             )
             group_video_url = (
                 "https://raw.githubusercontent.com/aadiuuuu-spec/"

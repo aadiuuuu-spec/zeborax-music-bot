@@ -57,17 +57,18 @@ class TgCall(PyTgCalls):
         )
         action_line = f"<footer>{action}</footer>" if action else ""
         return (
-            "<h2>♫ NOW PLAYING</h2>"
+            "<h2>🎧 ɴᴏᴡ ᴘʟᴀʏɪɴɢ</h2>"
             "<blockquote>"
-            "➻ STREAM STARTED<br>"
-            f"🎧 <b>DURATION:</b> {duration}<br>"
+            "♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ʟɪᴠᴇ sᴛʀᴇᴀᴍ<br>"
+            f"⏱ <b>ᴅᴜʀᴀᴛɪᴏɴ:</b> {duration}<br>"
             f"{status_line}"
             "</blockquote>"
             "<blockquote expandable>"
-            f'🎶 <b>TITLE:</b> <a href="{url}">{title}</a><br>'
-            f"✨ <b>PLAYED BY:</b> {played_by}"
+            f'🎶 <b>ᴛʀᴀᴄᴋ:</b> <a href="{url}">{title}</a><br>'
+            f"👤 <b>ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ:</b> {played_by}"
             "</blockquote>"
             f"{action_line}"
+            "<footer>ᴄᴏɴᴛʀᴏʟ ʏᴏᴜʀ ᴍᴜsɪᴄ ᴡɪᴛʜ ᴛʜᴇ ʙᴜᴛᴛᴏɴs ʙᴇʟᴏᴡ</footer>"
         )
 
     async def _render_player_card(
@@ -166,7 +167,7 @@ class TgCall(PyTgCalls):
                     chat_id, thumb_file, "player_cover"
                 )
                 media_blocks = [rich_media]
-                image = '<img src="tg://photo?id=player_cover"/>'
+                image = '<figure><img src="tg://photo?id=player_cover"/><figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ɴᴏᴡ ᴘʟᴀʏɪɴɢ</figcaption></figure>'
             except Exception as exc:
                 logger.warning(f"Could not prepare player artwork in {chat_id}: {exc}")
         content = image + self._player_card_html(media, status, action)

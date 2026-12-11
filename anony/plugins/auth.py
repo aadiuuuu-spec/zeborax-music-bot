@@ -8,7 +8,7 @@ import time
 from pyrogram import filters, types
 
 from anony import app, db, lang
-from anony.helpers import admin_check, buttons, is_admin, utils
+from anony.helpers import admin_check, buttons, is_admin, user_mention, utils
 
 
 @app.on_message(filters.command(["auth", "unauth"]) & filters.group & ~app.bl_users)
@@ -24,7 +24,7 @@ async def _auth(_, m: types.Message):
             return await buttons.rich_reply(m, m.lang["auth_is_admin"])
 
         await db.add_auth(m.chat.id, user.id)
-        await buttons.rich_reply(m, m.lang["auth_added"].format(user.mention))
+        await buttons.rich_reply(m, m.lang["auth_added"].format(user_mention(user)))
     else:
         await db.rm_auth(m.chat.id, user.id)
         await buttons.rich_reply(m, m.lang["auth_removed"].format(user.mention))
@@ -40,7 +40,7 @@ async def _authlist(_, m: types.Message):
 
     auth_txt = m.lang["auth_list"].format(m.chat.title)
     for i, user in enumerate(auth, start=1):
-        auth_txt += f"\n{i}. <a href=tg://user?id={user}>{user}</a>"
+        auth_txt += f"\n{i}. {user_mention(user)}"
     await buttons.rich_reply(m, auth_txt)
 
 

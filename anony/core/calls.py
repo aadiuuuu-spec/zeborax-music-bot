@@ -66,10 +66,10 @@ class TgCall(PyTgCalls):
         timing = f"{clock(elapsed)} / {clock(total)}" if total else f"{clock(elapsed)} / LIVE"
         action_line = f"<p>✦ {escape(action)}</p>" if action else ""
         return (
-            f"<blockquote>🎶 Sᴏᴜɴᴅ Ɛɴɢᴀɢᴇᴅ ┊ {escape(duration)} ◤</blockquote>"
+            f"<blockquote>🎧 Sᴏᴜɴᴅ Ɛɴɢᴀɢᴇᴅ ┊ {escape(duration)} ◤</blockquote>"
             "<blockquote>"
-            f'🎶 𝖳ɪᴛʟᴇ : <a href="{url}">{title}</a><br>'
-            f"🎶 𝖯ʟᴀʏᴇᴅ 𝖡ʏ : {played_by}"
+            f'🎵 𝖳ɪᴛʟᴇ : <a href="{url}">{title}</a><br>'
+            f"👤 𝖯ʟᴀʏᴇᴅ 𝖡ʏ : {played_by}"
             "</blockquote>"
             f"<p>⏱ <code>{timing}  {progress}</code></p>"
             f"{action_line}"

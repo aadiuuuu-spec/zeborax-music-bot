@@ -32,7 +32,7 @@ async def _queue_func(_, m: types.Message):
                 m.chat.id, _thumb, "queue_cover"
             )
             media_blocks = [rich_media]
-            media_html = '<figure><img src="tg://photo?id=queue_cover"/><figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴘʟᴀʏʙᴀᴄᴋ ǫᴜᴇᴜᴇ</figcaption></figure>'
+            media_html = '<blockquote expandable><figure><img src="tg://photo?id=queue_cover"/><figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴘʟᴀʏʙᴀᴄᴋ ǫᴜᴇᴜᴇ</figcaption></figure></blockquote>'
         except Exception:
             media_blocks = None
             media_html = ""

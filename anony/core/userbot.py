@@ -6,6 +6,7 @@
 from pyrogram import Client
 
 from anony import config, logger
+from anony.user_text import user_mention
 
 
 class Userbot(Client):

@@ -203,7 +203,7 @@ class Inline:
             keyboard = self._keyboard_html(reply_markup)
             if keyboard:
                 rich = self._rich(
-                    f'{rich.html}<blockquote><hr/>{keyboard}</blockquote>',
+                    self._with_keyboard(rich.html, keyboard),
                     expandable,
                     media,
                 )
@@ -234,7 +234,7 @@ class Inline:
             keyboard = self._keyboard_html(reply_markup)
             if keyboard:
                 rich = self._rich(
-                    f'{rich.html}<blockquote><hr/>{keyboard}</blockquote>',
+                    self._with_keyboard(rich.html, keyboard),
                     expandable,
                     media,
                 )

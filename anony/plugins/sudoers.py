@@ -22,7 +22,7 @@ async def _sudo(_, m: types.Message):
 
         app.sudoers.add(user.id)
         await db.add_sudo(user.id)
-        await buttons.rich_reply(m, m.lang["sudo_added"].format(user.mention))
+        await buttons.rich_reply(m, m.lang["sudo_added"].format(user_mention(user)))
     else:
         if user.id not in app.sudoers:
             return await buttons.rich_reply(m, m.lang["sudo_not"].format(user.mention))
@@ -49,7 +49,7 @@ async def _listsudo(_, m: types.Message):
 
     for user_id in sudoers:
         try:
-            user = (await app.get_users(user_id)).mention
+            user = user_mention(await app.get_users(user_id))
             txt += f"\n- {user}"
         except Exception:
             continue

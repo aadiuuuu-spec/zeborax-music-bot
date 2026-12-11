@@ -3,7 +3,9 @@
 # This file is part of AnonXMusic
 
 
-import html\n\nfrom pyrogram import filters, types
+import html
+
+from pyrogram import filters, types
 
 from anony import anon, app, db, lang
 from anony.helpers import buttons, can_manage_vc

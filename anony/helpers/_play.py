@@ -9,7 +9,7 @@ from pyrogram import enums, errors, types
 
 from anony import app, config, db, logger, queue, yt
 from anony.helpers import buttons, utils
-from anony.helpers._text import user_mention
+from anony.user_text import user_mention
 
 
 def checkUB(play):

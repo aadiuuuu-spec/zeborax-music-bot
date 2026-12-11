@@ -42,6 +42,6 @@ async def _stop(_, m: types.Message):
     except Exception as exc:
         logger.warning(f"Rich /end message failed in {m.chat.id}: {exc}")
         await m.reply_text(
-            "⏹ STREAM ENDED\\n" + buttons._legacy_text(ended_text),
+            "⏹ STREAM ENDED\n" + buttons._legacy_text(ended_text),
             quote=True,
         )

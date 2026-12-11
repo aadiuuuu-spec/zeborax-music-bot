@@ -73,4 +73,4 @@ async def _move(_, m: types.Message):
         f"↕️ Mᴏᴠᴇᴅ ǫᴜᴇᴜᴇ ᴛʀᴀᴄᴋ #{source} ᴛᴏ #{destination}. "
         "Tʜᴇ ᴄᴜʀʀᴇɴᴛ ᴛʀᴀᴄᴋ ᴡᴀs ɴᴏᴛ ᴄʜᴀɴɢᴇᴅ.",
     )
-\n
+

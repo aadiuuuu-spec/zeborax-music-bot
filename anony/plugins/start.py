@@ -47,12 +47,18 @@ async def start(_, message: types.Message):
         '<video src="tg://video?id=welcome_video"></video>'
         "<h2>🎶 ʜᴇʏ ʙᴧʙʏ</h2>"
         f"<p>ʏᴏᴜʀ ᴠɪʙᴇs ꜱєєм ꜱσ ғɪηє ᴛσᴅᴧʏ<br><b>{display_name}</b></p>"
+        "<hr/>"
         "<h3>🎶 ⊚ ᴛʜɪꜱ ɪꜱ ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪ 🎶</h3>"
-        "<p>ᴍᴜsɪᴄ ɪɴ ᴠᴏɪᴄᴇ ᴄʜᴀᴛs • ғᴀsᴛ sᴇᴀʀᴄʜ<br>"
-        "sᴍᴏᴏᴛʜ ᴘʟᴀʏʙᴀᴄᴋ • ǫᴜᴇᴜᴇ • ᴀᴜᴛᴏᴘʟᴀʏ</p>"
-        "<p><b>QUICK START</b><br>"
-        "Send <code>/play song name</code> to start.<br>"
-        "Use <code>/help</code> for all commands.</p>"
+        "<p>➻ ᴍᴧɢɪᴄᴧʟ ᴍᴜsɪᴄ • sɪʟᴇɴᴛ ғᴇᴇʟ 🎧<br>"
+        "ғᴏʀ ɢᴜɪᴅᴀɴᴄᴇ, ᴛᴀᴘ ᴏη ʜᴇʟᴘ ᴀɴᴅ ᴇηᴊᴏʏ ᴛʜᴇ ᴠɪʙᴇ ✨</p>"
+        "<hr/>"
+        "<p>✦ ᴍᴜsɪᴄ ɪɴ ᴠᴏɪᴄᴇ ᴄʜᴀᴛs<br>"
+        "✦ ǫᴜɪᴄᴋ sᴇᴀʀᴄʜ • sᴍᴏᴏᴛʜ ᴘʟᴀʏʙᴀᴄᴋ<br>"
+        "✦ ǫᴜᴇᴜᴇ • ᴘʟᴀʏᴇʀ ᴄᴏηᴛʀᴏʟs</p>"
+        "<hr/>"
+        "<p><b>QUICK START</b></p>"
+        "<pre>/play song name\n/help</pre>"
+        "<p>ᴘʀᴇss ᴀ ʙᴜᴛᴛᴏη ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ sᴛᴀʀᴛᴇᴅ.</p>"
         "</blockquote>"
     )
     try:

@@ -30,7 +30,7 @@ async def _pause(_, m: types.Message):
                     m.chat.id,
                     status=m.lang["paused"],
                     action=m.lang["play_paused"].format(m.from_user.mention),
-                    playing=false,
+                    playing=False,
                 )
         except Exception:
             pass

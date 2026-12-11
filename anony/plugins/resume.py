@@ -30,7 +30,7 @@ async def _resume(_, m: types.Message):
                     m.chat.id,
                     status=None,
                     action=m.lang["play_resumed"].format(m.from_user.mention),
-                    playing=true,
+                    playing=True,
                 )
         except Exception:
             pass

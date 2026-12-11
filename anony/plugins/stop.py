@@ -7,7 +7,7 @@ import html
 
 from pyrogram import filters, types
 
-from anony import anon, app, db, lang
+from anony import anon, app, db, lang, logger
 from anony.helpers import buttons, can_manage_vc
 
 
@@ -32,8 +32,16 @@ async def _stop(_, m: types.Message):
         ).strip() or "A group member"
     )
     ended_text = m.lang["play_stopped"].format(display_name)
-    await buttons.rich_reply(
-        m,
-        f"<blockquote expandable><h3>⏹ STREAM ENDED</h3><p>{ended_text}</p></blockquote>",
-        native_buttons=False,
-    )
+    try:
+        await buttons.rich_reply(
+            m,
+            f"<blockquote expandable><h3>⏹ STREAM ENDED</h3><p>{ended_text}</p></blockquote>",
+            native_buttons=False,
+            fallback=False,
+        )
+    except Exception as exc:
+        logger.warning(f"Rich /end message failed in {m.chat.id}: {exc}")
+        await m.reply_text(
+            "⏹ STREAM ENDED\\n" + buttons._legacy_text(ended_text),
+            quote=True,
+        )

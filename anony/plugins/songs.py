@@ -23,7 +23,7 @@ async def song_search(_, message: types.Message):
     query = " ".join(message.command[1:]).strip()
     status = await buttons.rich_reply(
         message,
-        f"<h2>⌕ SEARCHING TRACKS</h2><blockquote>{html.escape(query)}</blockquote>",
+        f"<h2>⌕ SEARCHING TRACKS</h2><p>{html.escape(query)}</p>",
         expandable=False,
     )
     tracks = await yt.search_many(query, limit=8)
@@ -59,8 +59,8 @@ async def song_search(_, message: types.Message):
     await buttons.rich_edit(
         status,
         "<h2>♫ SONG SEARCH RESULTS</h2>"
-        f"<blockquote>QUERY: <b>{html.escape(query)}</b><br>"
-        f"FOUND: <b>{len(tracks)} TRACKS</b></blockquote>"
+        f"<p>QUERY: <b>{html.escape(query)}</b> · "
+        f"FOUND: <b>{len(tracks)} TRACKS</b></p>"
         "<ol>" + "".join(rows) + "</ol>"
         "<footer>Open a result, copy its YouTube link, then use /play in this group.</footer>",
         reply_markup=buttons.ikm(keyboard),

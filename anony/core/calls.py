@@ -73,15 +73,15 @@ class TgCall(PyTgCalls):
         )
         action_line = f"<p>✦ {escape(action)}</p>" if action else ""
         return (
-            "<h3>🎧 STARTED PLAYING</h3>"
-            "<p>♫ ZEVORAX MUSIC • LIVE STREAM</p>"
-            "<p><b>🎵 TRACK</b><br>"
+            "<h3>🎶 ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ</h3>"
+            "<p>♫ ʟɪᴠᴇ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ sᴛʀᴇᴀᴍ</p>"
+            "<p><b>🎵 ᴛʀᴀᴄᴋ</b><br>"
             f'<a href="{url}">{title}</a></p>'
-            "<p><b>⏱ PROGRESS</b><br>"
+            "<p><b>⏱ ᴘʀᴏɢʀᴇss</b><br>"
             f"{progress_line}</p>"
-            "<p><b>DURATION</b> · "
-            f"{duration}<br><b>STATUS</b> · {display_status}</p>"
-            "<p><b>👤 REQUESTER</b><br>"
+            "<p><b>ᴅᴜʀᴀᴛɪᴏɴ</b> · "
+            f"{duration}<br><b>sᴛᴀᴛᴜs</b> · {display_status}</p>"
+            "<p><b>👤 ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ</b><br>"
             f"{played_by}</p>"
             f"{action_line}"
         )

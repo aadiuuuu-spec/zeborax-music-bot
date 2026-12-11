@@ -24,7 +24,7 @@ def clean_requester(value) -> str:
     return unescape(text).strip() or "Unknown"
 
 
-def user_mention(user_or_id, display_name=None) -> str:
+def user_mention(user_or_id, display_name=None, link_only=False) -> str:
     """Build one safe Telegram HTML mention with a real name or numeric ID."""
     user_id = getattr(user_or_id, "id", user_or_id)
     try:
@@ -38,4 +38,5 @@ def user_mention(user_or_id, display_name=None) -> str:
         display_name = " ".join(part for part in (first, last) if part).strip()
 
     name = str(display_name or user_id or "Unknown").strip() or str(user_id or "Unknown")
-    return f'<a href="tg://user?id={user_id}">{escape(name)}</a>'
+    url = f"tg://user?id={user_id}"
+    return url if link_only else f'<a href="{url}">{escape(name)}</a>'

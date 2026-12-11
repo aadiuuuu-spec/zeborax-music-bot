@@ -35,6 +35,6 @@ async def _resume(_, m: types.Message):
         except Exception:
             pass
     await buttons.rich_reply(m, 
-        text=m.lang["play_resumed"].format(m.from_user.mention),
+        text=m.lang["play_resumed"].format(user_mention(m.from_user)),
         reply_markup=buttons.controls(m.chat.id, playing=True),
     )

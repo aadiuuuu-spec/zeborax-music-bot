@@ -46,7 +46,7 @@ class TgCall(PyTgCalls):
     def _player_card_html(self, media, status: str | None = None, action: str | None = None) -> str:
         raw_title = str(media.title or "Unknown").split("|", 1)[0].strip() or "Unknown"
         if len(raw_title) > 40:
-            raw_title = re.sub(r"[\\(\\[]+$", "", raw_title[:40].rstrip()).rstrip() + "…"
+            raw_title = re.sub(r"[\(\[]+$", "", raw_title[:40].rstrip()).rstrip() + "…"
         title = escape(raw_title)
         url = escape(str(media.url or ""), quote=True)
         raw_user = str(media.user or "Unknown")
@@ -72,7 +72,7 @@ class TgCall(PyTgCalls):
         return (
             f"<blockquote>🎶 Sᴏᴜɴᴅ Ɛɴɢᴀɢᴇᴅ ┊ {escape(duration)} ◤</blockquote>"
             "<blockquote>"
-            f'🎶 𝖳ɪᴛʟᴇ : <a href="{url}">{title}</a>\\n'
+            f'🎶 𝖳ɪᴛʟᴇ : <a href="{url}">{title}</a>\n'
             f"🎶 𝖯ʟᴀʏᴇᴅ 𝖡ʏ : {played_by}"
             "</blockquote>"
             f"<p>⏱ <code>{timing}  {progress}</code></p>"

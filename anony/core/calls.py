@@ -72,7 +72,7 @@ class TgCall(PyTgCalls):
 
         action_line = f"<p>✦ {escape(action)}</p>" if action else ""
         return (
-            "<p>➻ Sᴛᴀʀᴛᴇᴅ Sᴛʀᴇᴀᴍɪɴɢ</p>"
+            "<p><b>🎶 ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ</b><br>➻ Sᴛᴀʀᴛᴇᴅ Sᴛʀᴇᴀᴍɪɴɢ</p>"
             "<hr/>"
             f'<p>🎶 <b>𝖳ɪᴛʟᴇ :</b> <a href="{url}">{title}</a><br>'
             f"⏱ <b>𝖣ᴜʀᴀᴛɪᴏɴ :</b> {duration}<br>"

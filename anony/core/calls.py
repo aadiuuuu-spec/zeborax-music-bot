@@ -51,15 +51,13 @@ class TgCall(PyTgCalls):
         raw_user = str(media.user or "Unknown")
         raw_user = unescape(re.sub(r"<[^>]*>", "", raw_user)).strip()
         played_by = escape(raw_user or "Unknown")
-        duration = escape(str(media.duration or "0:00"))
-        display_status = escape(status or "PLAYING")
 
         total = max(int(getattr(media, "duration_sec", 0) or 0), 0)
         elapsed = max(int(getattr(media, "time", 0) or 0), 0)
         elapsed = min(elapsed, total) if total else elapsed
-        width = 14
+        width = 12
         filled = min(int((elapsed / total) * width), width) if total else 0
-        progress = "━" * filled + ("●" if filled < width else "●") + "━" * max(width - filled - 1, 0)
+        progress = "━" * filled + ("●" if filled < width else "") + "━" * (width - filled - (1 if filled < width else 0))
 
         def clock(seconds):
             seconds = max(int(seconds or 0), 0)
@@ -67,22 +65,12 @@ class TgCall(PyTgCalls):
             minutes, seconds = divmod(remainder, 60)
             return f"{hours}:{minutes:02d}:{seconds:02d}" if hours else f"{minutes:02d}:{seconds:02d}"
 
-        progress_line = (
-            f"<code>{clock(elapsed)} {progress} -{clock(max(total - elapsed, 0))}</code>"
-            if total else f"<code>{clock(elapsed)} {progress} LIVE</code>"
-        )
+        timing = f"{clock(elapsed)} / {clock(total)}" if total else f"{clock(elapsed)} / LIVE"
         action_line = f"<p>✦ {escape(action)}</p>" if action else ""
         return (
-            "<h3>🎶 ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ</h3>"
-            "<p>♫ ʟɪᴠᴇ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ sᴛʀᴇᴀᴍ</p>"
-            "<p><b>🎵 ᴛʀᴀᴄᴋ</b><br>"
-            f'<a href="{url}">{title}</a></p>'
-            "<p><b>⏱ ᴘʀᴏɢʀᴇss</b><br>"
-            f"{progress_line}</p>"
-            "<p><b>ᴅᴜʀᴀᴛɪᴏɴ</b> · "
-            f"{duration}<br><b>sᴛᴀᴛᴜs</b> · {display_status}</p>"
-            "<p><b>👤 ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ</b><br>"
-            f"{played_by}</p>"
+            f'<p>🎵 <a href="{url}">{title}</a></p>'
+            f"<p>👤 ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ · {played_by}</p>"
+            f"<p>⏱ <code>{timing}  {progress}</code></p>"
             f"{action_line}"
         )
 

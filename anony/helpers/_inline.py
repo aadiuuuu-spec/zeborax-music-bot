@@ -10,7 +10,6 @@ from pyrogram import enums, types
 from pyrogram.errors import MessageNotModified
 
 from anony import app, config, lang, logger
-from anony.user_text import user_mention
 from anony.core.lang import lang_codes
 
 
@@ -72,7 +71,7 @@ class Inline:
                         attrs["request-write-access"] = None
                 elif getattr(button, "user_id", None):
                     kind = "url"
-                    attrs["url"] = user_mention(int(button.user_id), link_only=True)
+                    attrs["url"] = f"tg://user?id={int(button.user_id)}"
                 elif getattr(button, "switch_inline_query", None) is not None:
                     kind = "switch_inline_query"
                     attrs["query"] = button.switch_inline_query

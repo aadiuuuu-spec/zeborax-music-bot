@@ -33,6 +33,9 @@ async def _queue_func(_, m: types.Message):
             rich_media, upload = await buttons.prepare_rich_photo(
                 m.chat.id, _thumb, "queue_cover"
             )
+            # Remove the temporary upload before editing the final queue card.
+            await buttons.delete_temporary_upload(upload)
+            upload = None
             media_blocks = [rich_media]
             media_html = '<blockquote expandable><figure><img src="tg://photo?id=queue_cover"/><figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴘʟᴀʏʙᴀᴄᴋ ǫᴜᴇᴜᴇ</figcaption></figure></blockquote>'
         except Exception:

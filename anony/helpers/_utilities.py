@@ -125,6 +125,6 @@ class Utilities:
             text=m.lang["log_user"].format(
                 m.from_user.id,
                 f"@{m.from_user.username}",
-                m.from_user.mention,
+                user_mention(m.from_user),
             ),
         )

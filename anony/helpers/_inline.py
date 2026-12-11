@@ -320,6 +320,7 @@ class Inline:
         status: str = None,
         timer: str = None,
         remove: bool = False,
+        playing: bool = True,
     ) -> types.InlineKeyboardMarkup:
         """Compact in-card playback controls; status belongs in card text, not as a button."""
         if remove:
@@ -328,16 +329,13 @@ class Inline:
         return self.ikm([
             [
                 self.ikb(
-                    text="Ⅱ PAUSE",
-                    callback_data=f"controls pause {chat_id}",
-                    style=enums.ButtonStyle.SUCCESS,
-                    icon_custom_emoji_id="5219672809936006424",
-                ),
-                self.ikb(
-                    text="▶ RESUME",
-                    callback_data=f"controls resume {chat_id}",
-                    style=enums.ButtonStyle.PRIMARY,
-                    icon_custom_emoji_id="5219943216781995020",
+                    text="Ⅱ PAUSE" if playing else "▶ RESUME",
+                    callback_data=f"controls {'pause' if playing else 'resume'} {chat_id}",
+                    style=enums.ButtonStyle.SUCCESS if playing else enums.ButtonStyle.PRIMARY,
+                    icon_custom_emoji_id=(
+                        "5219672809936006424" if playing
+                        else "5219943216781995020"
+                    ),
                 ),
             ],
             [

@@ -171,7 +171,7 @@ async def _autoplay_toggle(_, query: types.CallbackQuery):
             )
         return
     text = (
-        "⚡ <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴇᴛᴛɪɴɢs</b>\n\n"
+        "⚡ <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴇᴛᴛɪɴɢs</b><br><br>"
         f"ᴀᴜᴛᴏᴘʟᴀʏ ɪs ᴄᴜʀʀᴇɴᴛʟʏ <b>{status}</b>."
     )
     await query.answer("Autoplay enabled" if enabled else "Autoplay disabled")

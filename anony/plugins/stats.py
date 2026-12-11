@@ -58,7 +58,7 @@ async def _stats(_, m: types.Message):
     image = '<img src="tg://photo?id=stats_cover"/>' if media_blocks else ""
     content = (
         image
-        + "<h2>📊 ZEBORAX BOT STATISTICS</h2>"
+        + "<h2>📊 ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ BOT STATISTICS</h2>"
         + f"<blockquote expandable>{_utext}</blockquote>"
         + "<footer>LIVE BOT & SYSTEM INFORMATION</footer>"
     )

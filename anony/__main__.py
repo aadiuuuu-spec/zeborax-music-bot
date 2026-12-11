@@ -33,6 +33,7 @@ async def idle():
 async def main():
     await db.connect()
     await app.boot()
+    # Startup fingerprint helps verify the exact worker build after deployment.
     revision = (
         os.getenv("HEROKU_SLUG_COMMIT")
         or os.getenv("RENDER_GIT_COMMIT")

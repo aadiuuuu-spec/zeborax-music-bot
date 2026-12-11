@@ -44,9 +44,10 @@ class TgCall(PyTgCalls):
         self.player_thumbs = {}
 
     def _player_card_html(self, media, status: str | None = None, action: str | None = None) -> str:
-        raw_title = str(media.title or "Unknown")
-        short_title = raw_title.split("|", 1)[0].split("(", 1)[0].strip() or raw_title
-        title = escape(short_title)
+        raw_title = str(media.title or "Unknown").split("|", 1)[0].strip() or "Unknown"
+        if len(raw_title) > 40:
+            raw_title = re.sub(r"[\(\[]+$", "", raw_title[:40].rstrip()).rstrip() + "…"
+        title = escape(raw_title)
         url = escape(str(media.url or ""), quote=True)
         raw_user = str(media.user or "Unknown")
         raw_user = unescape(re.sub(r"<[^>]*>", "", raw_user)).strip()
@@ -65,11 +66,15 @@ class TgCall(PyTgCalls):
             minutes, seconds = divmod(remainder, 60)
             return f"{hours}:{minutes:02d}:{seconds:02d}" if hours else f"{minutes:02d}:{seconds:02d}"
 
+        duration = clock(total) if total else "LIVE"
         timing = f"{clock(elapsed)} / {clock(total)}" if total else f"{clock(elapsed)} / LIVE"
         action_line = f"<p>✦ {escape(action)}</p>" if action else ""
         return (
-            f'<p>🎵 <a href="{url}">{title}</a></p>'
-            f"<p>👤 ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ · {played_by}</p>"
+            f"<blockquote>🎶 Sᴏᴜɴᴅ Ɛɴɢᴀɢᴇᴅ ┊ {escape(duration)} ◤</blockquote>"
+            "<blockquote>"
+            f'🎶 𝖳ɪᴛʟᴇ : <a href="{url}">{title}</a>\n'
+            f"🎶 𝖯ʟᴀʏᴇᴅ 𝖡ʏ : {played_by}"
+            "</blockquote>"
             f"<p>⏱ <code>{timing}  {progress}</code></p>"
             f"{action_line}"
         )
@@ -185,12 +190,13 @@ class TgCall(PyTgCalls):
             image
             + self._player_card_html(media, status, action)
         )
+        autoplay_enabled = await db.get_autoplay(chat_id)
         return await self._render_player_card(
             message,
             chat_id,
             media,
             content,
-            buttons.controls(chat_id, playing=playing),
+            buttons.controls(chat_id, playing=playing, autoplay=autoplay_enabled),
             media_blocks,
         )
 
@@ -431,3 +437,4 @@ class TgCall(PyTgCalls):
             self.clients.append(client)
             await self.decorators(client)
         logger.info("PyTgCalls client(s) started.")
+

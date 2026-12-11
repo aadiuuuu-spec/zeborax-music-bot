@@ -317,17 +317,18 @@ class Inline:
         timer: str = None,
         remove: bool = False,
         playing: bool = True,
+        autoplay: bool = False,
     ) -> types.InlineKeyboardMarkup:
-        """Compact in-card playback controls; status belongs in card text, not as a button."""
+        """Player controls with the current playback and autoplay states."""
         if remove:
             return self.ikm([])
 
         return self.ikm([
             [
                 self.ikb(
-                    text="Ⅱ PAUSE" if playing else "▶ RESUME",
+                    text="Ⅱ ᴘᴀᴜsᴇ" if playing else "▶ ʀᴇsᴜᴍᴇ",
                     callback_data=f"controls {'pause' if playing else 'resume'} {chat_id}",
-                    style=enums.ButtonStyle.SUCCESS if playing else enums.ButtonStyle.PRIMARY,
+                    style=enums.ButtonStyle.PRIMARY,
                     icon_custom_emoji_id=(
                         "5219672809936006424" if playing
                         else "5219943216781995020"
@@ -336,13 +337,13 @@ class Inline:
             ],
             [
                 self.ikb(
-                    text="»| SKIP",
+                    text="»| ꜱᴋɪᴘ",
                     callback_data=f"controls skip {chat_id}",
-                    style=enums.ButtonStyle.SUCCESS,
+                    style=enums.ButtonStyle.PRIMARY,
                     icon_custom_emoji_id="5222148368955877900",
                 ),
                 self.ikb(
-                    text="■ STOP",
+                    text="■ ꜱᴛᴏᴘ",
                     callback_data=f"controls stop {chat_id}",
                     style=enums.ButtonStyle.DANGER,
                     icon_custom_emoji_id="5357592447557848986",
@@ -350,9 +351,9 @@ class Inline:
             ],
             [
                 self.ikb(
-                    text="⚡ AUTOPLAY",
+                    text="⚡ ᴀᴜᴛᴏᴘʟᴀʏ: ᴏɴ" if autoplay else "⚡ ᴀᴜᴛᴏᴘʟᴀʏ: ᴏꜰꜰ",
                     callback_data=f"autoplay toggle {chat_id}",
-                    style=enums.ButtonStyle.SUCCESS,
+                    style=enums.ButtonStyle.SUCCESS if autoplay else enums.ButtonStyle.PRIMARY,
                 ),
             ],
         ])

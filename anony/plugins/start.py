@@ -230,3 +230,5 @@ async def _new_member(_, message: types.Message):
                         reply_markup=buttons.start_key(message.lang, False),
                         quote=True,
                     )
+
+# Harmless redeploy trigger: welcome flow remains unchanged.

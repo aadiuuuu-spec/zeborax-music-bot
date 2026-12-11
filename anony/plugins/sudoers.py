@@ -6,7 +6,7 @@
 from pyrogram import filters, types
 
 from anony import app, db, lang
-from anony.helpers import buttons, utils
+from anony.helpers import buttons, user_mention, utils
 
 
 @app.on_message(filters.command(["addsudo", "delsudo", "rmsudo"]) & filters.user(app.owner))
@@ -18,18 +18,18 @@ async def _sudo(_, m: types.Message):
 
     if m.command[0] == "addsudo":
         if user.id in app.sudoers:
-            return await buttons.rich_reply(m, m.lang["sudo_already"].format(user.mention))
+            return await buttons.rich_reply(m, m.lang["sudo_already"].format(user_mention(user)))
 
         app.sudoers.add(user.id)
         await db.add_sudo(user.id)
-        await buttons.rich_reply(m, m.lang["sudo_added"].format(user.mention))
+        await buttons.rich_reply(m, m.lang["sudo_added"].format(user_mention(user)))
     else:
         if user.id not in app.sudoers:
-            return await buttons.rich_reply(m, m.lang["sudo_not"].format(user.mention))
+            return await buttons.rich_reply(m, m.lang["sudo_not"].format(user_mention(user)))
 
         app.sudoers.discard(user.id)
         await db.del_sudo(user.id)
-        await buttons.rich_reply(m, m.lang["sudo_removed"].format(user.mention))
+        await buttons.rich_reply(m, m.lang["sudo_removed"].format(user_mention(user)))
 
 
 o_mention = None
@@ -41,7 +41,7 @@ async def _listsudo(_, m: types.Message):
     sent = await buttons.rich_reply(m, m.lang["sudo_fetching"])
 
     if not o_mention:
-        o_mention = (await app.get_users(app.owner)).mention
+        o_mention = user_mention(await app.get_users(app.owner))
     txt = m.lang["sudo_owner"].format(o_mention)
     sudoers = await db.get_sudoers()
     if sudoers:
@@ -49,7 +49,7 @@ async def _listsudo(_, m: types.Message):
 
     for user_id in sudoers:
         try:
-            user = (await app.get_users(user_id)).mention
+            user = user_mention(await app.get_users(user_id))
             txt += f"\n- {user}"
         except Exception:
             continue

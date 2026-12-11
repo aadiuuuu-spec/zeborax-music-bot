@@ -9,6 +9,7 @@ from pyrogram import enums, errors, types
 
 from anony import app, config, db, logger, queue, yt
 from anony.helpers import buttons, utils
+from anony.user_text import user_mention
 
 
 def checkUB(play):
@@ -65,7 +66,7 @@ def checkUB(play):
                             m.lang["play_banned"].format(
                                 app.name,
                                 client.id,
-                                client.mention,
+                                user_mention(client),
                                 f"@{client.username}" if client.username else None,
                             )
                         )

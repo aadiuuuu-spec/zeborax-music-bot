@@ -8,6 +8,7 @@ import re
 from pyrogram import enums, types
 
 from anony import app
+from anony.user_text import user_mention
 
 
 class Utilities:
@@ -99,7 +100,7 @@ class Utilities:
             m.chat.id,
             m.chat.title,
             m.from_user.id,
-            m.from_user.mention,
+            user_mention(m.from_user),
             link,
             title,
             duration,
@@ -115,7 +116,7 @@ class Utilities:
                     m.chat.id,
                     m.chat.title,
                     user.id if user else 0,
-                    user.mention if user else "Anonymous",
+                    user_mention(user) if user else "Anonymous",
                 ),
             )
 
@@ -124,6 +125,6 @@ class Utilities:
             text=m.lang["log_user"].format(
                 m.from_user.id,
                 f"@{m.from_user.username}",
-                m.from_user.mention,
+                user_mention(m.from_user),
             ),
         )

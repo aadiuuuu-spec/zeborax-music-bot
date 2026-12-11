@@ -11,6 +11,7 @@ from pyrogram import types
 
 from anony import config
 from anony.helpers import Media, buttons, utils
+from anony.user_text import user_mention
 
 
 class Telegram:
@@ -34,7 +35,7 @@ class Telegram:
             task.cancel()
         if event or task:
             await query.edit_message_text(
-                query.lang["dl_cancel"].format(query.from_user.mention)
+                query.lang["dl_cancel"].format(user_mention(query.from_user))
             )
         else:
             await query.answer(query.lang["dl_not_found"], show_alert=True)

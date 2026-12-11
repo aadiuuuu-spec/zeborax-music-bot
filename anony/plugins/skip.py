@@ -6,7 +6,7 @@
 from pyrogram import filters, types
 
 from anony import anon, app, db, lang
-from anony.helpers import buttons, can_manage_vc
+from anony.helpers import buttons, can_manage_vc, user_mention
 
 
 @app.on_message(filters.command(["skip", "next"]) & filters.group & ~app.bl_users)
@@ -18,5 +18,5 @@ async def _skip(_, m: types.Message):
 
     await anon.play_next(m.chat.id)
     await buttons.rich_reply(m, 
-        f"<blockquote>{m.lang['play_skipped'].format(m.from_user.mention)}</blockquote>"
+        f"<blockquote>{m.lang['play_skipped'].format(user_mention(m.from_user))}</blockquote>"
     )

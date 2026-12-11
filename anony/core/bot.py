@@ -6,6 +6,7 @@
 import pyrogram
 
 from anony import config, logger
+from anony.user_text import user_mention
 
 
 class Bot(pyrogram.Client):
@@ -111,7 +112,7 @@ class Bot(pyrogram.Client):
         self.id = self.me.id
         self.name = self.me.first_name
         self.username = self.me.username
-        self.mention = self.me.mention
+        self.mention = user_mention(self.me)
 
         await self._register_command_menu()
 

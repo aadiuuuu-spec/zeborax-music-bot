@@ -22,3 +22,4 @@ def clean_requester(value) -> str:
         text = unescape(text)
         text = re.sub(r"<[^>]*>", "", text)
     return unescape(text).strip() or "Unknown"
+

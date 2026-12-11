@@ -10,7 +10,7 @@ from pathlib import Path
 from pyrogram import filters, types
 
 from anony import anon, app, config, db, lang, queue, tg, yt
-from anony.helpers import Track, buttons, utils
+from anony.helpers import Track, buttons, user_mention, utils
 from anony.helpers._text import clean_requester, clean_track_title
 from anony.helpers._play import checkUB
 
@@ -44,7 +44,7 @@ async def play_hndlr(
 ) -> None:
     sent = await m.reply_text(random.choice(["🔍", "🦋", "✨", "🌙", "💫"]))
     file = None
-    mention = m.from_user.mention
+    mention = user_mention(m.from_user)
     media = tg.get_media(m.reply_to_message) if m.reply_to_message else None
     tracks = []
 
@@ -134,7 +134,7 @@ async def play_hndlr(
                     position,
                     html.escape(str(file.url or ""), quote=True),
                     html.escape(clean_track_title(file.title)),
-                    html.escape(clean_requester(m.from_user.mention)),
+                    html.escape(clean_requester(user_mention(m.from_user))),
                 ),
                 reply_markup=buttons.play_queued(
                     m.chat.id, file.id, m.lang["play_now"]

@@ -9,6 +9,7 @@ from pyrogram import filters, types
 
 from anony import app, config, db, lang, queue, thumb
 from anony.helpers import Track, buttons
+from anony.helpers._text import clean_requester
 
 
 @app.on_message(filters.command(["queue", "playing"]) & filters.group & ~app.bl_users)
@@ -48,7 +49,7 @@ async def _queue_func(_, m: types.Message):
         + "<p>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴄᴜʀʀᴇɴᴛ ᴛʀᴀᴄᴋ<br>"
         + f'🎶 <b>ᴛʀᴀᴄᴋ:</b> <a href="{html.escape(str(_media.url or ""), quote=True)}">{html.escape(str(_media.title or "Unknown")[:50])}</a><br>'
         + f"⏱ <b>ᴅᴜʀᴀᴛɪᴏɴ:</b> {html.escape(str(_media.duration or '0:00'))}<br>"
-        + f"👤 <b>ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ:</b> {html.escape(str(_media.user or 'Unknown'))}"
+        + f"👤 <b>ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ:</b> {html.escape(clean_requester(_media.user))}"
         + "</p>"
     )
     _queue.pop(0)

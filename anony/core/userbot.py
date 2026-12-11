@@ -6,6 +6,7 @@
 from pyrogram import Client
 
 from anony import config, logger
+from anony.user_text import user_mention
 
 
 class Userbot(Client):
@@ -56,7 +57,7 @@ class Userbot(Client):
         client.id = ub.me.id
         client.name = ub.me.first_name
         client.username = ub.me.username
-        client.mention = ub.me.mention
+        client.mention = user_mention(ub.me)
         self.clients.append(client)
         try:
             await ub.join_chat("fallenx")

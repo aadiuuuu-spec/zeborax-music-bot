@@ -212,16 +212,26 @@ class YouTube:
             except Exception as error:
                 logger.debug(f"YouTube Mix lookup unavailable for autoplay: {error}")
 
-        for query_index, query in enumerate(queries):
+        async def _search_batch(query_index: int, query: str):
             try:
                 search = VideosSearch(query, limit=10, with_live=False)
-                results = await search.next()
+                results = await asyncio.wait_for(search.next(), timeout=6)
+                return query_index, (results or {}).get("result", [])
             except asyncio.CancelledError:
                 raise
             except Exception as error:
-                logger.warning(f"Autoplay search failed for query {query!r}: {error}")
-                continue
-            for rank, data in enumerate((results or {}).get("result", [])):
+                logger.debug(
+                    f"Autoplay search failed for query {query!r}: {type(error).__name__}"
+                )
+                return query_index, []
+
+        # The query lookups are independent. Run them concurrently rather than
+        # waiting for up to four network round-trips one after another.
+        batches = await asyncio.gather(
+            *(_search_batch(index, query) for index, query in enumerate(queries))
+        )
+        for query_index, results in batches:
+            for rank, data in enumerate(results):
                 source_batches.append((data, query_index, rank, "search"))
 
         candidates = {}

@@ -27,7 +27,7 @@ async def _auth(_, m: types.Message):
         await buttons.rich_reply(m, m.lang["auth_added"].format(user_mention(user)))
     else:
         await db.rm_auth(m.chat.id, user.id)
-        await buttons.rich_reply(m, m.lang["auth_removed"].format(user.mention))
+        await buttons.rich_reply(m, m.lang["auth_removed"].format(user_mention(user)))
 
 
 @app.on_message(filters.command(["authlist"]) & filters.group & ~app.bl_users)

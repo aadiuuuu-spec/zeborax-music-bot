@@ -49,7 +49,7 @@ class TgCall(PyTgCalls):
         elapsed = max(int(getattr(media, "time", 0) or 0), 0)
         elapsed = min(elapsed, total) if total else elapsed
         width = 12
-        filled = min(int((elapsed / total) * width), width) if total else 0
+        filled = min(int((elapsed / total) * width), width - 1) if total else 0
         bar = "━" * filled + "●" + "━" * max(width - filled - 1, 0)
 
         def clock(seconds):

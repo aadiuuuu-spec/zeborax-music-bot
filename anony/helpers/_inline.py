@@ -71,7 +71,7 @@ class Inline:
                         attrs["request-write-access"] = None
                 elif getattr(button, "user_id", None):
                     kind = "url"
-                    attrs["url"] = f"tg://user?id={int(button.user_id)}"
+                    attrs["url"] = user_mention(int(button.user_id), link_only=True)
                 elif getattr(button, "switch_inline_query", None) is not None:
                     kind = "switch_inline_query"
                     attrs["query"] = button.switch_inline_query

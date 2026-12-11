@@ -49,9 +49,9 @@ async def start(_, message: types.Message):
         "<h3>🎶 ⊚ ᴛʜɪꜱ ɪs ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪ 🎶</h3>"
         "<p>➻ ᴍᴧɢɪᴄᴧʟ ᴍᴜsɪᴄ • sɪʟᴇɴᴛ ғᴇᴇʟ 🎧<br>"
         "ғᴏʀ ɢᴜɪᴅᴀɴᴄᴇ, ᴛᴀᴘ ᴏη ʜᴇʟᴘ ᴀɴᴅ ᴇɴᴊᴏʏ ᴛʜᴇ ᴠɪʙᴇ ✨</p>"
-        "<blockquote>✦ ᴍᴜsɪᴄ ɪɴ ᴠᴏɪᴄᴇ ᴄʜᴀᴛs<br>"
-        "✦ ǫᴜɪᴄᴋ sᴇᴀʀᴄʜ • sᴍᴏᴏᴛʜ ᴘʟᴀʏʙᴀᴄᴋ<br>"
-        "✦ ǫᴜᴇᴜᴇ • ᴘʟᴀʏᴇʀ ᴄᴏɴᴛʀᴏʟs</blockquote>"
+        "<ul><li>ᴍᴜsɪᴄ ɪɴ ᴠᴏɪᴄᴇ ᴄʜᴀᴛs</li>"
+        "<li>ǫᴜɪᴄᴋ sᴇᴀʀᴄʜ • sᴍᴏᴏᴛʜ ᴘʟᴀʏʙᴀᴄᴋ</li>"
+        "<li>ǫᴜᴇᴜᴇ • ᴘʟᴀʏᴇʀ ᴄᴏɴᴛʀᴏʟs</li></ul>
         "<footer>ᴘʀᴇss ᴀ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ sᴛᴀʀᴛᴇᴅ.</footer>"
         "</blockquote>"
     )
@@ -157,13 +157,16 @@ async def _new_member(_, message: types.Message):
             group_name = html.escape(message.chat.title or "your group")
             bot_name = html.escape(config.BOT_NAME)
             welcome_card = (
+                '<blockquote expandable>'
+                '<figure><video src="tg://video?id=group_welcome"></video>'
+                '<figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴡᴇʟᴄᴏᴍᴇ</figcaption></figure>'
                 f"<h2>🎧 THANKS FOR ADDING {bot_name}!</h2>"
-                "<blockquote>"
+                "<p>"
                 f"HEY {added_by} 👋<br>"
-                f"THANK YOU FOR ADDING {bot_name} TO {group_name}!<br><br>"
+                f"THANK YOU FOR ADDING {bot_name} TO {group_name}!<br>"
                 "STREAM MUSIC IN YOUR VOICE CHAT AND ENJOY THE FEATURES.<br>"
                 "TYPE <code>/play</code> TO START PLAYING! 🏠"
-                "</blockquote>"
+                "</p></blockquote>"
             )
             upload = None
             try:
@@ -178,9 +181,7 @@ async def _new_member(_, message: types.Message):
                 upload = None
                 await buttons.rich_reply(
                     message,
-                    '<blockquote expandable><figure><video src="tg://video?id=group_welcome"></video>'
-                    '<figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴡᴇʟᴄᴏᴍᴇ</figcaption></figure></blockquote>'
-                    + welcome_card,
+                    welcome_card,
                     reply_markup=buttons.start_key(message.lang, False),
                     expandable=False,
                     native_buttons=True,

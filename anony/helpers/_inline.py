@@ -334,6 +334,8 @@ class Inline:
                     style=enums.ButtonStyle.PRIMARY,
                     icon_custom_emoji_id="5219943216781995020",
                 ),
+            ],
+            [
                 self.ikb(
                     text="»| SKIP",
                     callback_data=f"controls skip {chat_id}",

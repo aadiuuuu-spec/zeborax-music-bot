@@ -4,7 +4,7 @@
 
 
 import asyncio
-from html import escape, unescape
+from html import escape
 import re
 
 from ntgcalls import (ConnectionNotFound, TelegramServerError,

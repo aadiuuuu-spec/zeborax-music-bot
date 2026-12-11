@@ -290,7 +290,7 @@ async def member_activity_logger(_, update: types.ChatMemberUpdated):
     await _send_event(
         chat_id,
         f'<tg-emoji emoji-id="{EMOJI_ADMIN}">🛡️</tg-emoji> '
-        f"<b>{action}</b>\n\n"
+        f"<b>{action}</b><br><br>"
         f"<b>• ᴜsᴇʀ :</b> {user_name}<br>"
         f"<b>• ɪᴅ :</b> <code>{user_id}</code><br>"
         f"<b>• ʙʏ :</b> {by}",
@@ -350,7 +350,7 @@ async def _participant_watcher():
                             f'<tg-emoji emoji-id="{EMOJI_VC}">🎧</tg-emoji> '
                             "<b>ᴊᴏɪɴᴇᴅ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ</b><br><br>"
                             f"<b>• ᴜsᴇʀ :</b> {mention}<br>"
-                            f"<b>• ɪᴅ :</b> <code>{user_id}</code>\n"
+                            f"<b>• ɪᴅ :</b> <code>{user_id}</code><br>"
                             f"<b>• ᴀᴜᴛʜ :</b> {role}",
                             join_button=True,
                         )
@@ -361,7 +361,7 @@ async def _participant_watcher():
                             chat_id,
                             f'<tg-emoji emoji-id="{EMOJI_LEAVE}">🌙</tg-emoji> '
                             "<b>ʟᴇꜰᴛ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ</b><br><br>"
-                            f"<b>• ᴜsᴇʀ :</b> {mention}\n"
+                            f"<b>• ᴜsᴇʀ :</b> {mention}<br>"
                             f"<b>• ɪᴅ :</b> <code>{user_id}</code>",
                             join_button=True,
                         )

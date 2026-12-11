@@ -202,7 +202,7 @@ async def _help(_, query: types.CallbackQuery):
     pages = {
         "music": (
             "<h2>🎧 MUSIC & PLAYBACK</h2>"
-            "<blockquote>Search, queue and control music directly from your group voice chat.</blockquote>"
+            "<p>Search, queue and control music directly from your group voice chat.</p>"
             "<details open><summary>PLAYBACK COMMANDS</summary>"
             "<ul>"
             "<li><code>/play [song name or link]</code> — play audio.</li>"
@@ -227,7 +227,7 @@ async def _help(_, query: types.CallbackQuery):
         ),
         "group": (
             "<h2>🛡 GROUP ADMIN & SETTINGS</h2>"
-            "<blockquote>Tools for group admins to manage playback access and bot behavior.</blockquote>"
+            "<p>Tools for group admins to manage playback access and bot behavior.</p>"
             "<details open><summary>ADMIN COMMANDS</summary>"
             "<ul>"
             "<li><code>/settings</code> or <code>/playmode</code> — playback permissions, command deletion and language.</li>"
@@ -242,7 +242,7 @@ async def _help(_, query: types.CallbackQuery):
         ),
         "tools": (
             "<h2>⚙️ BOT TOOLS</h2>"
-            "<blockquote>Quick access to the bot's main utilities.</blockquote>"
+            "<p>Quick access to the bot's main utilities.</p>"
             "<ul>"
             "<li><code>/start</code> — open the welcome panel.</li>"
             "<li><code>/help</code> — open this Command Center.</li>"
@@ -253,7 +253,7 @@ async def _help(_, query: types.CallbackQuery):
         ),
         "sudo": (
             "<h2>👑 OWNER & SUDO TOOLS</h2>"
-            "<blockquote>Restricted maintenance and management commands.</blockquote>"
+            "<p>Restricted maintenance and management commands.</p>"
             "<details open><summary>PRIVILEGED COMMANDS</summary>"
             "<ul>"
             "<li><code>/addsudo [user]</code> — add a sudo user.</li>"

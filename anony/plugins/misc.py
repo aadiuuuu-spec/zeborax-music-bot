@@ -56,7 +56,7 @@ async def track_time():
         raise
 
 
-async def update_timer(length=10, sleep=12):
+_PLAYER_CARD_REFRESH = {}\n\n\nasync def update_timer(sleep=12):
     while True:
         await asyncio.sleep(sleep)
         for chat_id in list(db.active_calls):
@@ -71,33 +71,26 @@ async def update_timer(length=10, sleep=12):
                     continue
                 played = media.time
                 remaining = max(duration - played, 0)
-                pos = min(int((played / duration) * length), length - 1)
-                timer = "—" * pos + "◉" + "—" * (length - pos - 1)
 
                 if remaining <= 30:
                     next = queue.get_next(chat_id, check=True)
                     if next and not next.file_path:
                         next.file_path = await yt.download(next.id, video=next.video)
 
-                if remaining < 10:
-                    remove = True
-                else:
-                    if config.THUMB_GEN:
-                        timer = f"{time.strftime('%M:%S', time.gmtime(played))} | {timer} | -{time.strftime('%M:%S', time.gmtime(remaining))}"
-                    else:
-                        timer = None
-                    remove = False
-
-                if not timer and not remove:
-                    continue
-
-                await app.edit_message_reply_markup(
-                    chat_id=chat_id,
-                    message_id=message_id,
-                    reply_markup=buttons.controls(
-                        chat_id=chat_id, timer=timer, remove=remove
-                    ),
-                )
+                # Refresh the complete Rich Message card so its progress bar
+                # remains inside the quoted card with the five native controls.
+                # Editing reply_markup alone creates a second, outer keyboard.
+                now = time.monotonic()
+                last_update = _PLAYER_CARD_REFRESH.get(chat_id, 0)
+                if now - last_update >= 30:
+                    current_message = await app.get_messages(chat_id, message_id)
+                    if current_message:
+                        await anon.update_player_card(
+                            current_message,
+                            chat_id,
+                            status="PLAYING",
+                        )
+                        _PLAYER_CARD_REFRESH[chat_id] = now
             except asyncio.CancelledError:
                 raise
             except Exception:

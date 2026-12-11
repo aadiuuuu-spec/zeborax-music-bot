@@ -40,24 +40,20 @@ async def start(_, message: types.Message):
     )
     upload = None
     rich_welcome = (
-        '<blockquote expandable><figure><video src="tg://video?id=welcome_video"></video>'
-        '<figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴡᴇʟᴄᴏᴍᴇ</figcaption></figure></blockquote>'
+        '<blockquote expandable>'
+        '<figure><video src="tg://video?id=welcome_video"></video>'
+        '<figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ᴡᴇʟᴄᴏᴍᴇ</figcaption></figure>'
         "<h2>🎶 ʜᴇʏ ʙᴧʙʏ</h2>"
-        "<blockquote>"
-        "ʏᴏᴜʀ ᴠɪʙᴇs ꜱєєм ꜱσ ғɪηє ᴛσᴅᴧʏ<br>"
-        f"<b>{display_name}</b>"
-        "</blockquote>"
-        "<h3>🎶 ⊚ ᴛʜɪꜱ ɪꜱ ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪ 🎶</h3>"
-        "<blockquote>"
-        "➻ ᴍᴧɢɪᴄᴧʟ ᴍᴜsɪᴄ • sɪʟᴇɴᴛ ғᴇᴇʟ 🎧<br>"
-        "ғᴏʀ ɢᴜɪᴅᴀɴᴄᴇ, ᴛᴀᴘ ᴏη ʜᴇʟᴘ ᴀɴᴅ ᴇɴᴊᴏʏ ᴛʜᴇ ᴠɪʙᴇ ✨"
-        "</blockquote>"
-        "<blockquote>"
-        "✦ ᴍᴜsɪᴄ ɪɴ ᴠᴏɪᴄᴇ ᴄʜᴀᴛs<br>"
+        "<p>ʏᴏᴜʀ ᴠɪʙᴇs ꜱєєм ꜱσ ғɪηє ᴛσᴅᴧʏ<br>"
+        f"<b>{display_name}</b></p>"
+        "<h3>🎶 ⊚ ᴛʜɪꜱ ɪs ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪ 🎶</h3>"
+        "<p>➻ ᴍᴧɢɪᴄᴧʟ ᴍᴜsɪᴄ • sɪʟᴇɴᴛ ғᴇᴇʟ 🎧<br>"
+        "ғᴏʀ ɢᴜɪᴅᴀɴᴄᴇ, ᴛᴀᴘ ᴏη ʜᴇʟᴘ ᴀɴᴅ ᴇɴᴊᴏʏ ᴛʜᴇ ᴠɪʙᴇ ✨</p>"
+        "<blockquote>✦ ᴍᴜsɪᴄ ɪɴ ᴠᴏɪᴄᴇ ᴄʜᴀᴛs<br>"
         "✦ ǫᴜɪᴄᴋ sᴇᴀʀᴄʜ • sᴍᴏᴏᴛʜ ᴘʟᴀʏʙᴀᴄᴋ<br>"
-        "✦ ǫᴜᴇᴜᴇ • ᴘʟᴀʏᴇʀ ᴄᴏɴᴛʀᴏʟs"
-        "</blockquote>"
+        "✦ ǫᴜᴇᴜᴇ • ᴘʟᴀʏᴇʀ ᴄᴏɴᴛʀᴏʟs</blockquote>"
         "<footer>ᴘʀᴇss ᴀ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ sᴛᴀʀᴛᴇᴅ.</footer>"
+        "</blockquote>"
     )
     try:
         rich_media, upload = await buttons.prepare_rich_video(

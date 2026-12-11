@@ -12,7 +12,7 @@ from ntgcalls import (ConnectionNotFound, TelegramServerError,
                       TransportParseException)
 from pyrogram.errors import (ChatSendMediaForbidden, ChatSendPhotosForbidden,
                              MessageIdInvalid)
-from pyrogram.types import Message
+from pyrogram.types import InputMediaPhoto, InputRichMessageMedia, Message
 from pytgcalls import PyTgCalls, exceptions, types
 from pytgcalls.pytgcalls_session import PyTgCallsSession
 
@@ -83,7 +83,7 @@ class TgCall(PyTgCalls):
         media_blocks=None,
     ):
         text_only = re.sub(
-            r'<figure><img src="tg://photo\\?id=player_cover"/>.*?</figure>',
+            r'<blockquote expandable><figure><img src="tg://photo\?id=player_cover"/>.*?</figure></blockquote>',
             "",
             content,
             flags=re.DOTALL,
@@ -137,7 +137,7 @@ class TgCall(PyTgCalls):
                 f"Rich player resend failed in {chat_id}; sending text-only card: {exc}"
             )
             text_only = re.sub(
-                r'<figure><img src="tg://photo\\?id=player_cover"/>.*?</figure>',
+                r'<blockquote expandable><figure><img src="tg://photo\?id=player_cover"/>.*?</figure></blockquote>',
                 "",
                 content,
                 flags=re.DOTALL,

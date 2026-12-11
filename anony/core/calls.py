@@ -12,7 +12,7 @@ from ntgcalls import (ConnectionNotFound, TelegramServerError,
                       TransportParseException)
 from pyrogram.errors import (ChatSendMediaForbidden, ChatSendPhotosForbidden,
                              MessageIdInvalid)
-from pyrogram.types import InputMediaPhoto, InputRichMessageMedia, Message
+from pyrogram.types import Message
 from pytgcalls import PyTgCalls, exceptions, types
 from pytgcalls.pytgcalls_session import PyTgCallsSession
 
@@ -169,24 +169,32 @@ class TgCall(PyTgCalls):
         thumb_file = self.player_thumbs.get(chat_id)
         media_blocks = None
         image = ""
+        upload = None
         if thumb_file:
             try:
-                media_blocks = [
-                    InputRichMessageMedia(
-                        id="player_cover",
-                        media=InputMediaPhoto(media=thumb_file, has_spoiler=True),
-                    )
-                ]
-                image = '<blockquote expandable><figure><img src="tg://photo?id=player_cover"/><figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption></figure></blockquote>'
+                rich_media, upload = await buttons.prepare_rich_photo(
+                    chat_id, thumb_file, "player_cover"
+                )
+                media_blocks = [rich_media]
+                image = (
+                    '<blockquote expandable><figure>'
+                    '<img src="tg://photo?id=player_cover"/>'
+                    '<figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption>'
+                    '</figure></blockquote>'
+                )
             except Exception as exc:
                 logger.warning(f"Could not prepare player artwork in {chat_id}: {exc}")
+            finally:
+                # Keep the temporary upload out of the chat. Its Telegram file_id
+                # remains usable by the attached Rich Message after deletion.
+                await buttons.delete_temporary_upload(upload)
         content = image + self._player_card_html(media, status, action)
         return await self._render_player_card(
             message,
             chat_id,
             media,
             content,
-            buttons.controls(chat_id, status=status or "● PLAYING"),
+            buttons.controls(chat_id),
             media_blocks,
         )
 
@@ -262,27 +270,34 @@ class TgCall(PyTgCalls):
                 self.player_thumbs[chat_id] = _thumb
                 image = ""
                 media_blocks = None
+                upload = None
                 if _thumb:
                     try:
-                        media_blocks = [
-                            InputRichMessageMedia(
-                                id="player_cover",
-                                media=InputMediaPhoto(media=_thumb, has_spoiler=True),
-                            )
-                        ]
-                        image = '<blockquote expandable><figure><img src="tg://photo?id=player_cover"/><figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption></figure></blockquote>'
+                        rich_media, upload = await buttons.prepare_rich_photo(
+                            chat_id, _thumb, "player_cover"
+                        )
+                        media_blocks = [rich_media]
+                        image = (
+                            '<blockquote expandable><figure>'
+                            '<img src="tg://photo?id=player_cover"/>'
+                            '<figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption>'
+                            '</figure></blockquote>'
+                        )
                     except Exception as exc:
                         logger.warning(
                             f"Could not prepare player artwork in {chat_id}: {exc}"
                         )
+                    finally:
+                        # The upload message is temporary only; do not leave a
+                        # second artwork message below the player card.
+                        await buttons.delete_temporary_upload(upload)
                 player_text = image + self._player_card_html(media)
-                keyboard = buttons.controls(chat_id, status="● PLAYING")
                 await self._render_player_card(
                     message,
                     chat_id,
                     media,
                     player_text,
-                    keyboard,
+                    buttons.controls(chat_id),
                     media_blocks,
                 )
         except FileNotFoundError:

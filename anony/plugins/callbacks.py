@@ -202,7 +202,7 @@ async def _help(_, query: types.CallbackQuery):
 
     pages = {
         "music": (
-            "<h2>🎧 ᴍᴜsɪᴄ & ᴘʟᴀʏʙᴀᴄᴋ</h2><p>sᴇᴀʀᴄʜ, ǫᴜᴇᴜᴇ ᴀɴᴅ ᴄᴏɴᴛʀᴏʟ ᴍᴜsɪᴄ ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ.</p>"
+            "<h2>˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼</h2><h3>🎧 ᴍᴜsɪᴄ & ᴘʟᴀʏʙᴀᴄᴋ</h3><p>sᴇᴀʀᴄʜ, ǫᴜᴇᴜᴇ ᴀɴᴅ ᴄᴏɴᴛʀᴏʟ ᴍᴜsɪᴄ ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ.</p>"
             "<details open><summary>▶ PLAY</summary><blockquote>"
             "<code>/play [song name or link]</code> — play audio.<br>"
             "<code>/vplay [song name or link]</code> — play video.<br>"
@@ -231,7 +231,7 @@ async def _help(_, query: types.CallbackQuery):
             "</blockquote></details><footer>Playback controls are also available on the player card.</footer>"
         ),
         "group": (
-            "<h2>🛡 ɢʀᴏᴜᴘ sᴇᴛᴛɪɴɢs</h2><p>ᴛᴏᴏʟs ғᴏʀ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴛᴏ ᴍᴀɴᴀɢᴇ ᴘʟᴀʏʙᴀᴄᴋ ᴀɴᴅ ʙᴏᴛ sᴇᴛᴛɪɴɢs.</p>"
+            "<h2>˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼</h2><h3>🛡 ɢʀᴏᴜᴘ sᴇᴛᴛɪɴɢs</h3><p>ᴛᴏᴏʟs ғᴏʀ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴛᴏ ᴍᴀɴᴀɢᴇ ᴘʟᴀʏʙᴀᴄᴋ ᴀɴᴅ ʙᴏᴛ sᴇᴛᴛɪɴɢs.</p>"
             "<details open><summary>⚙️ PLAYBACK ACCESS</summary><blockquote>"
             "<code>/settings</code> — open group playback settings.<br>"
             "<code>/playmode</code> (alias: <code>/settings</code>) — open group playback settings.<br>"
@@ -248,7 +248,7 @@ async def _help(_, query: types.CallbackQuery):
             "</blockquote></details><footer>Group settings require the relevant admin permissions.</footer>"
         ),
         "tools": (
-            "<h2>⚙️ ʙᴏᴛ ᴛᴏᴏʟs</h2><p>ǫᴜɪᴄᴋ ᴀᴄᴄᴇss ᴛᴏ ᴛʜᴇ ʙᴏᴛ's ᴍᴀɪɴ ᴛᴏᴏʟs.</p>"
+            "<h2>˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼</h2><h3>⚙️ ʙᴏᴛ ᴛᴏᴏʟs</h3><p>ǫᴜɪᴄᴋ ᴀᴄᴄᴇss ᴛᴏ ᴛʜᴇ ʙᴏᴛ's ᴍᴀɪɴ ᴛᴏᴏʟs.</p>"
             "<details open><summary>🚀 GETTING STARTED</summary><blockquote>"
             "<code>/start</code> — open the welcome panel.<br>"
             "<code>/help</code> — open this Command Center.<br>"
@@ -264,7 +264,7 @@ async def _help(_, query: types.CallbackQuery):
             "</blockquote></details>"
         ),
         "sudo": (
-            "<h2>👑 ᴏᴡɴᴇʀ / sᴜᴅᴏ</h2><p>ʀᴇsᴛʀɪᴄᴛᴇᴅ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ᴀɴᴅ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ ᴄᴏᴍᴍᴀɴᴅs.</p>"
+            "<h2>˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼</h2><h3>👑 ᴏᴡɴᴇʀ / sᴜᴅᴏ</h3><p>ʀᴇsᴛʀɪᴄᴛᴇᴅ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ᴀɴᴅ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ ᴄᴏᴍᴍᴀɴᴅs.</p>"
             "<details open><summary>👑 SUDO MANAGEMENT</summary><blockquote>"
             "<code>/addsudo [user]</code> — add a sudo user (owner only).<br>"
             "<code>/delsudo [user]</code> — remove a sudo user (owner only).<br>"

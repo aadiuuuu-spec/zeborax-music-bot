@@ -8,7 +8,7 @@ import re
 from pyrogram import enums, types
 
 from anony import app
-from ._text import user_mention
+from anony.user_text import user_mention
 
 
 class Utilities:

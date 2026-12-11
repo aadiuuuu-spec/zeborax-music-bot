@@ -146,3 +146,45 @@ async def _new_member(_, message: types.Message):
                 return
             await utils.send_log(message, True)
             await db.add_chat(message.chat.id)
+
+            added_by = (
+                html.escape(message.from_user.first_name)
+                if message.from_user else "A group admin"
+            )
+            group_name = html.escape(message.chat.title or "your group")
+            bot_name = html.escape(config.BOT_NAME)
+            welcome_card = (
+                f"<h2>🎧 THANKS FOR ADDING {bot_name}!</h2>"
+                "<blockquote>"
+                f"HEY {added_by} 👋<br>"
+                f"THANK YOU FOR ADDING {bot_name} TO {group_name}!<br><br>"
+                "STREAM MUSIC IN YOUR VOICE CHAT AND ENJOY THE FEATURES.<br>"
+                "TYPE <code>/play</code> TO START PLAYING! 🏠"
+                "</blockquote>"
+            )
+            upload = None
+            try:
+                rich_media, upload = await buttons.prepare_rich_video(
+                    message.chat.id,
+                    "https://raw.githubusercontent.com/aadiuuuu-spec/"
+                    "zeborax-music-bot/main/start.mp4",
+                    "group_welcome",
+                )
+                await buttons.rich_reply(
+                    message,
+                    '<video src="tg://video?id=group_welcome"></video>' + welcome_card,
+                    reply_markup=buttons.start_key(message.lang, False),
+                    expandable=False,
+                    native_buttons=True,
+                    media=[rich_media],
+                )
+            except Exception as exc:
+                logger.warning(
+                    f"Group welcome Rich Message failed in {message.chat.id}: {exc}"
+                )
+                await message.reply_text(
+                    buttons._legacy_text(welcome_card),
+                    reply_markup=buttons.start_key(message.lang, False),
+                )
+            finally:
+                await buttons.delete_temporary_upload(upload)

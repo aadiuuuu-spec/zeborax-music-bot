@@ -44,7 +44,13 @@ class TgCall(PyTgCalls):
         self.clients = []
         self.player_thumbs = {}
 
-    def _player_card_html(self, media, status: str | None = None, action: str | None = None) -> str:
+    def _player_card_html(
+        self,
+        media,
+        status: str | None = None,
+        action: str | None = None,
+        playing: bool = True,
+    ) -> str:
         title = escape(clean_track_title(media.title))
         url = escape(str(media.url or ""), quote=True)
         played_by = escape(clean_requester(media.user))

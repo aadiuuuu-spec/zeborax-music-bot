@@ -7,7 +7,8 @@ from pyrogram import filters, types
 
 from anony import anon, app, db, lang, logger
 from anony.helpers import buttons, can_manage_vc
-from anony.helpers._text import clean_requester, user_mention
+from anony.helpers._text import clean_requester
+from anony.user_text import user_mention
 
 
 @app.on_message(filters.command(["end", "stop"]) & filters.group & ~app.bl_users)

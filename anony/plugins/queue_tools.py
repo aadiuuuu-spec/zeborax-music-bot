@@ -40,3 +40,37 @@ async def _clear_queue(_, m: types.Message):
         f"🗑 Cʟᴇᴀʀᴇᴅ {count} ᴜᴘᴄᴏᴍɪɴɢ ᴛʀᴀᴄᴋs. "
         "Cᴜʀʀᴇɴᴛ ᴛʀᴀᴄᴋ ᴄᴏɴᴛɪɴᴜᴇs ᴘʟᴀʏɪɴɢ."
     )
+
+@app.on_message(filters.command(["move"]) & filters.group & ~app.bl_users)
+@lang.language()
+@can_manage_vc
+async def _move(_, m: types.Message):
+    if not await db.get_call(m.chat.id):
+        return await buttons.rich_reply(m, m.lang["not_playing"])
+
+    if (
+        len(m.command) != 3
+        or not m.command[1].isdigit()
+        or not m.command[2].isdigit()
+    ):
+        return await buttons.rich_reply(
+            m,
+            "Uꜱᴀɢᴇ: /move [ꜰʀᴏᴍ] [ᴛᴏ]\n"
+            "Pᴏsɪᴛɪᴏɴs ᴀʀᴇ ᴄᴏᴜɴᴛᴇᴅ ᴀꜰᴛᴇʀ ᴛʜᴇ ᴄᴜʀʀᴇɴᴛ ᴛʀᴀᴄᴋ.",
+        )
+
+    source, destination = int(m.command[1]), int(m.command[2])
+    if not queue.move_upcoming(m.chat.id, source, destination):
+        upcoming = max(len(queue.get_queue(m.chat.id)) - 1, 0)
+        return await buttons.rich_reply(
+            m,
+            f"Iɴᴠᴀʟɪᴅ ᴏʀ ᴜɴᴄʜᴀɴɢᴇᴅ ǫᴜᴇᴜᴇ ᴘᴏsɪᴛɪᴏɴ. "
+            f"Uᴘᴄᴏᴍɪɴɢ ᴛʀᴀᴄᴋs: {upcoming}.",
+        )
+
+    await buttons.rich_reply(
+        m,
+        f"↕️ Mᴏᴠᴇᴅ ǫᴜᴇᴜᴇ ᴛʀᴀᴄᴋ #{source} ᴛᴏ #{destination}. "
+        "Tʜᴇ ᴄᴜʀʀᴇɴᴛ ᴛʀᴀᴄᴋ ᴡᴀs ɴᴏᴛ ᴄʜᴀɴɢᴇᴅ.",
+    )
+\n

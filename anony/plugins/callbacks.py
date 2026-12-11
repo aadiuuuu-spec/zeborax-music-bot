@@ -6,7 +6,7 @@
 from pyrogram import errors, filters, types
 
 from anony import anon, app, db, lang, logger, queue, tg, yt
-from anony.helpers import admin_check, buttons, can_manage_vc
+from anony.helpers import admin_check, buttons, can_manage_vc, user_mention
 
 
 @app.on_callback_query(filters.regex(r"^favorites save ") & ~app.bl_users)
@@ -45,7 +45,7 @@ async def _controls(_, query: types.CallbackQuery):
     args = query.data.split()
     action, chat_id = args[1], int(args[2])
     qaction = len(args) == 4
-    user = query.from_user.mention
+    user = user_mention(query.from_user)
 
     if not await db.get_call(chat_id):
         try:

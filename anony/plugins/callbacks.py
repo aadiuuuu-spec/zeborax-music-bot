@@ -249,11 +249,15 @@ async def _help(_, query: types.CallbackQuery):
         ),
         "tools": (
             "<h2>⚙️ ʙᴏᴛ ᴛᴏᴏʟs</h2><p>ǫᴜɪᴄᴋ ᴀᴄᴄᴇss ᴛᴏ ᴛʜᴇ ʙᴏᴛ's ᴍᴀɪɴ ᴛᴏᴏʟs.</p>"
-            "<details open><summary>🚀 GENERAL</summary><ul>"
+            "<details open><summary>🚀 GETTING STARTED</summary><ul>"
             "<li><code>/start</code> — open the welcome panel.</li>"
             "<li><code>/help</code> — open this Command Center.</li>"
+            "</ul></details>"
+            "<details><summary>🌐 LANGUAGE</summary><ul>"
             "<li><code>/lang</code> — choose the bot language.</li>"
             "<li><code>/language</code> (alias: <code>/lang</code>) — choose the bot language.</li>"
+            "</ul></details>"
+            "<details><summary>📊 STATUS & STATS</summary><ul>"
             "<li><code>/ping</code> — check bot response and uptime.</li>"
             "<li><code>/alive</code> (alias: <code>/ping</code>) — check bot response and uptime.</li>"
             "<li><code>/stats</code> — view bot statistics.</li>"

@@ -351,10 +351,17 @@ class Inline:
             ],
             [
                 self.ikb(
+                    text="♡ sᴀᴠᴇ",
+                    callback_data=f"favorites save {chat_id}",
+                    style=enums.ButtonStyle.SUCCESS,
+                ),
+                self.ikb(
                     text="🔀 sʜᴜꜰꜰʟᴇ",
                     callback_data=f"controls shuffle {chat_id}",
                     style=enums.ButtonStyle.PRIMARY,
                 ),
+            ],
+            [
                 self.ikb(
                     text="⚡ ᴀᴜᴛᴏᴘʟᴀʏ: ᴏɴ" if autoplay else "⚡ ᴀᴜᴛᴏᴘʟᴀʏ: ᴏꜰꜰ",
                     callback_data=f"autoplay toggle {chat_id}",

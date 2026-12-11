@@ -230,3 +230,5 @@ async def _new_member(_, message: types.Message):
                     )
 
 # Harmless redeploy trigger: welcome flow remains unchanged.
+
+# Deployment trigger: no runtime behavior changed.

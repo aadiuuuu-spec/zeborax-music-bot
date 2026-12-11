@@ -53,22 +53,24 @@ class TgCall(PyTgCalls):
         played_by = escape(raw_user or "Unknown")
         duration = escape(str(media.duration or "0:00"))
         status_line = (
-            f'<b>STATUS:</b> {escape(status)}<br>' if status else ""
+            f'<br>🔊 <b>STATUS:</b> {escape(status)}' if status else ""
         )
-        action_line = f"<footer>{action}</footer>" if action else ""
+        action_line = f"<blockquote>{escape(action)}</blockquote>" if action else ""
         return (
-            "<h2>🎧 ɴᴏᴡ ᴘʟᴀʏɪɴɢ</h2>"
+            "<h2>🎧 STARTED PLAYING</h2>"
             "<blockquote>"
-            "♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ʟɪᴠᴇ sᴛʀᴇᴀᴍ<br>"
-            f"⏱ <b>ᴅᴜʀᴀᴛɪᴏɴ:</b> {duration}<br>"
+            "♫ ZEVORAX MUSIC • LIVE STREAM<br>"
+            f"⏱ <b>DURATION:</b> {duration}"
             f"{status_line}"
             "</blockquote>"
             "<blockquote expandable>"
-            f'🎶 <b>ᴛʀᴀᴄᴋ:</b> <a href="{url}">{title}</a><br>'
-            f"👤 <b>ʀᴇǫᴜᴇsᴛᴇᴅ ʙʏ:</b> {played_by}"
+            f'🎵 <b>TRACK:</b> <a href="{url}">{title}</a>'
+            "</blockquote>"
+            "<blockquote>"
+            f"👤 <b>REQUESTER:</b> {played_by}"
             "</blockquote>"
             f"{action_line}"
-            "<footer>ᴄᴏɴᴛʀᴏʟ ʏᴏᴜʀ ᴍᴜsɪᴄ ᴡɪᴛʜ ᴛʜᴇ ʙᴜᴛᴛᴏɴs ʙᴇʟᴏᴡ</footer>"
+            "<footer>Use the controls below to manage playback.</footer>"
         )
 
     async def _render_player_card(
@@ -96,7 +98,7 @@ class TgCall(PyTgCalls):
                 media=media_blocks,
             )
         except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
-            # Keep the player and its controls usable when Telegram blocks artwork.
+            # Keep a single player message; never post artwork as a second message.
             return await buttons.rich_edit(
                 message,
                 text_only,
@@ -105,42 +107,47 @@ class TgCall(PyTgCalls):
                 native_buttons=True,
             )
         except MessageIdInvalid:
-            return await self._send_legacy_player(
-                message, chat_id, media, text_only, keyboard
+            return await self._send_player_fallback(
+                message, chat_id, media, content, media_blocks, keyboard
             )
         except Exception as exc:
             logger.warning(
-                f"Rich player card failed in {chat_id}; using legacy player UI: {exc}"
+                f"Rich player card failed in {chat_id}; retrying as one Rich Message: {exc}"
             )
-            return await self._send_legacy_player(
-                message, chat_id, media, text_only, keyboard
+            return await self._send_player_fallback(
+                message, chat_id, media, content, media_blocks, keyboard
             )
 
-    async def _send_legacy_player(
-        self, message: Message, chat_id: int, media, text: str, keyboard
+    async def _send_player_fallback(
+        self, message: Message, chat_id: int, media, content: str,
+        media_blocks, keyboard
     ):
-        """Keep playback controls available if Telegram rejects a Rich Message."""
-        thumb_file = self.player_thumbs.get(chat_id)
+        """Resend the player as one Rich Message; text-only if media is rejected."""
         try:
-            if thumb_file:
-                sent = await app.send_photo(
-                    chat_id=chat_id,
-                    photo=thumb_file,
-                    caption=text,
-                    has_spoiler=True,
-                    reply_markup=keyboard,
-                )
-            else:
-                sent = await app.send_message(
-                    chat_id=chat_id,
-                    text=text,
-                    reply_markup=keyboard,
-                )
-        except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
-            sent = await app.send_message(
+            sent = await buttons.rich_send(
                 chat_id=chat_id,
-                text=text,
+                text=content,
                 reply_markup=keyboard,
+                expandable=False,
+                native_buttons=True,
+                media=media_blocks,
+            )
+        except Exception as exc:
+            logger.warning(
+                f"Rich player resend failed in {chat_id}; sending text-only card: {exc}"
+            )
+            text_only = re.sub(
+                r'<figure><img src="tg://photo\\?id=player_cover"/>.*?</figure>',
+                "",
+                content,
+                flags=re.DOTALL,
+            )
+            sent = await buttons.rich_send(
+                chat_id=chat_id,
+                text=text_only,
+                reply_markup=keyboard,
+                expandable=False,
+                native_buttons=True,
             )
         if media:
             media.message_id = sent.id
@@ -162,29 +169,27 @@ class TgCall(PyTgCalls):
             return
         thumb_file = self.player_thumbs.get(chat_id)
         media_blocks = None
-        upload = None
         image = ""
         if thumb_file:
             try:
-                rich_media, upload = await buttons.prepare_rich_photo(
-                    chat_id, thumb_file, "player_cover"
-                )
-                media_blocks = [rich_media]
-                image = '<blockquote expandable><figure><img src="tg://photo?id=player_cover"/><figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ɴᴏᴡ ᴘʟᴀʏɪɴɢ</figcaption></figure></blockquote>'
+                media_blocks = [
+                    InputRichMessageMedia(
+                        id="player_cover",
+                        media=InputMediaPhoto(media=thumb_file, has_spoiler=True),
+                    )
+                ]
+                image = '<blockquote expandable><figure><img src="tg://photo?id=player_cover"/><figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption></figure></blockquote>'
             except Exception as exc:
                 logger.warning(f"Could not prepare player artwork in {chat_id}: {exc}")
         content = image + self._player_card_html(media, status, action)
-        try:
-            return await self._render_player_card(
-                message,
-                chat_id,
-                media,
-                content,
-                buttons.controls(chat_id, status=status),
-                media_blocks,
-            )
-        finally:
-            await buttons.delete_temporary_upload(upload)
+        return await self._render_player_card(
+            message,
+            chat_id,
+            media,
+            content,
+            buttons.controls(chat_id, status=status),
+            media_blocks,
+        )
 
     async def pause(self, chat_id: int) -> bool:
         client = await db.get_assistant(chat_id)
@@ -258,31 +263,29 @@ class TgCall(PyTgCalls):
                 self.player_thumbs[chat_id] = _thumb
                 image = ""
                 media_blocks = None
-                upload = None
                 if _thumb:
                     try:
-                        rich_media, upload = await buttons.prepare_rich_photo(
-                            chat_id, _thumb, "player_cover"
-                        )
-                        media_blocks = [rich_media]
-                        image = '<figure><img src="tg://photo?id=player_cover"/><figcaption>♫ ᴢᴇᴠᴏʀᴀX ᴍᴜsɪᴄ • ɴᴏᴡ ᴘʟᴀʏɪɴɢ</figcaption></figure>'
+                        media_blocks = [
+                            InputRichMessageMedia(
+                                id="player_cover",
+                                media=InputMediaPhoto(media=_thumb, has_spoiler=True),
+                            )
+                        ]
+                        image = '<blockquote expandable><figure><img src="tg://photo?id=player_cover"/><figcaption>♫ ZEVORAX MUSIC • NOW PLAYING</figcaption></figure></blockquote>'
                     except Exception as exc:
                         logger.warning(
                             f"Could not prepare player artwork in {chat_id}: {exc}"
                         )
                 player_text = image + self._player_card_html(media)
                 keyboard = buttons.controls(chat_id)
-                try:
-                    await self._render_player_card(
-                        message,
-                        chat_id,
-                        media,
-                        player_text,
-                        keyboard,
-                        media_blocks,
-                    )
-                finally:
-                    await buttons.delete_temporary_upload(upload)
+                await self._render_player_card(
+                    message,
+                    chat_id,
+                    media,
+                    player_text,
+                    keyboard,
+                    media_blocks,
+                )
         except FileNotFoundError:
             await message.edit_text(style_error(_lang["error_no_file"].format(config.SUPPORT_CHAT)))
             await self.play_next(chat_id)

@@ -397,6 +397,43 @@ class Inline:
             ],
         ])
 
+    def help_sections_markup(self, category: str) -> types.InlineKeyboardMarkup:
+        sections = {
+            "group": [
+                ("⚙️ PLAYBACK ACCESS", "help group_playback"),
+                ("🔔 VOICE CHAT & JOIN REQUESTS", "help group_voice"),
+            ],
+            "tools": [
+                ("🚀 GETTING STARTED", "help tools_start"),
+                ("🌐 LANGUAGE", "help tools_language"),
+                ("📊 STATUS & STATS", "help tools_status"),
+            ],
+            "sudo": [
+                ("👑 SUDO MANAGEMENT", "help sudo_management"),
+                ("📡 BROADCAST & SERVICE", "help sudo_service"),
+                ("🚫 BLACKLIST", "help sudo_blacklist"),
+                ("🛠 OWNER-ONLY TOOLS", "help sudo_owner"),
+            ],
+        }
+        rows = [
+            [self.ikb(text=label, callback_data=callback, style=enums.ButtonStyle.PRIMARY)]
+            for label, callback in sections.get(category, [])
+        ]
+        rows.append([
+            self.ikb(text="‹ Back", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
+            self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER),
+            self.ikb(text="⌂ Home", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
+        ])
+        return self.ikm(rows)
+
+    def help_subsection_markup(self, parent: str) -> types.InlineKeyboardMarkup:
+        return self.ikm([[
+            self.ikb(text="‹ Back", callback_data=f"help {parent}", style=enums.ButtonStyle.PRIMARY),
+            self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER),
+            self.ikb(text="⌂ Home", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
+        ]])
+
+
     def help_music_page_markup(self) -> types.InlineKeyboardMarkup:
         return self.ikm([
             [

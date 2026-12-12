@@ -189,7 +189,7 @@ async def _autoplay_toggle(_, query: types.CallbackQuery):
     )
 
 
-@app.on_callback_query(filters.regex(r"^help(?:\\s|$)") & ~app.bl_users)
+@app.on_callback_query(filters.regex(r"^help") & ~app.bl_users)
 @lang.language()
 async def _help(_, query: types.CallbackQuery):
     data = query.data.split()
@@ -222,7 +222,7 @@ async def _help(_, query: types.CallbackQuery):
     )
     music_pages = {
         "music_play": (
-            brand + "<h3>▶ PLAY</h3>"
+            brand + "<blockquote><h3>👑 VOICE CHAT AUDIO & VIDEO</h3><h3>▶ PLAY</h3>"
             + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
             + "<tr><td><code>/play [song name or link]</code></td><td>STREAMS AUDIO IN THE GROUP VOICE CHAT.</td></tr>"
             + "<tr><td><code>/vplay [video name or link]</code></td><td>STREAMS VIDEO IN THE GROUP VOICE CHAT.</td></tr>"
@@ -230,20 +230,20 @@ async def _help(_, query: types.CallbackQuery):
             + "<tr><td><code>/vplayforce [video name or link]</code></td><td>MOVES A VIDEO REQUEST TO THE FRONT OF THE QUEUE.</td></tr>"
             + "<tr><td><code>/song [query]</code></td><td>SEARCHES MULTIPLE TRACKS AND LETS YOU CHOOSE A RESULT.</td></tr>"
             + "</tbody></table>"
-            + "<blockquote>💡 Use a song name or supported media link with the play commands.</blockquote>"
+            + "<p>💡 USE A SONG NAME OR SUPPORTED MEDIA LINK WITH THE PLAY COMMANDS.</p></blockquote>"
         ),
         "music_queue": (
-            brand + "<h3>♫ QUEUE & SAVED TRACKS</h3>"
+            brand + "<blockquote><h3>♫ QUEUE & SAVED TRACKS</h3>"
             + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
             + "<tr><td><code>/queue</code> / <code>/playing</code></td><td>SHOWS THE CURRENT PLAYBACK QUEUE.</td></tr>"
             + "<tr><td><code>/favs</code> / <code>/favorites</code></td><td>OPENS YOUR PERSONAL SAVED-TRACK LIBRARY.</td></tr>"
             + "<tr><td><code>/playfav [track ID]</code></td><td>PLAYS A TRACK FROM YOUR SAVED LIBRARY.</td></tr>"
             + "<tr><td><code>/unfav [track ID]</code></td><td>REMOVES A TRACK FROM YOUR SAVED LIBRARY.</td></tr>"
             + "<tr><td><code>/move [from] [to]</code></td><td>CHANGES THE POSITION OF A TRACK IN THE QUEUE.</td></tr>"
-            + "</tbody></table>"
+            + "</tbody></table></blockquote>"
         ),
         "music_controls": (
-            brand + "<h3>⏯ PLAYER CONTROLS</h3>"
+            brand + "<blockquote><h3>⏯ PLAYER CONTROLS</h3>"
             + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
             + "<tr><td><code>/pause</code></td><td>PAUSES THE CURRENT TRACK.</td></tr>"
             + "<tr><td><code>/resume</code></td><td>RESUMES PLAYBACK.</td></tr>"
@@ -257,7 +257,7 @@ async def _help(_, query: types.CallbackQuery):
             + "<tr><td><code>/shuffle</code></td><td>SHUFFLES UPCOMING TRACKS.</td></tr>"
             + "<tr><td><code>/clearqueue</code> / <code>/clearq</code></td><td>CLEARS ALL UPCOMING TRACKS.</td></tr>"
             + "</tbody></table>"
-            + "<footer>Playback controls are also available on the player card.</footer>"
+            + "<footer>PLAYBACK CONTROLS ARE ALSO AVAILABLE ON THE PLAYER CARD.</footer></blockquote>"
         ),
     }
     if category == "music":

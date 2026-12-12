@@ -408,10 +408,10 @@ class Inline:
     def help_music_page_markup(self) -> types.InlineKeyboardMarkup:
         return self.ikm([
             [
-                self.ikb(text="‹ Music & Playback", callback_data="help music", style=enums.ButtonStyle.PRIMARY),
+                self.ikb(text="‹ Back", callback_data="help music", style=enums.ButtonStyle.PRIMARY),
+                self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER),
                 self.ikb(text="⌂ Home", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
             ],
-            [self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER)],
         ])
 
     def join_request_markup(self) -> types.InlineKeyboardMarkup:

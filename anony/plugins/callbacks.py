@@ -222,15 +222,19 @@ async def _help(_, query: types.CallbackQuery):
     )
     music_pages = {
         "music_play": (
-            brand + "<blockquote><h3>👑 VOICE CHAT AUDIO & VIDEO</h3><h3>▶ PLAY</h3>"
+            brand
+            + "<blockquote><h3>👑 VOICE CHAT AUDIO & VIDEO</h3>"
+            + "<p>🎧 <b>PLAY MUSIC IN YOUR GROUP VOICE CHAT</b></p>"
+            + "<p>Choose a command below to stream audio, video, or search for tracks.</p>"
             + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
-            + "<tr><td><code>/play [song name or link]</code></td><td>STREAMS AUDIO IN THE GROUP VOICE CHAT.</td></tr>"
-            + "<tr><td><code>/vplay [video name or link]</code></td><td>STREAMS VIDEO IN THE GROUP VOICE CHAT.</td></tr>"
-            + "<tr><td><code>/playforce [song name or link]</code></td><td>MOVES AN AUDIO REQUEST TO THE FRONT OF THE QUEUE.</td></tr>"
-            + "<tr><td><code>/vplayforce [video name or link]</code></td><td>MOVES A VIDEO REQUEST TO THE FRONT OF THE QUEUE.</td></tr>"
-            + "<tr><td><code>/song [query]</code></td><td>SEARCHES MULTIPLE TRACKS AND LETS YOU CHOOSE A RESULT.</td></tr>"
+            + "<tr><td><code>/play [song/link]</code></td><td>STREAMS AUDIO IN THE GROUP VOICE CHAT.</td></tr>"
+            + "<tr><td><code>/vplay [video/link]</code></td><td>STREAMS VIDEO IN THE GROUP VOICE CHAT.</td></tr>"
+            + "<tr><td><code>/playforce [song]</code></td><td>PLAYS THE AUDIO REQUEST NEXT, AHEAD OF THE QUEUE.</td></tr>"
+            + "<tr><td><code>/vplayforce [video]</code></td><td>PLAYS THE VIDEO REQUEST NEXT, AHEAD OF THE QUEUE.</td></tr>"
+            + "<tr><td><code>/song [query]</code></td><td>SEARCHES MULTIPLE TRACKS AND OPENS RESULTS TO CHOOSE FROM.</td></tr>"
             + "</tbody></table>"
-            + "<p>💡 USE A SONG NAME OR SUPPORTED MEDIA LINK WITH THE PLAY COMMANDS.</p></blockquote>"
+            + "<p>💡 <b>TIP:</b> ENTER A SONG NAME OR A SUPPORTED MEDIA LINK. "
+            + "USE <code>/song</code> WHEN YOU WANT TO BROWSE RESULTS.</p></blockquote>"
         ),
         "music_queue": (
             brand + "<blockquote><h3>♫ QUEUE & SAVED TRACKS</h3>"

@@ -189,136 +189,167 @@ async def _autoplay_toggle(_, query: types.CallbackQuery):
     )
 
 
-@app.on_callback_query(filters.regex("help") & ~app.bl_users)
+@app.on_callback_query(filters.regex(r"^help") & ~app.bl_users)
 @lang.language()
 async def _help(_, query: types.CallbackQuery):
     data = query.data.split()
     if len(data) == 1:
         return await query.answer(url=f"https://t.me/{app.username}?start=help")
 
-    if data[1] == "back":
+    category = data[1]
+    if category == "back":
         return await buttons.rich_edit(
             query.message, query.lang["help_menu"],
             reply_markup=buttons.help_markup(query.lang),
             native_buttons=True,
         )
-    elif data[1] == "close":
+    if category == "close":
         try:
             await query.message.delete()
-            return await query.message.reply_to_message.delete()
+            if query.message.reply_to_message:
+                await query.message.reply_to_message.delete()
         except Exception:
-            return
+            pass
+        return
 
-    pages = {
-        "music": (
-            "<h2>˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼</h2><h3>🎧 ᴍᴜsɪᴄ & ᴘʟᴀʏʙᴀᴄᴋ</h3><p>sᴇᴀʀᴄʜ, ǫᴜᴇᴜᴇ ᴀɴᴅ ᴄᴏɴᴛʀᴏʟ ᴍᴜsɪᴄ ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ ᴠᴏɪᴄᴇ ᴄʜᴀᴛ.</p>"
-            "<details open><summary>▶ PLAY</summary>"
-            "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
-            "<tr><td><code>/play [song name or link]</code></td><td>STREAMS AUDIO IN THE GROUP VOICE CHAT.</td></tr>"
-            "<tr><td><code>/vplay [song name or link]</code></td><td>STREAMS HD VIDEO IN THE GROUP VOICE CHAT.</td></tr>"
-            "<tr><td><code>/playforce [song name or link]</code></td><td>MOVES AN AUDIO REQUEST TO THE FRONT OF THE QUEUE.</td></tr>"
-            "<tr><td><code>/vplayforce [song name or link]</code></td><td>MOVES A VIDEO REQUEST TO THE FRONT OF THE QUEUE.</td></tr>"
-            "<tr><td><code>/song [query]</code></td><td>SEARCHES MULTIPLE TRACKS AND OPENS A RESULT.</td></tr>"
-            "</tbody></table></details>"
-            "<details><summary>♫ QUEUE & SAVED TRACKS</summary>"
-            "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
-            "<tr><td><code>/queue</code> / <code>/playing</code></td><td>DISPLAYS THE CURRENT PLAYBACK QUEUE.</td></tr>"
-            "<tr><td><code>/favs</code> / <code>/favorites</code></td><td>OPENS YOUR PERSONAL SAVED-TRACK LIBRARY.</td></tr>"
-            "<tr><td><code>/playfav [track ID]</code></td><td>PLAYS A SAVED TRACK IN THE VOICE CHAT.</td></tr>"
-            "<tr><td><code>/unfav [track ID]</code></td><td>REMOVES A TRACK FROM YOUR SAVED LIBRARY.</td></tr>"
-            "<tr><td><code>/move [from] [to]</code></td><td>CHANGES THE ORDER OF UPCOMING TRACKS.</td></tr>"
-            "</tbody></table></details>"
-            "<details><summary>⏯ PLAYER CONTROLS</summary>"
-            "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
-            "<tr><td><code>/pause</code></td><td>PAUSES THE CURRENT TRACK.</td></tr>"
-            "<tr><td><code>/resume</code></td><td>RESUMES THE PAUSED TRACK.</td></tr>"
-            "<tr><td><code>/skip</code> / <code>/next</code></td><td>PLAYS THE NEXT TRACK IN THE QUEUE.</td></tr>"
-            "<tr><td><code>/stop</code> / <code>/end</code></td><td>STOPS VOICE-CHAT PLAYBACK.</td></tr>"
-            "<tr><td><code>/seek [seconds]</code></td><td>SEEKS FORWARD BY THE SPECIFIED SECONDS.</td></tr>"
-            "<tr><td><code>/seekback [seconds]</code></td><td>SEEKS BACKWARD BY THE SPECIFIED SECONDS.</td></tr>"
-            "<tr><td><code>/loop [1-10|off]</code></td><td>REPEATS THE CURRENT TRACK OR TURNS LOOPING OFF.</td></tr>"
-            "<tr><td><code>/autoplay [on|off]</code></td><td>TURNS RELATED-SONG AUTOPLAY ON OR OFF.</td></tr>"
-            "<tr><td><code>/voteskip</code></td><td>STARTS A LISTENER VOTE TO SKIP THE TRACK.</td></tr>"
-            "<tr><td><code>/shuffle</code></td><td>SHUFFLES THE UPCOMING TRACKS.</td></tr>"
-            "<tr><td><code>/clearqueue</code> / <code>/clearq</code></td><td>REMOVES ALL UPCOMING TRACKS FROM THE QUEUE.</td></tr>"
-            "</tbody></table></details><footer>Playback controls are also available on the player card.</footer>"
+    brand = "<h2>˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼</h2>"
+    music_intro = (
+        brand
+        + "<h3>🎧 ᴍᴜsɪᴄ & ᴘʟᴀʏʙᴀᴄᴋ</h3>"
+        + "<p>SEARCH, QUEUE AND CONTROL MUSIC IN YOUR GROUP VOICE CHAT.</p>"
+        + "<p><b>Choose a section below:</b></p>"
+        + "<blockquote>💡 Tap a section to view its commands and explanations.</blockquote>"
+    )
+    music_pages = {
+        "music_play": (
+            brand + "<blockquote><h3>👑 VOICE CHAT AUDIO & VIDEO</h3><h3>▶ PLAY</h3>"
+            + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
+            + "<tr><td><code>/play [song name or link]</code></td><td>STREAMS AUDIO IN THE GROUP VOICE CHAT.</td></tr>"
+            + "<tr><td><code>/vplay [video name or link]</code></td><td>STREAMS VIDEO IN THE GROUP VOICE CHAT.</td></tr>"
+            + "<tr><td><code>/playforce [song name or link]</code></td><td>MOVES AN AUDIO REQUEST TO THE FRONT OF THE QUEUE.</td></tr>"
+            + "<tr><td><code>/vplayforce [video name or link]</code></td><td>MOVES A VIDEO REQUEST TO THE FRONT OF THE QUEUE.</td></tr>"
+            + "<tr><td><code>/song [query]</code></td><td>SEARCHES MULTIPLE TRACKS AND LETS YOU CHOOSE A RESULT.</td></tr>"
+            + "</tbody></table>"
+            + "<p>💡 USE A SONG NAME OR SUPPORTED MEDIA LINK WITH THE PLAY COMMANDS.</p></blockquote>"
         ),
-        "group": (
-            "<h2>˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼</h2><h3>🛡 ɢʀᴏᴜᴘ sᴇᴛᴛɪɴɢs</h3><p>ᴛᴏᴏʟs ғᴏʀ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴛᴏ ᴍᴀɴᴀɢᴇ ᴘʟᴀʏʙᴀᴄᴋ ᴀɴᴅ ʙᴏᴛ sᴇᴛᴛɪɴɢs.</p>"
-            "<details open><summary>⚙️ PLAYBACK ACCESS</summary><blockquote>"
-            "<code>/settings</code> — open group playback settings.<br>"
-            "<code>/playmode</code> (alias: <code>/settings</code>) — open group playback settings.<br>"
-            "<code>/auth [user]</code> — allow a user to control playback.<br>"
-            "<code>/unauth [user]</code> — remove playback access.<br>"
-            "<code>/authlist</code> — show authorized users.<br>"
-            "<code>/admincache</code> — refresh the group admin cache.<br>"
-            "<code>/reload</code> (alias: <code>/admincache</code>) — refresh the group admin cache.<br>"
-            "</blockquote></details>"
-            "<details><summary>🔔 VOICE CHAT & JOIN REQUESTS</summary><blockquote>"
-            "<code>/vclogger [on|off]</code> — enable or disable voice-chat event logging.<br>"
-            "<code>/vclog</code> (alias: <code>/vclogger</code>) — manage voice-chat event logging.<br>"
-            "<code>/joinreq [on|off]</code> — enable or disable join-request private DMs.<br>"
-            "</blockquote></details><footer>Group settings require the relevant admin permissions.</footer>"
+        "music_queue": (
+            brand + "<blockquote><h3>♫ QUEUE & SAVED TRACKS</h3>"
+            + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
+            + "<tr><td><code>/queue</code> / <code>/playing</code></td><td>SHOWS THE CURRENT PLAYBACK QUEUE.</td></tr>"
+            + "<tr><td><code>/favs</code> / <code>/favorites</code></td><td>OPENS YOUR PERSONAL SAVED-TRACK LIBRARY.</td></tr>"
+            + "<tr><td><code>/playfav [track ID]</code></td><td>PLAYS A TRACK FROM YOUR SAVED LIBRARY.</td></tr>"
+            + "<tr><td><code>/unfav [track ID]</code></td><td>REMOVES A TRACK FROM YOUR SAVED LIBRARY.</td></tr>"
+            + "<tr><td><code>/move [from] [to]</code></td><td>CHANGES THE POSITION OF A TRACK IN THE QUEUE.</td></tr>"
+            + "</tbody></table></blockquote>"
         ),
-        "tools": (
-            "<h2>˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼</h2><h3>⚙️ ʙᴏᴛ ᴛᴏᴏʟs</h3><p>ǫᴜɪᴄᴋ ᴀᴄᴄᴇss ᴛᴏ ᴛʜᴇ ʙᴏᴛ's ᴍᴀɪɴ ᴛᴏᴏʟs.</p>"
-            "<details open><summary>🚀 GETTING STARTED</summary><blockquote>"
-            "<code>/start</code> — open the welcome panel.<br>"
-            "<code>/help</code> — open this Command Center.<br>"
-            "</blockquote></details>"
-            "<details><summary>🌐 LANGUAGE</summary><blockquote>"
-            "<code>/lang</code> — choose the bot language.<br>"
-            "<code>/language</code> (alias: <code>/lang</code>) — choose the bot language.<br>"
-            "</blockquote></details>"
-            "<details><summary>📊 STATUS & STATS</summary><blockquote>"
-            "<code>/ping</code> — check bot response and uptime.<br>"
-            "<code>/alive</code> (alias: <code>/ping</code>) — check bot response and uptime.<br>"
-            "<code>/stats</code> — view bot statistics.<br>"
-            "</blockquote></details>"
-        ),
-        "sudo": (
-            "<h2>˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼</h2><h3>👑 ᴏᴡɴᴇʀ / sᴜᴅᴏ</h3><p>ʀᴇsᴛʀɪᴄᴛᴇᴅ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ᴀɴᴅ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ ᴄᴏᴍᴍᴀɴᴅs.</p>"
-            "<details open><summary>👑 SUDO MANAGEMENT</summary><blockquote>"
-            "<code>/addsudo [user]</code> — add a sudo user (owner only).<br>"
-            "<code>/delsudo [user]</code> — remove a sudo user (owner only).<br>"
-            "<code>/rmsudo [user]</code> (alias: <code>/delsudo</code>) — remove a sudo user (owner only).<br>"
-            "<code>/listsudo</code> — list sudo users.<br>"
-            "<code>/sudolist</code> (alias: <code>/listsudo</code>) — list sudo users.<br>"
-            "</blockquote></details>"
-            "<details><summary>📡 BROADCAST & SERVICE</summary><blockquote>"
-            "<code>/broadcast [reply to message]</code> — broadcast a replied-to message.<br>"
-            "<code>/logs</code> — send the bot log file.<br>"
-            "<code>/logger [on|off]</code> — enable or disable play logging.<br>"
-            "<code>/restart</code> — restart the bot.<br>"
-            "</blockquote></details>"
-            "<details><summary>🚫 BLACKLIST</summary><blockquote>"
-            "<code>/blacklist [chat ID|@username]</code> — block a chat or user.<br>"
-            "<code>/unblacklist [chat ID|@username]</code> — remove a chat or user from the blacklist.<br>"
-            "<code>/whitelist [chat ID|@username]</code> (alias: <code>/unblacklist</code>) — remove a chat or user from the blacklist.<br>"
-            "</blockquote></details>"
-            "<details><summary>🛠 OWNER-ONLY TOOLS</summary><blockquote>"
-            "<code>/ac</code> — show the active voice-chat count (sudo).<br>"
-            "<code>/activevc</code> — list active voice chats (sudo).<br>"
-            "<code>/eval [code]</code> — execute code (owner only).<br>"
-            "<code>/exec [code]</code> (alias: <code>/eval</code>) — execute code (owner only).<br>"
-            "<code>/banall</code> — run the owner-only group member cleanup.<br>"
-            "<code>/sbanall</code> — stop the running <code>/banall</code> operation.<br>"
-            "<code>/t [user]</code> — add a user to the targeted-message list (owner only).<br>"
-            "<code>/r [user]</code> — release a targeted user (owner only).<br>"
-            "<code>/targets</code> — show targeted users (owner only).<br>"
-            "</blockquote></details><footer>Restricted commands are available only to the bot owner or sudo users, as noted.</footer>"
+        "music_controls": (
+            brand + "<blockquote><h3>⏯ PLAYER CONTROLS</h3>"
+            + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
+            + "<tr><td><code>/pause</code></td><td>PAUSES THE CURRENT TRACK.</td></tr>"
+            + "<tr><td><code>/resume</code></td><td>RESUMES PLAYBACK.</td></tr>"
+            + "<tr><td><code>/skip</code> / <code>/next</code></td><td>PLAYS THE NEXT TRACK IN THE QUEUE.</td></tr>"
+            + "<tr><td><code>/stop</code> / <code>/end</code></td><td>STOPS VOICE-CHAT PLAYBACK.</td></tr>"
+            + "<tr><td><code>/seek [seconds]</code></td><td>SEEKS FORWARD IN THE CURRENT TRACK.</td></tr>"
+            + "<tr><td><code>/seekback [seconds]</code></td><td>SEEKS BACKWARD IN THE CURRENT TRACK.</td></tr>"
+            + "<tr><td><code>/loop [1-10|off]</code></td><td>REPEATS THE CURRENT TRACK OR TURNS LOOPING OFF.</td></tr>"
+            + "<tr><td><code>/autoplay [on|off]</code></td><td>ENABLES OR DISABLES RELATED-SONG AUTOPLAY.</td></tr>"
+            + "<tr><td><code>/voteskip</code></td><td>STARTS A LISTENER VOTE TO SKIP THE CURRENT TRACK.</td></tr>"
+            + "<tr><td><code>/shuffle</code></td><td>SHUFFLES UPCOMING TRACKS.</td></tr>"
+            + "<tr><td><code>/clearqueue</code> / <code>/clearq</code></td><td>CLEARS ALL UPCOMING TRACKS.</td></tr>"
+            + "</tbody></table>"
+            + "<footer>PLAYBACK CONTROLS ARE ALSO AVAILABLE ON THE PLAYER CARD.</footer></blockquote>"
         ),
     }
-    category = data[1]
+    if category == "music":
+        return await buttons.rich_edit(
+            query.message, music_intro,
+            reply_markup=buttons.help_music_markup(),
+            native_buttons=True,
+        )
+    if category in music_pages:
+        return await buttons.rich_edit(
+            query.message, music_pages[category],
+            reply_markup=buttons.help_music_page_markup(),
+            native_buttons=True,
+        )
+
+    pages = {
+        "group": (
+            brand + "<h3>🛡 GROUP SETTINGS</h3>"
+            + "<p>TOOLS FOR GROUP ADMINS TO MANAGE PLAYBACK AND BOT SETTINGS.</p>"
+            + "<details open><summary>⚙️ PLAYBACK ACCESS</summary>"
+            + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
+            + "<tr><td><code>/settings</code> / <code>/playmode</code></td><td>OPENS GROUP PLAYBACK SETTINGS.</td></tr>"
+            + "<tr><td><code>/auth [user]</code></td><td>ALLOWS A USER TO CONTROL PLAYBACK.</td></tr>"
+            + "<tr><td><code>/unauth [user]</code></td><td>REMOVES A USER'S PLAYBACK ACCESS.</td></tr>"
+            + "<tr><td><code>/authlist</code></td><td>SHOWS USERS AUTHORIZED TO CONTROL PLAYBACK.</td></tr>"
+            + "<tr><td><code>/admincache</code> / <code>/reload</code></td><td>REFRESHES THE GROUP ADMIN CACHE.</td></tr>"
+            + "</tbody></table></details>"
+            + "<details><summary>🔔 VOICE CHAT & JOIN REQUESTS</summary>"
+            + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
+            + "<tr><td><code>/vclogger [on|off]</code> / <code>/vclog</code></td><td>ENABLES OR DISABLES VOICE-CHAT EVENT LOGGING.</td></tr>"
+            + "<tr><td><code>/joinreq [on|off]</code></td><td>ENABLES OR DISABLES JOIN-REQUEST PRIVATE MESSAGES.</td></tr>"
+            + "</tbody></table></details>"
+            + "<footer>GROUP SETTINGS REQUIRE THE RELEVANT ADMIN PERMISSIONS.</footer>"
+        ),
+        "tools": (
+            brand + "<h3>⚙️ BOT TOOLS</h3><p>QUICK ACCESS TO THE BOT'S MAIN TOOLS.</p>"
+            + "<details open><summary>🚀 GETTING STARTED</summary>"
+            + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
+            + "<tr><td><code>/start</code></td><td>OPENS THE WELCOME PANEL.</td></tr>"
+            + "<tr><td><code>/help</code></td><td>OPENS THIS COMMAND CENTER.</td></tr>"
+            + "</tbody></table></details>"
+            + "<details><summary>🌐 LANGUAGE</summary>"
+            + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
+            + "<tr><td><code>/lang</code> / <code>/language</code></td><td>OPENS THE LANGUAGE SELECTOR.</td></tr>"
+            + "</tbody></table></details>"
+            + "<details><summary>📊 STATUS & STATS</summary>"
+            + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
+            + "<tr><td><code>/ping</code> / <code>/alive</code></td><td>CHECKS BOT RESPONSE AND UPTIME.</td></tr>"
+            + "<tr><td><code>/stats</code></td><td>SHOWS BOT STATISTICS.</td></tr>"
+            + "</tbody></table></details>"
+        ),
+        "sudo": (
+            brand + "<h3>👑 OWNER / SUDO</h3><p>RESTRICTED MAINTENANCE AND MANAGEMENT COMMANDS.</p>"
+            + "<details open><summary>👑 SUDO MANAGEMENT</summary>"
+            + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
+            + "<tr><td><code>/addsudo [user]</code></td><td>ADDS A SUDO USER (OWNER ONLY).</td></tr>"
+            + "<tr><td><code>/delsudo [user]</code> / <code>/rmsudo [user]</code></td><td>REMOVES A SUDO USER (OWNER ONLY).</td></tr>"
+            + "<tr><td><code>/listsudo</code> / <code>/sudolist</code></td><td>LISTS SUDO USERS.</td></tr>"
+            + "</tbody></table></details>"
+            + "<details><summary>📡 BROADCAST & SERVICE</summary>"
+            + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
+            + "<tr><td><code>/broadcast [reply]</code></td><td>BROADCASTS A REPLIED-TO MESSAGE.</td></tr>"
+            + "<tr><td><code>/logs</code></td><td>SENDS THE BOT LOG FILE.</td></tr>"
+            + "<tr><td><code>/logger [on|off]</code></td><td>ENABLES OR DISABLES PLAY LOGGING.</td></tr>"
+            + "<tr><td><code>/restart</code></td><td>RESTARTS THE BOT.</td></tr>"
+            + "</tbody></table></details>"
+            + "<details><summary>🚫 BLACKLIST</summary>"
+            + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
+            + "<tr><td><code>/blacklist [chat ID|@username]</code></td><td>BLOCKS A CHAT OR USER.</td></tr>"
+            + "<tr><td><code>/unblacklist [chat ID|@username]</code> / <code>/whitelist</code></td><td>REMOVES A CHAT OR USER FROM THE BLACKLIST.</td></tr>"
+            + "</tbody></table></details>"
+            + "<details><summary>🛠 OWNER-ONLY TOOLS</summary>"
+            + "<table><thead><tr><th>COMMAND</th><th>EXPLANATION</th></tr></thead><tbody>"
+            + "<tr><td><code>/ac</code></td><td>SHOWS THE ACTIVE VOICE-CHAT COUNT.</td></tr>"
+            + "<tr><td><code>/activevc</code></td><td>LISTS ACTIVE VOICE CHATS.</td></tr>"
+            + "<tr><td><code>/eval [code]</code> / <code>/exec [code]</code></td><td>EXECUTES OWNER-ONLY CODE.</td></tr>"
+            + "<tr><td><code>/banall</code></td><td>RUNS THE OWNER-ONLY GROUP MEMBER CLEANUP.</td></tr>"
+            + "<tr><td><code>/sbanall</code></td><td>STOPS A RUNNING /banall OPERATION.</td></tr>"
+            + "<tr><td><code>/t [user]</code></td><td>ADDS A USER TO THE TARGETED-MESSAGE LIST.</td></tr>"
+            + "<tr><td><code>/r [user]</code></td><td>RELEASES A TARGETED USER.</td></tr>"
+            + "<tr><td><code>/targets</code></td><td>SHOWS THE TARGETED USERS.</td></tr>"
+            + "</tbody></table></details>"
+            + "<footer>RESTRICTED COMMANDS ARE AVAILABLE ONLY TO THE OWNER OR SUDO USERS, AS NOTED.</footer>"
+        ),
+    }
     if category not in pages:
         return await query.answer("Unknown help category.", show_alert=True)
     await buttons.rich_edit(
-        query.message,
-        pages[category],
+        query.message, pages[category],
         reply_markup=buttons.help_markup(query.lang, True),
         native_buttons=True,
     )
-
 
 @app.on_callback_query(filters.regex("settings") & ~app.bl_users)
 @lang.language()

@@ -104,6 +104,7 @@ async def _controls(_, query: types.CallbackQuery):
 
         elif action == "shuffle":
             count = queue.shuffle_upcoming(chat_id)
+            status = "QUEUE SHUFFLED" if count else "QUEUE UNCHANGED"
             reply = (
                 f"🔀 Shuffled {count} upcoming tracks. The current track was not changed."
                 if count else "There are not enough upcoming tracks to shuffle."
@@ -252,7 +253,7 @@ async def _help(_, query: types.CallbackQuery):
             brand + "<blockquote><h3>🎵 PLAY • AUDIO & VIDEO</h3>"
             + "<p>STREAM MUSIC OR VIDEO DIRECTLY IN YOUR GROUP VOICE CHAT.</p>"
             + command_table([
-                (" /play [song/link]", "STREAMS AUDIO IN THE GROUP VOICE CHAT."),
+                ("/play [song/link]", "STREAMS AUDIO IN THE GROUP VOICE CHAT."),
                 ("/vplay [video/link]", "STREAMS VIDEO IN THE GROUP VOICE CHAT."),
                 ("/playforce [song]", "MOVES AN AUDIO REQUEST TO THE FRONT OF THE QUEUE."),
                 ("/vplayforce [video]", "MOVES A VIDEO REQUEST TO THE FRONT OF THE QUEUE."),

@@ -319,51 +319,45 @@ class Inline:
         playing: bool = True,
         autoplay: bool = False,
     ) -> types.InlineKeyboardMarkup:
-        """Player controls with the current playback and autoplay states."""
+        """Compact player actions with clear labels and stable callback payloads."""
         if remove:
             return self.ikm([])
 
         return self.ikm([
             [
                 self.ikb(
-                    text="Ⅱ PAUSE" if playing else "▶ RESUME",
+                    text="⏸ Pause" if playing else "▶️ Resume",
                     callback_data=f"controls {'pause' if playing else 'resume'} {chat_id}",
                     style=enums.ButtonStyle.PRIMARY,
-                    icon_custom_emoji_id=(
-                        "5219672809936006424" if playing
-                        else "5219943216781995020"
-                    ),
                 ),
                 self.ikb(
-                    text="»| SKIP",
+                    text="⏭ Skip",
                     callback_data=f"controls skip {chat_id}",
                     style=enums.ButtonStyle.PRIMARY,
-                    icon_custom_emoji_id="5222148368955877900",
                 ),
             ],
             [
                 self.ikb(
-                    text="■ STOP",
+                    text="⏹ Stop",
                     callback_data=f"controls stop {chat_id}",
                     style=enums.ButtonStyle.DANGER,
-                    icon_custom_emoji_id="5357592447557848986",
                 ),
                 self.ikb(
-                    text="♡ SAVE",
+                    text="♡ Save",
                     callback_data=f"favorites save {chat_id}",
                     style=enums.ButtonStyle.SUCCESS,
                 ),
             ],
             [
                 self.ikb(
-                    text="⇄ SHUFFLE",
+                    text="🔀 Shuffle",
                     callback_data=f"controls shuffle {chat_id}",
                     style=enums.ButtonStyle.PRIMARY,
                 ),
                 self.ikb(
-                    text="⚡ AUTO ON" if autoplay else "⚡ AUTO OFF",
+                    text="✨ Autoplay: ON" if autoplay else "✨ Autoplay: OFF",
                     callback_data=f"autoplay toggle {chat_id}",
-                    style=enums.ButtonStyle.SUCCESS if autoplay else enums.ButtonStyle.PRIMARY,
+                    style=enums.ButtonStyle.SUCCESS if autoplay else enums.ButtonStyle.DEFAULT,
                 ),
             ],
         ])
@@ -383,7 +377,7 @@ class Inline:
                     self.ikb(text="🛡 Group Settings", callback_data="help group", style=enums.ButtonStyle.SUCCESS),
                 ],
                 [
-                    self.ikb(text="⚙️ Bot Tools", callback_data="help tools", style=enums.ButtonStyle.SUCCESS),
+                    self.ikb(text="🧰 Bot Tools", callback_data="help tools", style=enums.ButtonStyle.SUCCESS),
                     self.ikb(text="👑 Owner / Sudo", callback_data="help sudo", style=enums.ButtonStyle.PRIMARY),
                 ],
                 [self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER)],
@@ -393,11 +387,11 @@ class Inline:
     def help_music_markup(self) -> types.InlineKeyboardMarkup:
         return self.ikm([
             [
-                self.ikb(text="▶ PLAY", callback_data="help music_play", style=enums.ButtonStyle.PRIMARY),
-                self.ikb(text="♫ QUEUE & SAVED TRACKS", callback_data="help music_queue", style=enums.ButtonStyle.SUCCESS),
+                self.ikb(text="🎵 PLAY", callback_data="help music_play", style=enums.ButtonStyle.PRIMARY),
+                self.ikb(text="📚 QUEUE & SAVED TRACKS", callback_data="help music_queue", style=enums.ButtonStyle.SUCCESS),
             ],
             [
-                self.ikb(text="⏯ PLAYER CONTROLS", callback_data="help music_controls", style=enums.ButtonStyle.PRIMARY),
+                self.ikb(text="🎛 PLAYER CONTROLS", callback_data="help music_controls", style=enums.ButtonStyle.PRIMARY),
             ],
             [
                 self.ikb(text="‹ Back to Menu", callback_data="help back", style=enums.ButtonStyle.SUCCESS),

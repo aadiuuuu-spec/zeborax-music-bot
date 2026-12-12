@@ -367,8 +367,9 @@ class Inline:
     ) -> types.InlineKeyboardMarkup:
         if back:
             rows = [[
-                self.ikb(text="‹ Back to Menu", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
+                self.ikb(text="‹ Back", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
                 self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER),
+                self.ikb(text="⌂ Home", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
             ]]
         else:
             rows = [
@@ -386,16 +387,13 @@ class Inline:
 
     def help_music_markup(self) -> types.InlineKeyboardMarkup:
         return self.ikm([
+            [self.ikb(text="🎵 PLAY", callback_data="help music_play", style=enums.ButtonStyle.PRIMARY)],
+            [self.ikb(text="📚 QUEUE & SAVED TRACKS", callback_data="help music_queue", style=enums.ButtonStyle.SUCCESS)],
+            [self.ikb(text="🎛 PLAYER CONTROLS", callback_data="help music_controls", style=enums.ButtonStyle.PRIMARY)],
             [
-                self.ikb(text="🎵 PLAY", callback_data="help music_play", style=enums.ButtonStyle.PRIMARY),
-                self.ikb(text="📚 QUEUE & SAVED TRACKS", callback_data="help music_queue", style=enums.ButtonStyle.SUCCESS),
-            ],
-            [
-                self.ikb(text="🎛 PLAYER CONTROLS", callback_data="help music_controls", style=enums.ButtonStyle.PRIMARY),
-            ],
-            [
-                self.ikb(text="‹ Back to Menu", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
+                self.ikb(text="‹ Back", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
                 self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER),
+                self.ikb(text="⌂ Home", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
             ],
         ])
 

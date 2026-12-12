@@ -143,11 +143,10 @@ async def _controls(_, query: types.CallbackQuery):
 
         if action in {"skip", "replay", "stop"}:
             await query.message.reply_text(reply, quote=False)
-            if action == "stop":
-                try:
-                    await query.message.delete()
-                except Exception:
-                    pass
+            try:
+                await query.message.delete()
+            except Exception:
+                pass
         else:
             await anon.update_player_card(
                 query.message,

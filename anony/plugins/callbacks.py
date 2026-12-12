@@ -311,85 +311,134 @@ async def _help(_, query: types.CallbackQuery):
             native_buttons=True,
         )
 
-    pages = {
+    section_menus = {
         "group": (
             brand + "<blockquote><h3>🛡 GROUP SETTINGS</h3>"
-            + "<p>GROUP ADMIN TOOLS FOR PLAYBACK ACCESS AND VOICE-CHAT SETTINGS.</p></blockquote>"
-            + section("⚙️ PLAYBACK ACCESS", [
+            + "<p>GROUP ADMIN TOOLS, PLAYBACK PERMISSIONS AND VOICE-CHAT OPTIONS.</p>"
+            + "<p>Choose a section to view its commands.</p></blockquote>"
+        ),
+        "tools": (
+            brand + "<blockquote><h3>🧰 BOT TOOLS</h3>"
+            + "<p>QUICK ACCESS TO EVERYDAY BOT FEATURES.</p>"
+            + "<p>Choose a section to view its commands.</p></blockquote>"
+        ),
+        "sudo": (
+            brand + "<blockquote><h3>👑 OWNER / SUDO</h3>"
+            + "<p>RESTRICTED BOT MANAGEMENT AND MAINTENANCE TOOLS.</p>"
+            + "<p>Choose a section to view its commands.</p></blockquote>"
+        ),
+    }
+
+    subsection_pages = {
+        "group_playback": (
+            "group", "⚙️ PLAYBACK ACCESS",
+            "CONTROL WHO CAN MANAGE MUSIC AND GROUP PLAYBACK.",
+            [
                 ("/settings", "OPENS GROUP PLAYBACK SETTINGS."),
                 ("/playmode", "OPENS THE GROUP PLAYBACK MODE SETTING."),
                 ("/auth [user]", "ALLOWS A USER TO CONTROL PLAYBACK."),
                 ("/unauth [user]", "REMOVES A USER'S PLAYBACK ACCESS."),
                 ("/authlist", "SHOWS USERS AUTHORIZED TO CONTROL PLAYBACK."),
                 ("/admincache /reload", "REFRESHES THE GROUP ADMIN CACHE."),
-            ])
-            + section("🔔 VOICE CHAT & JOIN REQUESTS", [
+            ],
+        ),
+        "group_voice": (
+            "group", "🔔 VOICE CHAT & JOIN REQUESTS",
+            "MANAGE VOICE-CHAT LOGGING AND JOIN-REQUEST NOTIFICATIONS.",
+            [
                 ("/vclogger [on|off]", "ENABLES OR DISABLES VOICE-CHAT EVENT LOGGING."),
                 ("/vclog", "OPENS THE VOICE-CHAT LOGGER SETTING."),
                 ("/joinreq [on|off]", "ENABLES OR DISABLES PRIVATE JOIN-REQUEST MESSAGES."),
-            ])
-            + "<footer>These commands require the relevant group admin permissions.</footer>"
+            ],
         ),
-        "tools": (
-            brand + "<blockquote><h3>🧰 BOT TOOLS</h3>"
-            + "<p>USEFUL SHORTCUTS FOR EVERYDAY BOT FEATURES.</p></blockquote>"
-            + section("🚀 GETTING STARTED", [
+        "tools_start": (
+            "tools", "🚀 GETTING STARTED",
+            "OPEN THE BOT'S MAIN HELP AND WELCOME PANELS.",
+            [
                 ("/start", "OPENS THE WELCOME PANEL."),
                 ("/help", "OPENS THIS COMMAND CENTER."),
-            ])
-            + section("🌐 LANGUAGE", [
+            ],
+        ),
+        "tools_language": (
+            "tools", "🌐 LANGUAGE",
+            "CHOOSE THE LANGUAGE USED BY THE BOT.",
+            [
                 ("/lang", "OPENS THE LANGUAGE SELECTOR."),
-                ("/language", "ALIAS FOR <code>/lang</code>."),
-            ])
-            + section("📊 STATUS & STATS", [
+                ("/language", "ALIAS FOR /lang."),
+            ],
+        ),
+        "tools_status": (
+            "tools", "📊 STATUS & STATS",
+            "CHECK BOT AVAILABILITY AND BASIC STATISTICS.",
+            [
                 ("/ping", "CHECKS BOT RESPONSE TIME."),
                 ("/alive", "CHECKS WHETHER THE BOT IS ONLINE."),
                 ("/stats", "SHOWS BOT STATISTICS."),
-            ])
+            ],
         ),
-        "sudo": (
-            brand + "<blockquote><h3>👑 OWNER / SUDO</h3>"
-            + "<p>RESTRICTED BOT MANAGEMENT AND MAINTENANCE COMMANDS.</p></blockquote>"
-            + section("👑 SUDO MANAGEMENT", [
+        "sudo_management": (
+            "sudo", "👑 SUDO MANAGEMENT",
+            "MANAGE USERS WITH ELEVATED BOT PERMISSIONS.",
+            [
                 ("/addsudo [user]", "ADDS A SUDO USER — OWNER ONLY."),
                 ("/delsudo [user]", "REMOVES A SUDO USER — OWNER ONLY."),
-                ("/rmsudo [user]", "ALIAS FOR <code>/delsudo</code>."),
+                ("/rmsudo [user]", "ALIAS FOR /delsudo."),
                 ("/listsudo", "LISTS SUDO USERS."),
-                ("/sudolist", "ALIAS FOR <code>/listsudo</code>."),
-            ])
-            + section("📡 BROADCAST & SERVICE", [
+                ("/sudolist", "ALIAS FOR /listsudo."),
+            ],
+        ),
+        "sudo_service": (
+            "sudo", "📡 BROADCAST & SERVICE",
+            "BOT-WIDE ANNOUNCEMENTS AND SERVICE MAINTENANCE.",
+            [
                 ("/broadcast [reply]", "BROADCASTS A REPLIED-TO MESSAGE."),
                 ("/logs", "SENDS THE BOT LOG FILE."),
                 ("/logger [on|off]", "ENABLES OR DISABLES PLAY LOGGING."),
                 ("/restart", "RESTARTS THE BOT."),
-            ])
-            + section("🚫 BLACKLIST", [
+            ],
+        ),
+        "sudo_blacklist": (
+            "sudo", "🚫 BLACKLIST",
+            "MANAGE CHATS THAT ARE BLOCKED FROM USING THE BOT.",
+            [
                 ("/blacklist [chat ID|@username]", "BLOCKS A CHAT OR USER."),
                 ("/unblacklist [chat ID|@username]", "REMOVES A CHAT OR USER FROM THE BLACKLIST."),
-                ("/whitelist", "ALIAS FOR <code>/unblacklist</code>."),
-            ])
-            + section("🛠 OWNER-ONLY TOOLS", [
+                ("/whitelist", "ALIAS FOR /unblacklist."),
+            ],
+        ),
+        "sudo_owner": (
+            "sudo", "🛠 OWNER-ONLY TOOLS",
+            "PRIVATE MAINTENANCE COMMANDS AVAILABLE ONLY TO THE BOT OWNER.",
+            [
                 ("/ac", "SHOWS THE ACTIVE VOICE-CHAT COUNT."),
                 ("/activevc", "LISTS ACTIVE VOICE CHATS."),
                 ("/eval [code]", "EXECUTES OWNER-ONLY CODE."),
-                ("/exec [code]", "ALIAS FOR <code>/eval</code>."),
-                ("/banall", "RUNS THE OWNER-ONLY GROUP MEMBER CLEANUP."),
-                ("/sbanall", "STOPS A RUNNING <code>/banall</code> OPERATION."),
-                ("/t [user]", "ADDS A USER TO THE TARGETED-MESSAGE LIST."),
-                ("/r [user]", "RELEASES A TARGETED USER."),
-                ("/targets", "SHOWS TARGETED USERS."),
-            ])
-            + "<footer>Restricted commands are available only to the owner or sudo users, as noted.</footer>"
+                ("/exec [code]", "ALIAS FOR /eval."),
+            ],
         ),
     }
 
-    if category not in pages:
-        return await query.answer("Unknown help category.", show_alert=True)
-    await buttons.rich_edit(
-        query.message, pages[category],
-        reply_markup=buttons.help_markup(query.lang, True),
-        native_buttons=True,
-    )
+    if category in section_menus:
+        return await buttons.rich_edit(
+            query.message, section_menus[category],
+            reply_markup=buttons.help_sections_markup(category),
+            native_buttons=True,
+        )
+
+    if category in subsection_pages:
+        parent, title, description, rows = subsection_pages[category]
+        page = (
+            brand + "<blockquote><h3>" + title + "</h3><p>" + description + "</p>"
+            + command_table(rows)
+            + "<p>💡 <b>QUICK TIP</b><br>Use the commands with the required arguments and permissions.</p></blockquote>"
+        )
+        return await buttons.rich_edit(
+            query.message, page,
+            reply_markup=buttons.help_subsection_markup(parent),
+            native_buttons=True,
+        )
+
+    return await query.answer("Unknown help category.", show_alert=True)
 
 
 @app.on_callback_query(filters.regex("settings") & ~app.bl_users)

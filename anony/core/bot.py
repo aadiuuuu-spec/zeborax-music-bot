@@ -55,6 +55,11 @@ class Bot(pyrogram.Client):
             ("stats", "Sʜᴏᴡ ʙᴏᴛ sᴛᴀᴛɪsᴛɪᴄs"),
             ("lang", "Cʜᴀɴɢᴇ ᴛʜᴇ ᴄʜᴀᴛ ʟᴀɴɢᴜᴀɢᴇ"),
         ]
+        business_commands = [
+            ("autoreply", "Tᴜʀɴ ʙᴜsɪɴᴇss ᴀᴜᴛᴏ-ʀᴇᴘʟʏ ᴏɴ ᴏʀ ᴏꜰꜰ"),
+            ("setreply", "Sᴇᴛ ʏᴏᴜʀ ʙᴜsɪɴᴇss ᴀᴜᴛᴏ-ʀᴇᴘʟʏ ᴛᴇxᴛ"),
+            ("resetreply", "Rᴇsᴇᴛ ʏᴏᴜʀ ʙᴜsɪɴᴇss ᴀᴜᴛᴏ-ʀᴇᴘʟʏ ᴛᴇxᴛ"),
+        ]
         owner_commands = [
             ("auth", "Aᴜᴛʜᴏʀɪᴢᴇ ᴀ ᴜsᴇʀ ᴛᴏ ᴄᴏɴᴛʀᴏʟ ᴘʟᴀʏʙᴀᴄᴋ"),
             ("unauth", "Rᴇᴍᴏᴠᴇ ᴀ ᴘʟᴀʏʙᴀᴄᴋ-ᴀᴜᴛʜᴏʀɪᴢᴇᴅ ᴜsᴇʀ"),
@@ -79,7 +84,7 @@ class Bot(pyrogram.Client):
 
         try:
             await self.set_bot_commands(
-                make_commands(public_commands),
+                make_commands(public_commands + business_commands),
                 scope=pyrogram.types.BotCommandScopeDefault(),
             )
             await self.set_bot_commands(
@@ -87,7 +92,7 @@ class Bot(pyrogram.Client):
                 scope=pyrogram.types.BotCommandScopeAllGroupChats(),
             )
             await self.set_bot_commands(
-                make_commands(public_commands + owner_commands),
+                make_commands(public_commands + business_commands + owner_commands),
                 scope=pyrogram.types.BotCommandScopeChat(chat_id=self.owner),
             )
             logger.info("Telegram slash-command menus registered.")
@@ -110,6 +115,12 @@ class Bot(pyrogram.Client):
                 "underlying exception is identified."
             )
             raise
+        if not getattr(self.me, "can_connect_to_business", False):
+            logger.warning(
+                "Telegram Business mode is not enabled for this bot in @BotFather. "
+                "Enable Business Mode before connecting it from Chat Automation."
+            )
+
         self.id = self.me.id
         self.name = self.me.first_name
         self.username = self.me.username

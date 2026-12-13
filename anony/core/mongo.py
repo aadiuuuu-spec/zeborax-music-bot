@@ -47,6 +47,8 @@ class MongoDB:
 
         self.favoritesdb = self.db.favorites
 
+        self.businessdb = self.db.business
+
     async def connect(self) -> None:
         """Check if we can connect to the database.
 
@@ -373,6 +375,59 @@ class MongoDB:
             self.users.extend([user["_id"] async for user in self.usersdb.find()])
         return self.users
 
+
+
+    # TELEGRAM BUSINESS AUTOREPLY
+    async def get_business_autoreply(self, user_id: int) -> dict:
+        """Return per-account Telegram Business auto-reply settings."""
+        doc = await self.businessdb.find_one({"_id": user_id}) or {}
+        return {
+            "enabled": bool(doc.get("autoreply_enabled", False)),
+            "text": str(
+                doc.get(
+                    "autoreply_text",
+                    "Thanks for your message! I'll get back to you as soon as possible.",
+                )
+            ),
+        }
+
+    async def set_business_autoreply(
+        self,
+        user_id: int,
+        *,
+        enabled: bool | None = None,
+        text: str | None = None,
+    ) -> None:
+        """Update only the supplied business auto-reply settings."""
+        fields = {}
+        if enabled is not None:
+            fields["autoreply_enabled"] = bool(enabled)
+        if text is not None:
+            fields["autoreply_text"] = str(text)
+        if fields:
+            await self.businessdb.update_one(
+                {"_id": user_id}, {"$set": fields}, upsert=True
+            )
+
+    async def business_reply_allowed(
+        self, user_id: int, chat_id: int, cooldown: int = 21600
+    ) -> bool:
+        """Limit automatic replies to one per managed chat every six hours."""
+        now = time()
+        key = f"last_replies.{chat_id}"
+        # Atomic reservation prevents simultaneous incoming messages from
+        # triggering duplicate replies for the same managed chat.
+        reserved = await self.businessdb.find_one_and_update(
+            {
+                "_id": user_id,
+                "$or": [
+                    {key: {"$lte": now - cooldown}},
+                    {key: {"$exists": False}},
+                ],
+            },
+            {"$set": {key: now}},
+        )
+        return reserved is not None
 
     async def migrate_coll(self) -> None:
         logger.info("Migrating users and chats from old collections...")

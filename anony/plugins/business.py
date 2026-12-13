@@ -7,81 +7,53 @@ import html
 from pyrogram import enums, filters, types
 
 from anony import app, db, logger
+from anony.helpers import buttons
 
 
 DEFAULT_REPLY = "Thanks for your message! I'll get back to you as soon as possible."
 PANEL_TEXT = (
-    "<b>💼 ZEBORAX BUSINESS CENTER</b>\n"
-    "<i>Your Telegram Business workspace — manage customer messages from one panel.</i>\n\n"
-    "<b>WHAT YOU CAN DO</b>\n"
-    "🤖 <b>Auto Reply:</b> Send your saved reply when a customer messages you.\n"
-    "👋 <b>Greeting:</b> Welcome a customer the first time they contact you.\n"
-    "🌙 <b>Away Message:</b> Reply when you are outside your working hours.\n"
-    "🕒 <b>Working Hours:</b> Set the hours used by Away Message.\n"
-    "🧩 <b>Keyword Rules:</b> Send a specific reply when a message contains a keyword.\n"
-    "⚡ <b>Quick Replies:</b> Save reusable messages for manual sending.\n"
-    "👥 <b>Customer Tools:</b> View recent chats, add private notes/labels or exclude a chat.\n"
-    "📊 <b>Analytics:</b> Check incoming messages and automation counts.\n\n"
-    "<b>IMPORTANT</b>\n"
-    "This is rule-based automation, not an AI chatbot. It sends only the text you save. "
-    "Connect your Telegram Business account to ZeboraX and allow it to reply before using automations.\n\n"
-    "<i>Tap any section below to see what it does and how to set it up.</i>"
+    "<h2>💼 ZEBORAX BUSINESS</h2>"
+    "<p>Customer replies &amp; business tools</p>"
+    "<blockquote>Choose a setting or open a tool below.</blockquote>"
 )
 
 
 def _keyboard(data: dict):
-    rows = [
-        [
-            types.InlineKeyboardButton(
-                f"{'🟢' if data.get('autoreply_enabled') else '⚪'} Auto Reply",
-                callback_data="biz:toggle:autoreply",
-            ),
-            types.InlineKeyboardButton(
-                f"{'🟢' if data.get('greeting_enabled') else '⚪'} Greeting",
-                callback_data="biz:toggle:greeting",
-            ),
-        ],
-        [
-            types.InlineKeyboardButton(
-                f"{'🟢' if data.get('away_enabled') else '⚪'} Away Message",
-                callback_data="biz:toggle:away",
-            ),
-            types.InlineKeyboardButton(
-                f"{'🟢' if data.get('hours_enabled') else '⚪'} Working Hours",
-                callback_data="biz:toggle:hours",
-            ),
-        ],
-        [
-            types.InlineKeyboardButton("🧩 Keyword Rules", callback_data="biz:rules"),
-            types.InlineKeyboardButton("⚡ Quick Replies", callback_data="biz:quick"),
-        ],
-        [
-            types.InlineKeyboardButton("👥 Customer Tools", callback_data="biz:customers"),
-            types.InlineKeyboardButton("📊 Analytics", callback_data="biz:stats"),
-        ],
-        [
-            types.InlineKeyboardButton("📖 How to use", callback_data="biz:guide"),
-            types.InlineKeyboardButton("🔄 Refresh", callback_data="biz:open"),
-        ],
-    ]
-    return types.InlineKeyboardMarkup(rows)
+    def toggle(label: str, field: str, key: str):
+        enabled = bool(data.get(field))
+        return types.InlineKeyboardButton(
+            f"{'🟢' if enabled else '⚪'} {label}: {'ON' if enabled else 'OFF'}",
+            callback_data=f"biz:toggle:{key}",
+            style=enums.ButtonStyle.SUCCESS if enabled else enums.ButtonStyle.DEFAULT,
+        )
+
+    return types.InlineKeyboardMarkup([
+        [toggle("Auto Reply", "autoreply_enabled", "autoreply"),
+         toggle("Greeting", "greeting_enabled", "greeting")],
+        [toggle("Away Message", "away_enabled", "away"),
+         toggle("Working Hours", "hours_enabled", "hours")],
+        [types.InlineKeyboardButton("🧩 Keyword Rules", callback_data="biz:rules", style=enums.ButtonStyle.PRIMARY),
+         types.InlineKeyboardButton("⚡ Quick Replies", callback_data="biz:quick", style=enums.ButtonStyle.PRIMARY)],
+        [types.InlineKeyboardButton("👥 Customers", callback_data="biz:customers", style=enums.ButtonStyle.SUCCESS),
+         types.InlineKeyboardButton("📊 Analytics", callback_data="biz:stats", style=enums.ButtonStyle.SUCCESS)],
+        [types.InlineKeyboardButton("📖 Setup Guide", callback_data="biz:guide", style=enums.ButtonStyle.PRIMARY),
+         types.InlineKeyboardButton("↻ Refresh", callback_data="biz:open")],
+    ])
 
 
 def _status(data: dict) -> str:
-    return (
-        f"Auto reply: {'ON' if data.get('autoreply_enabled') else 'OFF'}\n"
-        f"Greeting: {'ON' if data.get('greeting_enabled') else 'OFF'}\n"
-        f"Away message: {'ON' if data.get('away_enabled') else 'OFF'}\n"
-        f"Working hours: {'ON' if data.get('hours_enabled') else 'OFF'}"
-    )
+    active = sum(bool(data.get(key)) for key in (
+        "autoreply_enabled", "greeting_enabled", "away_enabled", "hours_enabled"
+    ))
+    return f"<p><b>{active}/4</b> automations enabled</p>"
 
 
 async def _show_panel(message, user_id: int, edit: bool = False):
     data = await db.get_business_data(user_id)
-    body = PANEL_TEXT + "\n\n<blockquote>" + _status(data) + "</blockquote>"
+    body = PANEL_TEXT + _status(data)
     if edit:
-        return await message.edit_text(body, reply_markup=_keyboard(data))
-    return await message.reply_text(body, reply_markup=_keyboard(data), disable_web_page_preview=True)
+        return await buttons.rich_edit(message, body, reply_markup=_keyboard(data))
+    return await buttons.rich_reply(message, body, reply_markup=_keyboard(data))
 
 
 @app.on_business_connection()
@@ -115,73 +87,53 @@ async def _business_panel_callback(_, query: types.CallbackQuery):
 
     pages = {
         "rules": (
-            "<b>🧩 KEYWORD RULES</b>\n\n"
-            "<b>What it does:</b> Checks incoming customer messages for a word or phrase. "
-            "If it finds a match, it sends the reply you saved for that rule. Matching ignores letter case.\n\n"
-            "<b>Create a rule</b>\n<code>/bizrule price | Our current price list is ...</code>\n\n"
-            "<b>Manage rules</b>\n"
-            "• <code>/bizrules</code> — view your saved rules and their IDs.\n"
-            "• <code>/bizdelrule ID</code> — delete a rule by its ID.\n\n"
-            "<i>Tip: Use specific keywords to avoid matching unrelated messages. The first matching rule is used.</i>"
+            "<h3>🧩 KEYWORD RULES</h3>"
+            "<p>Auto-send a saved reply when a customer message contains a matching word or phrase.</p>"
+            "<blockquote><b>ADD RULE</b><br/><code>/bizrule price | Our price list is ...</code></blockquote>"
+            "<p><code>/bizrules</code> — view rules<br/><code>/bizdelrule ID</code> — remove a rule</p>"
+            "<i>First matching rule wins. Matching ignores uppercase/lowercase.</i>"
         ),
         "quick": (
-            "<b>⚡ QUICK REPLIES</b>\n\n"
-            "<b>What it does:</b> Stores frequently used messages so you can send them without typing the full text again. "
-            "These are sent manually; saving a quick reply does not turn it into an automatic response.\n\n"
-            "<b>Save one</b>\n<code>/bizquick thanks | Thank you for contacting us!</code>\n\n"
-            "<b>View saved shortcuts</b>\n<code>/bizquicks</code>\n\n"
-            "<b>Send to a customer</b>\n<code>/bizsend CHAT_ID shortcut:thanks</code>\n\n"
-            "<i>Replace CHAT_ID with a customer chat ID shown in Customer Tools.</i>"
+            "<h3>⚡ QUICK REPLIES</h3>"
+            "<p>Save reusable messages. They are sent manually, not automatically.</p>"
+            "<blockquote><b>SAVE</b><br/><code>/bizquick thanks | Thanks for contacting us!</code></blockquote>"
+            "<p><code>/bizquicks</code> — list shortcuts<br/>"
+            "<code>/bizsend CHAT_ID shortcut:thanks</code> — send one</p>"
         ),
         "customers": (
-            "<b>👥 CUSTOMER TOOLS</b>\n\n"
-            "<b>Recent chats:</b> ZeboraX records customer chat IDs received through your connected Business account. "
-            "Use <code>/bizchats</code> to view them.\n\n"
-            "<b>Private note:</b> Save a reminder for yourself with "
-            "<code>/biznote CHAT_ID Follow up tomorrow</code>.\n"
-            "<b>Label:</b> Categorize a chat with <code>/bizlabel CHAT_ID Regular</code>.\n"
-            "<b>Exclude:</b> Stop automatic replies for a chat with <code>/bizexclude CHAT_ID</code>.\n"
-            "<b>Include again:</b> Restore automation with <code>/bizinclude CHAT_ID</code>.\n\n"
-            "<i>Notes and labels are for your own bot dashboard; they are not sent to the customer.</i>"
+            "<h3>👥 CUSTOMER TOOLS</h3>"
+            "<p>Keep simple notes and labels for chats received through your connected Business account.</p>"
+            "<blockquote><code>/bizchats</code> — recent chat IDs<br/>"
+            "<code>/biznote CHAT_ID Follow up</code> — private note<br/>"
+            "<code>/bizlabel CHAT_ID Regular</code> — add a label</blockquote>"
+            "<p><code>/bizexclude CHAT_ID</code> — pause automation for a chat<br/>"
+            "<code>/bizinclude CHAT_ID</code> — allow it again</p>"
         ),
         "stats": (
-            "<b>📊 BUSINESS ANALYTICS</b>\n\n"
-            "See the activity ZeboraX has recorded for your connected Business account.\n\n"
-            "• <b>Incoming messages:</b> customer messages received by the automation.\n"
-            "• <b>Auto replies:</b> automatic replies successfully sent.\n"
-            "• <b>Keyword matches:</b> replies triggered by your keyword rules.\n"
-            "• <b>Customer chats:</b> recent customer chat IDs stored for your tools.\n\n"
-            "Use <code>/bizstats</code> to refresh the totals. These are bot-recorded counts, not Telegram-wide account analytics."
+            "<h3>📊 BUSINESS ANALYTICS</h3>"
+            "<p>View activity recorded by ZeboraX for your connected Business chats.</p>"
+            "<blockquote>Incoming messages<br/>Automatic replies sent<br/>Keyword-rule matches<br/>Recent customer chats tracked</blockquote>"
+            "<code>/bizstats</code> — refresh the totals"
+            "<p><i>These are bot-recorded counts, not Telegram-wide analytics.</i></p>"
         ),
         "guide": (
-            "<b>📖 BUSINESS CENTER — QUICK START</b>\n\n"
-            "<b>1. Connect your account</b>\n"
-            "Enable Telegram Business connection for ZeboraX and grant the permission to reply. "
-            "Without an active connection, customer-message automation cannot work.\n\n"
-            "<b>2. Set your default reply</b>\n"
-            "Save the exact message with <code>/setreply Thanks for reaching out! We will reply soon.</code>, "
-            "then turn on Auto Reply in the panel. Use <code>/resetreply</code> to restore the default text.\n\n"
-            "<b>3. Add a greeting or away message</b>\n"
-            "Use <code>/bizgreeting Hello! Welcome.</code> or <code>/bizaway We are currently away.</code>, "
-            "then enable the matching panel switch.\n\n"
-            "<b>4. Configure working hours</b>\n"
-            "Use <code>/bizhours 09:00-18:00</code>. Time must be UTC. "
-            "Outside this window, the Away Message is used only when it is enabled. "
-            "Use <code>/bizhours off</code> to disable the hours check.\n\n"
-            "<b>5. Add keyword rules and quick replies</b>\n"
-            "Use the Keyword Rules and Quick Replies pages for examples and commands.\n\n"
-            "<b>6. Review customers and activity</b>\n"
-            "Open Customer Tools for chat IDs, notes, labels and exclusions; open Analytics for recorded totals.\n\n"
-            "<b>Know the limits</b>\n"
-            "Replies are fixed text that you configure — there is no AI conversation, inbox interface, "
-            "scheduled follow-up or automatic media/template builder. A cooldown helps prevent repeated replies."
+            "<h3>📖 QUICK SETUP</h3>"
+            "<blockquote><b>1 · CONNECT</b><br/>Connect Telegram Business to ZeboraX and allow it to reply.</blockquote>"
+            "<blockquote><b>2 · SET YOUR REPLY</b><br/><code>/setreply Thanks for reaching out!</code><br/>Then switch Auto Reply ON.</blockquote>"
+            "<blockquote><b>3 · OPTIONAL AUTOMATIONS</b><br/>"
+            "<code>/bizgreeting Hello!</code><br/><code>/bizaway We are away.</code><br/>"
+            "<code>/bizhours 09:00-18:00</code> (UTC)</blockquote>"
+            "<p>Use the Keyword Rules page for keyword replies. Quick Replies are sent manually.</p>"
+            "<i>All replies are fixed text you configure. This is not an AI chatbot.</i>"
         ),
     }
     if action[0] in pages:
         kb = types.InlineKeyboardMarkup([[
-            types.InlineKeyboardButton("‹ Business Center", callback_data="biz:open")
+            types.InlineKeyboardButton("‹ Dashboard", callback_data="biz:open", style=enums.ButtonStyle.PRIMARY),
+            types.InlineKeyboardButton("↻ Refresh", callback_data=f"biz:{action[0]}")
         ]])
-        return await query.message.edit_text(pages[action[0]], reply_markup=kb)
+        await query.answer()
+        return await buttons.rich_edit(query.message, pages[action[0]], reply_markup=kb)
     if action[0] == "open":
         await query.answer()
         return await _show_panel(query.message, user_id, edit=True)

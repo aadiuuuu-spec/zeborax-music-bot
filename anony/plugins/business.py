@@ -3,6 +3,7 @@
 # Telegram Business Center — fixed, rule-based automation only.
 
 from datetime import datetime, timezone
+import html
 from pyrogram import enums, filters, types
 
 from anony import app, db, logger
@@ -88,6 +89,8 @@ async def _business_center(_, message: types.Message):
 async def _business_panel_callback(_, query: types.CallbackQuery):
     if not query.from_user or not query.message:
         return await query.answer()
+    if query.message.chat.type != enums.ChatType.PRIVATE or query.message.chat.id != query.from_user.id:
+        return await query.answer("Open your own Business Center with /business.", show_alert=True)
     user_id = query.from_user.id
     action = query.data.split(":")[1:]
     data = await db.get_business_data(user_id)
@@ -245,7 +248,7 @@ async def _biz_list_rules(_, message: types.Message):
     rules = data.get("rules", [])
     if not rules:
         return await message.reply_text("No keyword rules yet. Add one with <code>/bizrule keyword | reply</code>.")
-    lines = [f"<code>{x['id']}</code> · <b>{types.utils.escape_markdown(x['keyword']) if False else x['keyword']}</b> → {x['reply'][:100]}" for x in rules[:30]]
+    lines = [f"<code>{int(x['id'])}</code> · <b>{html.escape(str(x['keyword']))}</b> → {html.escape(str(x['reply'])[:100])}" for x in rules[:30]]
     await message.reply_text("<b>🧩 YOUR KEYWORD RULES</b>\n" + "\n".join(lines))
 
 
@@ -399,7 +402,7 @@ async def _biz_send(_, message: types.Message):
     if not connection_id:
         return await message.reply_text("No active Business connection is recorded.")
     try:
-        await app.send_message(chat_id, text, business_connection_id=connection_id)
+        await app.send_message(chat_id, text, business_connection_id=connection_id, parse_mode=enums.ParseMode.DISABLED)
         await message.reply_text("Message sent through your connected Business account.")
     except Exception as exc:
         logger.warning("Business manual send failed: %s", type(exc).__name__)

@@ -569,6 +569,14 @@ class Inline:
                     style=enums.ButtonStyle.SUCCESS,
                 )
             ])
+        if private:
+            rows.append([
+                self.ikb(
+                    text="💼 BUSINESS CENTER",
+                    callback_data="biz:open",
+                    style=enums.ButtonStyle.SUCCESS,
+                )
+            ])
         rows.extend([
             [
                 self.ikb(

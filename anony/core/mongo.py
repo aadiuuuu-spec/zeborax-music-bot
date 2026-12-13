@@ -429,6 +429,44 @@ class MongoDB:
         )
         return reserved is not None
 
+    # BUSINESS CENTER DATA
+    async def get_business_data(self, user_id: int) -> dict:
+        return await self.businessdb.find_one({"_id": user_id}) or {"_id": user_id}
+
+    async def update_business_data(self, user_id: int, fields: dict) -> None:
+        if fields:
+            await self.businessdb.update_one({"_id": user_id}, {"$set": fields}, upsert=True)
+
+    async def add_business_rule(self, user_id: int, keyword: str, reply: str) -> int:
+        doc = await self.get_business_data(user_id)
+        rules = list(doc.get("rules", []))
+        next_id = max([int(x.get("id", 0)) for x in rules] + [0]) + 1
+        rules.append({"id": next_id, "keyword": keyword.lower(), "reply": reply})
+        await self.update_business_data(user_id, {"rules": rules})
+        return next_id
+
+    async def remove_business_rule(self, user_id: int, rule_id: int) -> bool:
+        doc = await self.get_business_data(user_id)
+        rules = list(doc.get("rules", []))
+        updated = [x for x in rules if int(x.get("id", 0)) != rule_id]
+        if len(updated) == len(rules):
+            return False
+        await self.update_business_data(user_id, {"rules": updated})
+        return True
+
+    async def business_chat_allowed(self, user_id: int, chat_id: int) -> bool:
+        doc = await self.get_business_data(user_id)
+        return chat_id not in doc.get("excluded_chats", [])
+
+    async def business_mark_reply(self, user_id: int, chat_id: int) -> bool:
+        now = time()
+        key = f"last_replies.{chat_id}"
+        reserved = await self.businessdb.find_one_and_update(
+            {"_id": user_id, "$or": [{key: {"$lte": now - 21600}}, {key: {"$exists": False}}]},
+            {"$set": {key: now}},
+        )
+        return reserved is not None
+
     async def migrate_coll(self) -> None:
         logger.info("Migrating users and chats from old collections...")
 

@@ -12,6 +12,7 @@ from pathlib import Path
 from anony import (anon, app, config, db, logger,
                    stop, thumb, userbot, yt)
 from anony.plugins import all_modules
+from anony.status_heartbeat import heartbeat_loop
 
 
 async def idle():
@@ -65,8 +66,13 @@ async def main():
     app.bl_users.update(await db.get_blacklisted())
     logger.info(f"Loaded {len(app.sudoers)} sudo users.")
 
-    await idle()
-    await stop()
+    heartbeat_task = asyncio.create_task(heartbeat_loop("zeborax"))
+    try:
+        await idle()
+    finally:
+        heartbeat_task.cancel()
+        await asyncio.gather(heartbeat_task, return_exceptions=True)
+        await stop()
 
 
 if __name__ == "__main__":

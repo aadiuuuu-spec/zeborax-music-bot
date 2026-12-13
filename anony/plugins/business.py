@@ -70,7 +70,7 @@ async def _show_panel(message, user_id: int, edit: bool = False):
     data = await db.get_business_data(user_id)
     body = PANEL_TEXT + "\n\n<blockquote>" + _status(data) + "</blockquote>"
     if edit:
-        return await message.edit_text(body, reply_markup=_keyboard(data), disable_web_page_preview=True)
+        return await message.edit_text(body, reply_markup=_keyboard(data))
     return await message.reply_text(body, reply_markup=_keyboard(data), disable_web_page_preview=True)
 
 
@@ -145,7 +145,7 @@ async def _business_panel_callback(_, query: types.CallbackQuery):
         kb = types.InlineKeyboardMarkup([[
             types.InlineKeyboardButton("‹ Business Center", callback_data="biz:open")
         ]])
-        return await query.message.edit_text(pages[action[0]], reply_markup=kb, disable_web_page_preview=True)
+        return await query.message.edit_text(pages[action[0]], reply_markup=kb)
     if action[0] == "open":
         await query.answer()
         return await _show_panel(query.message, user_id, edit=True)

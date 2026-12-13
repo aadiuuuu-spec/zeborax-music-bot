@@ -54,6 +54,9 @@ class Bot(pyrogram.Client):
             ("ping", "Cʜᴇᴄᴋ ʙᴏᴛ ʀᴇsᴘᴏɴsᴇ ᴀɴᴅ sʏsᴛᴇᴍ sᴛᴀᴛᴜs"),
             ("stats", "Sʜᴏᴡ ʙᴏᴛ sᴛᴀᴛɪsᴛɪᴄs"),
             ("lang", "Cʜᴀɴɢᴇ ᴛʜᴇ ᴄʜᴀᴛ ʟᴀɴɢᴜᴀɢᴇ"),
+            ("autoreply", "Tᴜʀɴ ʙᴜsɪɴᴇss ᴀᴜᴛᴏ-ʀᴇᴘʟʏ ᴏɴ ᴏʀ ᴏꜰꜰ"),
+            ("setreply", "Sᴇᴛ ʏᴏᴜʀ ʙᴜsɪɴᴇss ᴀᴜᴛᴏ-ʀᴇᴘʟʏ ᴛᴇxᴛ"),
+            ("resetreply", "Rᴇsᴇᴛ ʏᴏᴜʀ ʙᴜsɪɴᴇss ᴀᴜᴛᴏ-ʀᴇᴘʟʏ ᴛᴇxᴛ"),
         ]
         owner_commands = [
             ("auth", "Aᴜᴛʜᴏʀɪᴢᴇ ᴀ ᴜsᴇʀ ᴛᴏ ᴄᴏɴᴛʀᴏʟ ᴘʟᴀʏʙᴀᴄᴋ"),
@@ -110,6 +113,12 @@ class Bot(pyrogram.Client):
                 "underlying exception is identified."
             )
             raise
+        if not getattr(self.me, "can_connect_to_business", False):
+            logger.warning(
+                "Telegram Business mode is not enabled for this bot in @BotFather. "
+                "Enable Business Mode before connecting it from Chat Automation."
+            )
+
         self.id = self.me.id
         self.name = self.me.first_name
         self.username = self.me.username

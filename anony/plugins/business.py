@@ -16,11 +16,7 @@ DEFAULT_REPLY = (
 async def _business_connection(_, connection: types.BusinessConnection):
     """Track Business connection lifecycle without exposing account details."""
     state = "enabled" if connection.is_enabled else "disabled"
-    logger.info(
-        "Telegram Business connection %s for account %s.",
-        state,
-        connection.user.id,
-    )
+    logger.info("Telegram Business connection %s.", state)
 
 
 @app.on_business_message()
@@ -36,7 +32,7 @@ async def _business_autoreply(_, message: types.Message):
         return
 
     # Do not auto-reply to slash commands or to messages sent by the account owner.
-    if message.text and message.text.lstrip().startswith("/"):
+    if (message.text and message.text.lstrip().startswith("/")) or (message.caption and message.caption.lstrip().startswith("/")):
         return
 
     try:
@@ -64,10 +60,7 @@ async def _business_autoreply(_, message: types.Message):
             settings["text"],
             parse_mode=enums.ParseMode.DISABLED,
         )
-        logger.info(
-            "Telegram Business auto-reply sent for account %s.",
-            owner_id,
-        )
+        logger.info("Telegram Business auto-reply sent.")
     except Exception:
         logger.exception(
             "Telegram Business auto-reply failed for connection %s.",

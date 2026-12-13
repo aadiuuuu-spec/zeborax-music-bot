@@ -415,14 +415,19 @@ class MongoDB:
         """Limit automatic replies to one per managed chat every six hours."""
         now = time()
         key = f"last_replies.{chat_id}"
-        doc = await self.businessdb.find_one({"_id": user_id}) or {}
-        last = (doc.get("last_replies") or {}).get(str(chat_id), 0)
-        if now - last < cooldown:
-            return False
-        await self.businessdb.update_one(
-            {"_id": user_id}, {"$set": {key: now}}, upsert=True
+        # Atomic reservation prevents simultaneous incoming messages from
+        # triggering duplicate replies for the same managed chat.
+        reserved = await self.businessdb.find_one_and_update(
+            {
+                "_id": user_id,
+                "$or": [
+                    {key: {"$lte": now - cooldown}},
+                    {key: {"$exists": False}},
+                ],
+            },
+            {"$set": {key: now}},
         )
-        return True
+        return reserved is not None
 
     async def migrate_coll(self) -> None:
         logger.info("Migrating users and chats from old collections...")

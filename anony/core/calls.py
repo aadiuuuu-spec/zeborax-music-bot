@@ -59,11 +59,14 @@ class TgCall(PyTgCalls):
         total = max(int(getattr(media, "duration_sec", 0) or 0), 0)
         elapsed = max(int(getattr(media, "time", 0) or 0), 0)
         elapsed = min(elapsed, total) if total else elapsed
-        width = 8
-        filled = min(int((elapsed / total) * width), width) if total else 0
-        progress_before = "━" * filled
-        progress_after = "━" * (width - filled - (1 if filled < width else 0))
-        progress_marker = "♡" if filled < width else ""
+        # A compact green progress track with a heart marker that advances
+        # as the playback timer refreshes. Keep the heart on the track until
+        # the song reaches its end.
+        width = 12
+        position = min(int((elapsed / total) * width), width - 1) if total else 0
+        progress_before = "🟩" * position
+        progress_after = "▫️" * (width - position - 1)
+        progress_marker = "💚" if total else "💚"
 
         def clock(seconds):
             seconds = max(int(seconds or 0), 0)
@@ -84,8 +87,8 @@ class TgCall(PyTgCalls):
             f'🎼 𝖳ɪᴛʟᴇ : <a href="{url}">{title}</a><br>'
             f"👤 𝖯ʟᴀʏᴇᴅ 𝖡ʏ : {played_by}"
             "</blockquote>"
-            f"<p>⏱ <code>{timing}</code> <code>{progress_before}</code>"
-            f"<b>{progress_marker}</b><code>{progress_after}</code></p>"
+            f"<p><code>{clock(elapsed)}</code> <code>{progress_before}</code>"
+            f"<b>{progress_marker}</b><code>{progress_after}</code> <code>{clock(total) if total else 'LIVE'}</code></p>"
             f"{status_line}{action_line}"
         )
 

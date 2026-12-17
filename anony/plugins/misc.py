@@ -85,7 +85,7 @@ async def update_timer(sleep=12):
                 # Editing reply_markup alone creates a second, outer keyboard.
                 now = time.monotonic()
                 last_update = _PLAYER_CARD_REFRESH.get(chat_id, 0)
-                if now - last_update >= 30:
+                if now - last_update >= 12:
                     current_message = await app.get_messages(chat_id, message_id)
                     if current_message:
                         await anon.update_player_card(

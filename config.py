@@ -22,7 +22,7 @@ class Config:
         self.SESSION2 = getenv("SESSION2", None)
         self.SESSION3 = getenv("SESSION3", None)
 
-        self.SUPPORT_CHAT = "https://t.me/+xbOwGbcZA-AwZDkx"
+        self.SUPPORT_CHAT = "https://t.me/Aadixbots"
         self.SUPPORT_CHANNEL = self.SUPPORT_CHAT
         self.BOT_NAME = "˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪"
         self.MUSIC_APP_URL = "https://zebora-music-site-aadi-d894.vercel.app"

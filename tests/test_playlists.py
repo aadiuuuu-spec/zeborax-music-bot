@@ -1,12 +1,16 @@
+import importlib.util
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 
-from anony.core.playlists import (
-    bounded_tracks,
-    document_to_track,
-    track_to_document,
-    valid_playlist_name,
-)
+_HELPERS = Path(__file__).resolve().parents[1] / "anony" / "core" / "playlists.py"
+_SPEC = importlib.util.spec_from_file_location("playlist_helpers", _HELPERS)
+_PLAYLISTS = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_PLAYLISTS)
+bounded_tracks = _PLAYLISTS.bounded_tracks
+document_to_track = _PLAYLISTS.document_to_track
+track_to_document = _PLAYLISTS.track_to_document
+valid_playlist_name = _PLAYLISTS.valid_playlist_name
 
 
 class PlaylistHelpersTests(unittest.TestCase):

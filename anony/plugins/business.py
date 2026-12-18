@@ -128,7 +128,7 @@ async def _business_panel_callback(_, query: types.CallbackQuery):
             "<h3>🚀 01 · GET STARTED</h3>"
             "<p>Connect your Telegram Business account, then configure the default reply.</p>"
             "<table><tr><th>COMMAND</th><th>HOW TO USE IT</th></tr>"
-            "<tr><td><code>/business</code></td><td>Open your Business Center dashboard.</td></tr>"
+            "<tr><td><code>/business</code> / <code>/biz</code></td><td>Open your Business Center dashboard.</td></tr>"
             "<tr><td><code>/autoreply on</code></td><td>Turn on the default automatic reply.</td></tr>"
             "<tr><td><code>/autoreply off</code></td><td>Pause the default automatic reply.</td></tr>"
             "<tr><td><code>/setreply message</code></td><td>Save the exact text sent by Auto Reply.</td></tr>"

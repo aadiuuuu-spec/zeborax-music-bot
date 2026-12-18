@@ -310,6 +310,24 @@ class Inline:
     def cancel_dl(self, text) -> types.InlineKeyboardMarkup:
         return self.ikm([[self.ikb(text=text, callback_data="cancel_dl")]])
 
+    @staticmethod
+    def _progress_label(elapsed: float, total: float) -> str:
+        """Build the compact Shizu-style timeline with a moving outline heart."""
+        def clock(seconds):
+            seconds = max(int(seconds or 0), 0)
+            minutes, seconds = divmod(seconds, 60)
+            hours, minutes = divmod(minutes, 60)
+            return f"{hours}:{minutes:02d}:{seconds:02d}" if hours else f"{minutes:02d}:{seconds:02d}"
+
+        if total <= 0:
+            return f"{clock(elapsed)} ━━━♡━━━━ LIVE"
+
+        elapsed = min(max(float(elapsed or 0), 0), float(total))
+        width = 10
+        position = min(int((elapsed / total) * width), width - 1)
+        bar = "━" * position + "♡" + "━" * (width - position - 1)
+        return f"{clock(elapsed)} {bar} {clock(total)}"
+
     def controls(
         self,
         chat_id: int,
@@ -318,12 +336,21 @@ class Inline:
         remove: bool = False,
         playing: bool = True,
         autoplay: bool = False,
+        elapsed: float = 0,
+        total: float = 0,
     ) -> types.InlineKeyboardMarkup:
-        """Compact player actions with clear labels and stable callback payloads."""
+        """Compact player actions with a full-width green live progress pill."""
         if remove:
             return self.ikm([])
 
         return self.ikm([
+            [
+                self.ikb(
+                    text=self._progress_label(elapsed, total),
+                    callback_data="player_progress",
+                    style=enums.ButtonStyle.SUCCESS,
+                ),
+            ],
             [
                 self.ikb(
                     text="⏸ Pause" if playing else "▶️ Resume",

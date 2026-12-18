@@ -59,14 +59,6 @@ class TgCall(PyTgCalls):
         total = max(int(getattr(media, "duration_sec", 0) or 0), 0)
         elapsed = max(int(getattr(media, "time", 0) or 0), 0)
         elapsed = min(elapsed, total) if total else elapsed
-        # Compact round green progress dots with the original outline-heart
-        # marker. A short track keeps both timestamps and the bar on one line.
-        width = 6
-        position = min(int((elapsed / total) * width), width - 1) if total else 0
-        progress_before = "🟢" * position
-        progress_after = "⚪" * (width - position - 1)
-        progress_marker = "♡"
-
         def clock(seconds):
             seconds = max(int(seconds or 0), 0)
             hours, remainder = divmod(seconds, 3600)
@@ -74,7 +66,6 @@ class TgCall(PyTgCalls):
             return f"{hours}:{minutes:02d}:{seconds:02d}" if hours else f"{minutes:02d}:{seconds:02d}"
 
         duration = clock(total) if total else "LIVE"
-        timing = f"{clock(elapsed)} / {clock(total)}" if total else f"{clock(elapsed)} / LIVE"
         # `action` is built from trusted locale markup plus an HTML-safe user mention.
         # Preserve its formatting instead of escaping the tags into visible text.
         player_state = "▶ Nᴏᴡ Pʟᴀʏɪɴɢ" if playing else "Ⅱ Pᴀᴜsᴇᴅ"

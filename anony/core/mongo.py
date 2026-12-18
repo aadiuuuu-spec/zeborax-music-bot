@@ -46,6 +46,7 @@ class MongoDB:
         self.usersdb = self.db.users
 
         self.favoritesdb = self.db.favorites
+        self.playlistsdb = self.db.playlists
 
         self.businessdb = self.db.business
 
@@ -355,6 +356,66 @@ class MongoDB:
             {"$pull": {"tracks": {"id": str(track_id)}}},
         )
         return bool(result.modified_count)
+
+
+    # PERSONAL PLAYLISTS
+    async def create_playlist(self, user_id: int, name: str, limit: int) -> str:
+        doc = await self.playlistsdb.find_one({"_id": user_id}) or {}
+        playlists = list(doc.get("playlists", []))
+        if any(str(item.get("name", "")).lower() == name.lower() for item in playlists):
+            return "exists"
+        if len(playlists) >= max(int(limit), 1):
+            return "limit"
+        playlists.append({"name": name, "tracks": []})
+        await self.playlistsdb.update_one({"_id": user_id}, {"$set": {"playlists": playlists}}, upsert=True)
+        return "created"
+
+    async def get_playlists(self, user_id: int) -> list[dict]:
+        doc = await self.playlistsdb.find_one({"_id": user_id}) or {}
+        return list(doc.get("playlists", []))
+
+    async def get_playlist(self, user_id: int, name: str) -> dict | None:
+        playlists = await self.get_playlists(user_id)
+        return next((item for item in playlists if str(item.get("name", "")).lower() == name.lower()), None)
+
+    async def add_playlist_track(self, user_id: int, name: str, track: dict, limit: int) -> str:
+        playlists = await self.get_playlists(user_id)
+        target = next((item for item in playlists if str(item.get("name", "")).lower() == name.lower()), None)
+        if target is None:
+            return "missing"
+        tracks = list(target.get("tracks", []))
+        track_id = str(track.get("id") or "")
+        if not track_id:
+            return "missing"
+        if any(str(item.get("id", "")) == track_id for item in tracks):
+            return "duplicate"
+        if len(tracks) >= max(int(limit), 1):
+            return "full"
+        tracks.append(dict(track))
+        target["tracks"] = tracks
+        await self.playlistsdb.update_one({"_id": user_id}, {"$set": {"playlists": playlists}}, upsert=True)
+        return "added"
+
+    async def remove_playlist_track(self, user_id: int, name: str, index: int) -> dict | None:
+        playlists = await self.get_playlists(user_id)
+        target = next((item for item in playlists if str(item.get("name", "")).lower() == name.lower()), None)
+        if target is None:
+            return None
+        tracks = list(target.get("tracks", []))
+        if index < 0 or index >= len(tracks):
+            return None
+        removed = tracks.pop(index)
+        target["tracks"] = tracks
+        await self.playlistsdb.update_one({"_id": user_id}, {"$set": {"playlists": playlists}}, upsert=True)
+        return removed
+
+    async def delete_playlist(self, user_id: int, name: str) -> bool:
+        playlists = await self.get_playlists(user_id)
+        updated = [item for item in playlists if str(item.get("name", "")).lower() != name.lower()]
+        if len(updated) == len(playlists):
+            return False
+        await self.playlistsdb.update_one({"_id": user_id}, {"$set": {"playlists": updated}}, upsert=True)
+        return True
 
     # USER METHODS
     async def is_user(self, user_id: int) -> bool:

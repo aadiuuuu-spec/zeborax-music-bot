@@ -408,6 +408,10 @@ class Inline:
                     self.ikb(text="🧰 Bot Tools", callback_data="help tools", style=enums.ButtonStyle.SUCCESS),
                     self.ikb(text="👑 Owner / Sudo", callback_data="help sudo", style=enums.ButtonStyle.PRIMARY),
                 ],
+                [
+                    self.ikb(text="🎼 Personal Playlists", callback_data="help playlists", style=enums.ButtonStyle.PRIMARY),
+                    self.ikb(text="💼 Business Center", callback_data="biz:open", style=enums.ButtonStyle.SUCCESS),
+                ],
                 [self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER)],
             ]
         return self.ikm(rows)

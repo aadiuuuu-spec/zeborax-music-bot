@@ -246,11 +246,24 @@ async def _help(_, query: types.CallbackQuery):
             "<blockquote>" + command_table(rows) + "</blockquote></details>"
         )
 
-    music_intro = (
-        brand
-        + "<h3>🎧 MUSIC & PLAYBACK</h3>"
-        + "<p>YOUR GROUP'S MUSIC, QUEUE AND PLAYER — ALL IN ONE PLACE.</p>"
-        + "<blockquote>Choose a section below to explore its commands and controls.</blockquote>"
+    playlist_page = (
+        brand + "<blockquote><h3>🎼 PERSONAL PLAYLISTS</h3>"
+        + "<p>CREATE YOUR OWN NAMED COLLECTIONS. THESE ARE SEPARATE FROM <code>/favs</code>, SO YOUR EXISTING SAVED TRACKS STAY UNCHANGED.</p>"
+        + command_table([
+            ("/pcreate NAME", "CREATES A PRIVATE PLAYLIST FOR YOUR ACCOUNT."),
+            ("/padd NAME [song or YouTube URL]", "SAVES A SEARCHED TRACK TO THAT PLAYLIST."),
+            ("/padd NAME", "SAVES THE CURRENTLY PLAYING YOUTUBE TRACK."),
+            ("/pview", "LISTS YOUR PLAYLISTS AND TRACK COUNTS."),
+            ("/pview NAME", "SHOWS TRACKS IN A SELECTED PLAYLIST."),
+            ("/pplay NAME", "ADDS THE PLAYLIST TRACKS TO THE ACTIVE GROUP QUEUE."),
+            ("/premove NAME NUMBER", "REMOVES A TRACK USING ITS NUMBER FROM /pview."),
+            ("/pdelete NAME", "DELETES THE SELECTED PLAYLIST."),
+            ("/favs", "OPENS YOUR EXISTING FAVOURITES LIBRARY — NOT A CUSTOM PLAYLIST."),
+            ("/playfav [track ID]", "PLAYS A TRACK FROM YOUR EXISTING FAVOURITES."),
+            ("/unfav [track ID]", "REMOVES A TRACK FROM YOUR EXISTING FAVOURITES."),
+        ])
+        + "<p>💡 <b>QUICK TIP</b><br>Use short names without spaces, for example <code>/pcreate roadtrip</code>, then <code>/padd roadtrip Arijit Singh</code>.</p>"
+        + "</blockquote>"
     )
 
     music_pages = {
@@ -310,6 +323,12 @@ async def _help(_, query: types.CallbackQuery):
         ),
     }
 
+    if category == "playlists":
+        return await buttons.rich_edit(
+            query.message, playlist_page,
+            reply_markup=buttons.help_music_page_markup(),
+            native_buttons=True,
+        )
     if category == "music":
         return await buttons.rich_edit(
             query.message, music_intro,

@@ -118,38 +118,105 @@ async def _business_panel_callback(_, query: types.CallbackQuery):
         ),
         "guide": (
             "<h3>📖 BUSINESS COMMAND GUIDE</h3>"
-            "<p><b>01 · GET STARTED</b></p>"
-            "<blockquote><code>/business</code> — open the Business Center dashboard.<br/>"
-            "<code>/autoreply on</code> — enable the default fixed auto-reply.<br/>"
-            "<code>/autoreply off</code> — pause the default auto-reply.<br/>"
-            "<code>/setreply your message</code> — save the message used by Auto Reply.<br/>"
-            "<code>/resetreply</code> — restore the default reply text.</blockquote>"
-            "<p><b>02 · AUTOMATIONS</b></p>"
-            "<blockquote><code>/bizgreeting message</code> — save and enable a one-time greeting for a new customer chat.<br/>"
-            "<code>/bizaway message</code> — save and enable your away response.<br/>"
-            "<code>/bizhours 09:00-18:00</code> — set working hours in UTC; outside this window the Away response can be sent.<br/>"
-            "<code>/bizhours off</code> — disable the working-hours check.<br/>"
-            "<code>/bizrule keyword | reply</code> — add a keyword rule. Example: <code>/bizrule price | Our prices start at...</code><br/>"
-            "<code>/bizrules</code> — list saved keyword rules and their IDs.<br/>"
-            "<code>/bizdelrule ID</code> — delete the rule with that ID.</blockquote>"
-            "<p><b>03 · QUICK REPLIES &amp; CUSTOMER RECORDS</b></p>"
-            "<blockquote><code>/bizquick name | message</code> — save a reusable manual reply. Example: <code>/bizquick thanks | Thanks for contacting us!</code><br/>"
-            "<code>/bizquicks</code> — view saved quick replies.<br/>"
-            "<code>/bizchats</code> — show recently recorded customer chat IDs.<br/>"
-            "<code>/biznote CHAT_ID note</code> — save a private note for a customer.<br/>"
-            "<code>/bizlabel CHAT_ID label</code> — save or replace that customer's label.</blockquote>"
-            "<p><b>04 · AUTOMATION CONTROL</b></p>"
-            "<blockquote><code>/bizexclude CHAT_ID</code> — stop automated replies for that customer.<br/>"
-            "<code>/bizinclude CHAT_ID</code> — remove the exclusion and allow automation again.</blockquote>"
-            "<p><b>05 · MANUAL SENDING &amp; REPORTS</b></p>"
-            "<blockquote><code>/bizsend CHAT_ID your message</code> — send a custom message through your connected Business account.<br/>"
-            "<code>/bizsend CHAT_ID shortcut:name</code> — send a saved quick reply, e.g. <code>/bizsend 123456789 shortcut:thanks</code>.<br/>"
-            "<code>/bizstats</code> — view incoming messages, sent auto-replies, keyword matches and tracked chats.</blockquote>"
-            "<p><b>HOW AUTOMATION PRIORITY WORKS</b></p>"
-            "<blockquote>Keyword rule → Away response (outside enabled working hours) → first-chat Greeting → default Auto Reply. The first applicable response is used.</blockquote>"
-            "<i>Setup note: connect Telegram Business to ZeboraX and grant reply permission. Commands and replies are fixed-text tools, not an AI chatbot. Working hours use UTC; analytics show counts recorded by this bot.</i>"
+            "<p>Choose a section to see its commands, examples and what each setting does.</p>"
+            "<blockquote><b>💼 BUSINESS CENTER</b><br/>"
+            "Setup · Automations · Customer tools · Quick replies · Reports</blockquote>"
         ),
     }
+    guide_pages = {
+        "guide_start": (
+            "<h3>🚀 01 · GET STARTED</h3>"
+            "<p>Connect your Telegram Business account, then configure the default reply.</p>"
+            "<table><tr><th>COMMAND</th><th>HOW TO USE IT</th></tr>"
+            "<tr><td><code>/business</code></td><td>Open your Business Center dashboard.</td></tr>"
+            "<tr><td><code>/autoreply on</code></td><td>Turn on the default automatic reply.</td></tr>"
+            "<tr><td><code>/autoreply off</code></td><td>Pause the default automatic reply.</td></tr>"
+            "<tr><td><code>/setreply message</code></td><td>Save the exact text sent by Auto Reply.</td></tr>"
+            "<tr><td><code>/resetreply</code></td><td>Restore the built-in default reply.</td></tr></table>"
+            "<blockquote>Example: <code>/setreply Thanks for contacting us. We will reply shortly.</code></blockquote>"
+        ),
+        "guide_automation": (
+            "<h3>⚙️ 02 · AUTOMATIONS</h3>"
+            "<p>Prepare messages that ZeboraX can send automatically in eligible customer chats.</p>"
+            "<table><tr><th>COMMAND</th><th>HOW TO USE IT</th></tr>"
+            "<tr><td><code>/bizgreeting message</code></td><td>Save and enable a one-time greeting for a new customer chat.</td></tr>"
+            "<tr><td><code>/bizaway message</code></td><td>Save and enable your away response.</td></tr>"
+            "<tr><td><code>/bizhours 09:00-18:00</code></td><td>Set your working window in UTC. Away response may be used outside it.</td></tr>"
+            "<tr><td><code>/bizhours off</code></td><td>Disable the working-hours check.</td></tr></table>"
+            "<blockquote><b>EXAMPLE</b><br/><code>/bizgreeting Hello! Thanks for messaging us.</code><br/><code>/bizaway We are away right now. We will reply soon.</code></blockquote>"
+        ),
+        "guide_rules": (
+            "<h3>🧩 03 · KEYWORD RULES</h3>"
+            "<p>Automatically answer when an incoming customer message contains a saved word or phrase. Matching is case-insensitive.</p>"
+            "<table><tr><th>COMMAND</th><th>HOW TO USE IT</th></tr>"
+            "<tr><td><code>/bizrule keyword | reply</code></td><td>Create a fixed reply for a matching keyword.</td></tr>"
+            "<tr><td><code>/bizrules</code></td><td>List your saved rules and their IDs.</td></tr>"
+            "<tr><td><code>/bizdelrule ID</code></td><td>Delete the rule with that ID.</td></tr></table>"
+            "<blockquote><b>EXAMPLE</b><br/><code>/bizrule price | Our prices start at ₹499.</code><br/>If a customer message contains “price”, the saved reply can be sent.</blockquote>"
+            "<i>The first matching rule is used.</i>"
+        ),
+        "guide_quick": (
+            "<h3>⚡ 04 · QUICK REPLIES</h3>"
+            "<p>Store reusable answers for manual sending. Saving a shortcut does not send it automatically.</p>"
+            "<table><tr><th>COMMAND</th><th>HOW TO USE IT</th></tr>"
+            "<tr><td><code>/bizquick name | message</code></td><td>Save or update a named reply.</td></tr>"
+            "<tr><td><code>/bizquicks</code></td><td>View your saved shortcut names and messages.</td></tr>"
+            "<tr><td><code>/bizsend CHAT_ID shortcut:name</code></td><td>Send a saved reply to a customer.</td></tr></table>"
+            "<blockquote><b>EXAMPLE</b><br/><code>/bizquick thanks | Thanks for reaching out!</code><br/><code>/bizsend 123456789 shortcut:thanks</code></blockquote>"
+        ),
+        "guide_customers": (
+            "<h3>👥 05 · CUSTOMER RECORDS</h3>"
+            "<p>Find customer chats and keep simple private records for follow-ups.</p>"
+            "<table><tr><th>COMMAND</th><th>HOW TO USE IT</th></tr>"
+            "<tr><td><code>/bizchats</code></td><td>List recently recorded customer chat IDs.</td></tr>"
+            "<tr><td><code>/biznote CHAT_ID note</code></td><td>Save a private note, up to 500 characters.</td></tr>"
+            "<tr><td><code>/bizlabel CHAT_ID label</code></td><td>Save or replace a customer's label.</td></tr></table>"
+            "<blockquote><b>EXAMPLE</b><br/><code>/biznote 123456789 Follow up tomorrow</code><br/><code>/bizlabel 123456789 Regular</code></blockquote>"
+            "<i>Chat IDs appear after the customer has messaged through your connected Business account.</i>"
+        ),
+        "guide_control": (
+            "<h3>🛡 06 · AUTOMATION CONTROL</h3>"
+            "<p>Use exclusions when a customer should no longer receive automatic responses.</p>"
+            "<table><tr><th>COMMAND</th><th>HOW TO USE IT</th></tr>"
+            "<tr><td><code>/bizexclude CHAT_ID</code></td><td>Exclude that customer from automated replies.</td></tr>"
+            "<tr><td><code>/bizinclude CHAT_ID</code></td><td>Remove the exclusion and restore automation.</td></tr></table>"
+            "<blockquote><b>EXAMPLE</b><br/><code>/bizexclude 123456789</code><br/>Later, to restore automation:<br/><code>/bizinclude 123456789</code></blockquote>"
+            "<i>This affects automation only; it does not block the customer on Telegram.</i>"
+        ),
+        "guide_reports": (
+            "<h3>📊 07 · MANUAL SENDING &amp; REPORTS</h3>"
+            "<p>Send a one-off message through your connected Business account and review bot-recorded activity.</p>"
+            "<table><tr><th>COMMAND</th><th>HOW TO USE IT</th></tr>"
+            "<tr><td><code>/bizsend CHAT_ID message</code></td><td>Send a custom message to a customer.</td></tr>"
+            "<tr><td><code>/bizsend CHAT_ID shortcut:name</code></td><td>Send a saved quick reply.</td></tr>"
+            "<tr><td><code>/bizstats</code></td><td>View incoming messages, auto-replies, keyword matches and tracked chats.</td></tr></table>"
+            "<blockquote><b>EXAMPLE</b><br/><code>/bizsend 123456789 Your order is ready.</code></blockquote>"
+            "<i>Analytics are counts recorded by ZeboraX, not Telegram-wide statistics.</i>"
+        ),
+    }
+
+    if action[0] == "guide":
+        guide_keyboard = types.InlineKeyboardMarkup([
+            [types.InlineKeyboardButton("🚀 Getting Started", callback_data="biz:guide_start", style=enums.ButtonStyle.PRIMARY),
+             types.InlineKeyboardButton("⚙️ Automations", callback_data="biz:guide_automation", style=enums.ButtonStyle.SUCCESS)],
+            [types.InlineKeyboardButton("🧩 Keyword Rules", callback_data="biz:guide_rules", style=enums.ButtonStyle.PRIMARY),
+             types.InlineKeyboardButton("⚡ Quick Replies", callback_data="biz:guide_quick", style=enums.ButtonStyle.SUCCESS)],
+            [types.InlineKeyboardButton("👥 Customer Records", callback_data="biz:guide_customers", style=enums.ButtonStyle.PRIMARY),
+             types.InlineKeyboardButton("🛡 Automation Control", callback_data="biz:guide_control", style=enums.ButtonStyle.SUCCESS)],
+            [types.InlineKeyboardButton("📊 Sending & Reports", callback_data="biz:guide_reports", style=enums.ButtonStyle.PRIMARY)],
+            [types.InlineKeyboardButton("‹ Dashboard", callback_data="biz:open", style=enums.ButtonStyle.DEFAULT)],
+        ])
+        await query.answer()
+        return await buttons.rich_edit(query.message, pages["guide"], reply_markup=guide_keyboard)
+
+    if action[0] in guide_pages:
+        parent = types.InlineKeyboardMarkup([
+            [types.InlineKeyboardButton("‹ All Guide Sections", callback_data="biz:guide", style=enums.ButtonStyle.PRIMARY),
+             types.InlineKeyboardButton("⌂ Dashboard", callback_data="biz:open", style=enums.ButtonStyle.SUCCESS)]
+        ])
+        await query.answer()
+        return await buttons.rich_edit(query.message, guide_pages[action[0]], reply_markup=parent)
+
     if action[0] in pages:
         kb = types.InlineKeyboardMarkup([[
             types.InlineKeyboardButton("‹ Dashboard", callback_data="biz:open", style=enums.ButtonStyle.PRIMARY),

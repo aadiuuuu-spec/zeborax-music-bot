@@ -98,8 +98,8 @@ async def _playlist_view(_, message: types.Message):
     if not tracks:
         return await _reply(message, f"<h3>{_safe(playlist['name'])}</h3><i>This playlist is empty.</i>")
     rows = [
-        f"<li><b>{_safe(track.get('title'))}</b> <i>· {_safe(track.get('duration'))}</i></li>"
-        for track in tracks[:30]
+        f"<li><b>{index}.</b> {_safe(track.get('title'))} <i>· {_safe(track.get('duration'))}</i></li>"
+        for index, track in enumerate(tracks[:30], 1)
     ]
     return await _reply(message, f"<h3>🎵 {_safe(playlist['name'])}</h3><blockquote>{len(tracks)} saved tracks</blockquote><ol>" + "".join(rows) + "</ol>")
 
@@ -132,7 +132,11 @@ async def _playlist_play(_, message: types.Message):
     if not playlist:
         return await _reply(message, "Playlist not found.")
     remaining = max(config.QUEUE_LIMIT - len(queue.get_queue(message.chat.id)), 0)
-    tracks = bounded_tracks(playlist.get("tracks", []), remaining)
+    valid_tracks = [
+        item for item in playlist.get("tracks", [])
+        if item.get("id") and item.get("url")
+    ]
+    tracks = bounded_tracks(valid_tracks, remaining)
     if not tracks:
         return await _reply(message, "The queue is full or this playlist is empty.")
     for data in tracks:

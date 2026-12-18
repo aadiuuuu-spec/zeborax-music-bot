@@ -9,6 +9,12 @@ from anony import anon, app, db, lang, logger, queue, tg, yt
 from anony.helpers import admin_check, buttons, can_manage_vc, user_mention
 
 
+@app.on_callback_query(filters.regex(r"^player_progress$") & ~app.bl_users)
+async def _player_progress_noop(_, query: types.CallbackQuery):
+    # The progress pill is display-only; acknowledge taps without side effects.
+    await query.answer()
+
+
 @app.on_callback_query(filters.regex(r"^favorites save ") & ~app.bl_users)
 @lang.language()
 async def _favorites_callback(_, query: types.CallbackQuery):

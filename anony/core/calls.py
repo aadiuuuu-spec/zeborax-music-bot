@@ -86,9 +86,6 @@ class TgCall(PyTgCalls):
             f'🎼 𝖳ɪᴛʟᴇ : <a href="{url}">{title}</a><br>'
             f"👤 𝖯ʟᴀʏᴇᴅ 𝖡ʏ : {played_by}"
             "</blockquote>"
-            f"<p><code>{clock(elapsed)}</code> "
-            f"<b>{progress_before}{progress_marker}{progress_after}</b> "
-            f"<code>{clock(total) if total else 'LIVE'}</code></p>"
             f"{status_line}{action_line}"
         )
 
@@ -209,7 +206,13 @@ class TgCall(PyTgCalls):
             chat_id,
             media,
             content,
-            buttons.controls(chat_id, playing=playing, autoplay=autoplay_enabled),
+            buttons.controls(
+                chat_id,
+                playing=playing,
+                autoplay=autoplay_enabled,
+                elapsed=media.time,
+                total=media.duration_sec,
+            ),
             media_blocks,
         )
 
@@ -328,7 +331,11 @@ class TgCall(PyTgCalls):
                     chat_id,
                     media,
                     player_text,
-                    buttons.controls(chat_id),
+                    buttons.controls(
+                        chat_id,
+                        elapsed=media.time,
+                        total=media.duration_sec,
+                    ),
                     media_blocks,
                 )
                 if isinstance(media, Track) and config.THUMB_GEN:

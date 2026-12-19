@@ -3,6 +3,7 @@
 The bot process never evaluates submitted code. It forwards source to a separately
 hosted Piston-compatible sandbox configured through EXEC_SANDBOX_URL.
 """
+import asyncio
 import os
 from urllib.parse import urlparse
 
@@ -101,5 +102,3 @@ async def execute_python(source: str) -> str:
     status = "Completed" if exit_code == 0 and not signal else "Finished with an error"
     return f"{status} (exit code: {exit_code if exit_code is not None else 'n/a'})\\n{output}"
 
-
-import asyncio

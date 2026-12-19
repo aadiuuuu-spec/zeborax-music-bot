@@ -12,7 +12,7 @@ from anony.helpers import buttons
 
 DEFAULT_REPLY = "Thanks for your message! I'll get back to you as soon as possible."
 PANEL_TEXT = (
-    "<h2>✦ ᴢᴇʙᴏʀᴀx ʙᴜsɪɴᴇss ᴄᴇɴᴛᴇʀ ✦</h2>"
+    "<h2>˹ᴢᴇᴠᴏʀᴧ ꭙ ʙᴜsɪɴᴇss˼ ♪</h2>"
     "<p>Your Telegram Business workspace — automate customer replies, manage conversations and keep everyday support organised.</p>"
     "<blockquote><b>GET STARTED</b><br/>Connect this bot in Telegram Business settings, then choose the tools you want to use below.</blockquote>"
 )

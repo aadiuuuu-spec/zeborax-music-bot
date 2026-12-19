@@ -446,7 +446,7 @@ async def translate_command(_, message):
         else:
             destination = arg
     try:
-        result = await _translate(text, source, destination)
+        result = await _translate_text(text, source, destination)
     except Exception as exc:
         logger.warning("Translation failed: %s", exc)
         result = None

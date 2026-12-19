@@ -343,6 +343,11 @@ async def _help(_, query: types.CallbackQuery):
         )
 
     section_menus = {
+        "community": (
+            brand + "<blockquote><h3>🧩 COMMUNITY & UTILITIES</h3>"
+            + "<p>MEMBER STATUS, GROUP INTERACTIONS, IMAGE TOOLS AND TRANSLATION.</p>"
+            + "<p>Choose a section to view its commands.</p></blockquote>"
+        ),
         "group": (
             brand + "<blockquote><h3>🛡 GROUP SETTINGS</h3>"
             + "<p>GROUP ADMIN TOOLS, PLAYBACK PERMISSIONS AND VOICE-CHAT OPTIONS.</p>"
@@ -361,6 +366,40 @@ async def _help(_, query: types.CallbackQuery):
     }
 
     subsection_pages = {
+        "community_members": (
+            "community", "💬 MEMBER FEATURES",
+            "GROUP MEMBER STATUS, KARMA AND CONTROLLED MENTIONS.",
+            [
+                ("/afk [reason]", "SETS YOUR AWAY STATUS; MENTION OR REPLY TO AN AFK USER TO SEE THEIR STATUS."),
+                ("/brb [reason]", "ALIAS FOR /afk."),
+                ("/karma on|off", "ENABLES OR DISABLES GROUP KARMA — ADMINS ONLY."),
+                ("/karmastat", "SHOWS THE TOP KARMA SCORES; REPLY TO A MEMBER TO VIEW THEIR SCORE."),
+                ("/tagall confirm", "MENTIONS UP TO 50 MEMBERS IN RATE-LIMITED BATCHES — ADMINS ONLY."),
+                ("/tagstop", "CANCELS A RUNNING TAGGING TASK."),
+                ("/vctag", "MENTIONS UP TO 25 CURRENT VOICE-CHAT PARTICIPANTS — ADMINS ONLY."),
+                ("/welcome on|off", "ENABLES OR DISABLES NEW-MEMBER WELCOME MESSAGES — ADMINS ONLY."),
+            ],
+        ),
+        "community_media": (
+            "community", "🎨 IMAGE & TEXT TOOLS",
+            "CREATE MEMES, HANDWRITING IMAGES, TRANSLATIONS AND HIGH-RESOLUTION RESIZES.",
+            [
+                ("/mmf TOP; BOTTOM", "REPLY TO A STATIC IMAGE TO ADD TOP AND BOTTOM MEME TEXT."),
+                ("/write TEXT", "CONVERTS TEXT OR A REPLIED TEXT MESSAGE INTO A HANDWRITING IMAGE."),
+                ("/tr [language]", "TRANSLATES A REPLIED TEXT OR CAPTION; DEFAULT TARGET IS ENGLISH."),
+                ("/tr source//target", "TRANSLATES USING EXPLICIT SOURCE AND TARGET LANGUAGE CODES."),
+                ("/upscale", "REPLY TO A PHOTO FOR A LOCAL 2× LANCZOS RESIZE WITH LIGHT SHARPENING; NOT AI RESTORATION."),
+            ],
+        ),
+        "community_access": (
+            "community", "🔗 GROUP UTILITIES",
+            "CREATE INVITE LINKS WITH THE REQUIRED TELEGRAM ADMIN PERMISSIONS.",
+            [
+                ("/givelink", "CREATES AN INVITE LINK FOR THIS GROUP — GROUP ADMIN ONLY."),
+                ("/getlink CHAT_ID", "SENDS CHAT DETAILS AND AN INVITE LINK — SUDO ONLY."),
+                ("/invitelink CHAT_ID", "ALIAS FOR /getlink."),
+            ],
+        ),
         "group_playback": (
             "group", "⚙️ PLAYBACK ACCESS",
             "CONTROL WHO CAN MANAGE MUSIC AND GROUP PLAYBACK.",

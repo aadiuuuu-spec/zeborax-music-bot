@@ -12,9 +12,9 @@ from anony.helpers import buttons
 
 DEFAULT_REPLY = "Thanks for your message! I'll get back to you as soon as possible."
 PANEL_TEXT = (
-    "<h2>💼 ZEBORAX BUSINESS</h2>"
-    "<p>Customer replies &amp; business tools</p>"
-    "<blockquote>Choose a setting or open a tool below.</blockquote>"
+    "<h2>˹ᴢᴇᴠᴏʀᴧ ꭙ ʙᴜsɪɴᴇss˼ ♪</h2>"
+    "<p>Your Telegram Business workspace — automate customer replies, manage conversations and keep everyday support organised.</p>"
+    "<blockquote><b>GET STARTED</b><br/>Connect this bot in Telegram Business settings, then choose the tools you want to use below.</blockquote>"
 )
 
 
@@ -36,7 +36,7 @@ def _keyboard(data: dict):
          types.InlineKeyboardButton("⚡ Quick Replies", callback_data="biz:quick", style=enums.ButtonStyle.PRIMARY)],
         [types.InlineKeyboardButton("👥 Customers", callback_data="biz:customers", style=enums.ButtonStyle.SUCCESS),
          types.InlineKeyboardButton("📊 Analytics", callback_data="biz:stats", style=enums.ButtonStyle.SUCCESS)],
-        [types.InlineKeyboardButton("📖 Setup Guide", callback_data="biz:guide", style=enums.ButtonStyle.PRIMARY),
+        [types.InlineKeyboardButton("❔ ʜᴏᴡ ᴛᴏ ᴜsᴇ", callback_data="biz:guide", style=enums.ButtonStyle.PRIMARY),
          types.InlineKeyboardButton("↻ Refresh", callback_data="biz:open")],
     ])
 
@@ -117,16 +117,24 @@ async def _business_panel_callback(_, query: types.CallbackQuery):
             "<p><i>These are bot-recorded counts, not Telegram-wide analytics.</i></p>"
         ),
         "guide": (
-            "<h3>📖 BUSINESS COMMAND GUIDE</h3>"
-            "<p>Choose a section to see its commands, examples and what each setting does.</p>"
-            "<blockquote><b>💼 BUSINESS CENTER</b><br/>"
-            "Setup · Automations · Customer tools · Quick replies · Reports</blockquote>"
+            "<h3>❔ ʜᴏᴡ ᴛᴏ ᴜsᴇ</h3>"
+            "<p>Connect ZeboraX to Telegram Business, grant only the chat access you need, then configure your customer-message automations.</p>"
+            "<blockquote><b>1 · CONNECT</b><br/>Telegram Settings → Telegram Business → Chatbots → Add Chatbot → select this ZeboraX bot.</blockquote>"
+            "<blockquote><b>2 · REVIEW PERMISSIONS</b><br/>Choose the private chats the bot may access and allow reply access if you want it to answer customers. You can edit or revoke access later from Chatbots.</blockquote>"
+            "<blockquote><b>3 · CONFIGURE AUTOMATIONS</b><br/>Use the dashboard switches for Auto Reply, Greeting, Away Message and Working Hours. Set message text and keyword rules from the command guide.</blockquote>"
+            "<p><b>What each automation does</b><br/>• Auto Reply: sends your saved default response.<br/>• Greeting: sends a first-contact greeting once per tracked chat.<br/>• Away Message: responds outside your configured UTC working hours.<br/>• Keyword Rules: sends the first matching saved reply.</p>"
+            "<p><i>Nothing is sent unless the relevant automation is enabled, a reply matches, and Telegram grants the bot permission to reply.</i></p>"
         ),
     }
     guide_pages = {
         "guide_start": (
-            "<h3>🚀 01 · GET STARTED</h3>"
-            "<p>Connect your Telegram Business account, then configure the default reply.</p>"
+            "<h3>🚀 01 · ʜᴏᴡ ᴛᴏ ᴜsᴇ ᴢᴇʙᴏʀᴀx</h3>"
+            "<p>Follow these steps to connect the bot to your Telegram Business account.</p>"
+            "<blockquote><b>STEP 1 · OPEN BUSINESS SETTINGS</b><br/>Open Telegram and go to <b>Settings → Telegram Business → Chatbots</b>.</blockquote>"
+            "<blockquote><b>STEP 2 · ADD THIS BOT</b><br/>Tap <b>Add Chatbot</b>, search for <code>@Zevoraxmusicbot</code> and select that bot.</blockquote>"
+            "<blockquote><b>STEP 3 · CHOOSE CHAT ACCESS</b><br/>Select which private chats the bot can manage and review the permissions shown by Telegram. Allow the access needed for replies.</blockquote>"
+            "<blockquote><b>STEP 4 · START USING IT</b><br/>Return here and open <code>/business</code>. Set your auto-reply, greeting, away message or keyword rules. Use the dashboard buttons to manage them.</blockquote>"
+            "<p><i>Note: Telegram Business features require an eligible Telegram Business account. The bot can only act in chats and with permissions you grant. You can change or remove its access from the same Chatbots settings page.</i></p>"
             "<table><tr><th>COMMAND</th><th>HOW TO USE IT</th></tr>"
             "<tr><td><code>/business</code> / <code>/biz</code></td><td>Open your Business Center dashboard.</td></tr>"
             "<tr><td><code>/autoreply on</code></td><td>Turn on the default automatic reply.</td></tr>"

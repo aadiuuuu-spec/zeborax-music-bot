@@ -100,5 +100,5 @@ async def execute_python(source: str) -> str:
     exit_code = run.get("code")
     signal = run.get("signal")
     status = "Completed" if exit_code == 0 and not signal else "Finished with an error"
-    return f"{status} (exit code: {exit_code if exit_code is not None else 'n/a'})\\n{output}"
+    return f"{status} (exit code: {exit_code if exit_code is not None else 'n/a'})\n{output}"
 

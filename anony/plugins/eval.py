@@ -18,6 +18,8 @@ _OWNER_ONLY = filters.user(app.owner)
 @lang.language()
 async def eval_handler(_, message: types.Message):
     """Evaluate a bounded arithmetic expression; never execute Python statements."""
+    if not message.from_user or message.from_user.id != app.owner:
+        return await message.reply_text("⛔ This command is available to the bot owner only.")
     if len(message.command) < 2:
         return await message.reply_text(
             "Usage: /eval EXPRESSION\nExample: /eval (12 + 8) * 3"
@@ -41,6 +43,8 @@ async def eval_handler(_, message: types.Message):
 @lang.language()
 async def exec_handler(_, message: types.Message):
     """Fail closed until a genuinely isolated execution service is configured."""
+    if not message.from_user or message.from_user.id != app.owner:
+        return await message.reply_text("⛔ This command is available to the bot owner only.")
     await message.reply_text(
         "🔒 <b>/exec is currently disabled.</b>\n"
         "A secure isolated sandbox is not configured. "

@@ -47,7 +47,8 @@ async def exec_handler(_, message: types.Message):
     if not message.from_user or message.from_user.id != app.owner:
         return await message.reply_text("⛔ This command is available to the bot owner only.")
 
-    source = message.text.split(None, 1)[1] if len(message.command) > 1 else ""
+    raw_text = message.text or message.caption or ""
+    source = raw_text.split(None, 1)[1] if len(message.command) > 1 else ""
     if not source and message.reply_to_message:
         source = message.reply_to_message.text or message.reply_to_message.caption or ""
 

@@ -131,7 +131,7 @@ async def _business_panel_callback(_, query: types.CallbackQuery):
             "<h3>🚀 01 · ʜᴏᴡ ᴛᴏ ᴜsᴇ ᴢᴇʙᴏʀᴀx</h3>"
             "<p>Follow these steps to connect the bot to your Telegram Business account.</p>"
             "<blockquote><b>STEP 1 · OPEN BUSINESS SETTINGS</b><br/>Open Telegram and go to <b>Settings → Telegram Business → Chatbots</b>.</blockquote>"
-            "<blockquote><b>STEP 2 · ADD THIS BOT</b><br/>Tap <b>Add Chatbot</b>, search for this ZeboraX bot and select it.</blockquote>"
+            "<blockquote><b>STEP 2 · ADD THIS BOT</b><br/>Tap <b>Add Chatbot</b>, search for <code>@Zevoraxmusicbot</code> and select that bot.</blockquote>"
             "<blockquote><b>STEP 3 · CHOOSE CHAT ACCESS</b><br/>Select which private chats the bot can manage and review the permissions shown by Telegram. Allow the access needed for replies.</blockquote>"
             "<blockquote><b>STEP 4 · START USING IT</b><br/>Return here and open <code>/business</code>. Set your auto-reply, greeting, away message or keyword rules. Use the dashboard buttons to manage them.</blockquote>"
             "<p><i>Note: Telegram Business features require an eligible Telegram Business account. The bot can only act in chats and with permissions you grant. You can change or remove its access from the same Chatbots settings page.</i></p>"

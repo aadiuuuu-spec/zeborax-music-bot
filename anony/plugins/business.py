@@ -117,10 +117,13 @@ async def _business_panel_callback(_, query: types.CallbackQuery):
             "<p><i>These are bot-recorded counts, not Telegram-wide analytics.</i></p>"
         ),
         "guide": (
-            "<h3>📖 BUSINESS COMMAND GUIDE</h3>"
-            "<p>Choose a section to see its commands, examples and what each setting does.</p>"
-            "<blockquote><b>💼 BUSINESS CENTER</b><br/>"
-            "Setup · Automations · Customer tools · Quick replies · Reports</blockquote>"
+            "<h3>❔ ʜᴏᴡ ᴛᴏ ᴜsᴇ</h3>"
+            "<p>Connect ZeboraX to Telegram Business, grant only the chat access you need, then configure your customer-message automations.</p>"
+            "<blockquote><b>1 · CONNECT</b><br/>Telegram Settings → Telegram Business → Chatbots → Add Chatbot → select this ZeboraX bot.</blockquote>"
+            "<blockquote><b>2 · REVIEW PERMISSIONS</b><br/>Choose the private chats the bot may access and allow reply access if you want it to answer customers. You can edit or revoke access later from Chatbots.</blockquote>"
+            "<blockquote><b>3 · CONFIGURE AUTOMATIONS</b><br/>Use the dashboard switches for Auto Reply, Greeting, Away Message and Working Hours. Set message text and keyword rules from the command guide.</blockquote>"
+            "<p><b>What each automation does</b><br/>• Auto Reply: sends your saved default response.<br/>• Greeting: sends a first-contact greeting once per tracked chat.<br/>• Away Message: responds outside your configured UTC working hours.<br/>• Keyword Rules: sends the first matching saved reply.</p>"
+            "<p><i>Nothing is sent unless the relevant automation is enabled, a reply matches, and Telegram grants the bot permission to reply.</i></p>"
         ),
     }
     guide_pages = {

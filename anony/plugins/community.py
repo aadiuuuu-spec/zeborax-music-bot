@@ -169,6 +169,7 @@ async def karma_stats(_, message):
 
 async def _tag_worker(chat_id, command_message, members):
     sent = 0
+    cancelled = False
     try:
         for start in range(0, len(members), 5):
             if chat_id not in _tag_tasks:
@@ -179,6 +180,7 @@ async def _tag_worker(chat_id, command_message, members):
             sent += len(chunk)
             await asyncio.sleep(3)
     except asyncio.CancelledError:
+        cancelled = True
         raise
     except errors.FloodWait as exc:
         await asyncio.sleep(min(exc.value, 30))
@@ -186,10 +188,11 @@ async def _tag_worker(chat_id, command_message, members):
         logger.warning("Tag-all failed in %s: %s", chat_id, exc)
     finally:
         _tag_tasks.pop(chat_id, None)
-        try:
-            await app.send_message(chat_id, f"Tagging finished. {sent} members mentioned.")
-        except Exception:
-            pass
+        if not cancelled:
+            try:
+                await app.send_message(chat_id, f"Tagging finished. {sent} members mentioned.")
+            except Exception:
+                pass
 
 
 @app.on_message(filters.command(["tagall", "all", "utag", "tag"]) & filters.group & ~app.bl_users)
@@ -281,7 +284,8 @@ async def welcome_new_members(_, message):
 @admin_check
 async def give_link(_, message):
     try:
-        link = await app.export_chat_invite_link(message.chat.id)
+        invite = await app.create_chat_invite_link(message.chat.id)
+        link = invite.invite_link
     except errors.ChatAdminRequired:
         return await message.reply_text("I need permission to invite users via link.")
     except Exception as exc:
@@ -296,7 +300,8 @@ async def get_link(_, message):
         return await message.reply_text("Usage: /getlink CHAT_ID")
     try:
         chat = await app.get_chat(int(message.command[1]))
-        link = await app.export_chat_invite_link(chat.id)
+        invite = await app.create_chat_invite_link(chat.id)
+        link = invite.invite_link
     except Exception as exc:
         logger.warning("getlink failed: %s", exc)
         return await message.reply_text("Could not fetch that chat or create its invite link.")

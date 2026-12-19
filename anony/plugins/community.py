@@ -18,6 +18,7 @@ _afk = db.db.afk
 _karma = db.db.karma
 _settings = db.db.group_settings
 _tag_tasks = {}
+MAX_TAGALL_MEMBERS = 500
 
 
 def _safe(value):
@@ -176,14 +177,23 @@ async def _tag_worker(chat_id, command_message, members):
                 break
             chunk = members[start:start + 5]
             mentions = " ".join(user_mention(uid, name) for uid, name in chunk)
-            await app.send_message(chat_id, f"📣 {mentions}", disable_web_page_preview=True)
-            sent += len(chunk)
+            while True:
+                try:
+                    await app.send_message(chat_id, f"📣 {mentions}", disable_web_page_preview=True)
+                    sent += len(chunk)
+                    break
+                except errors.FloodWait as exc:
+                    wait_seconds = max(1, int(exc.value))
+                    logger.warning(
+                        "Tag-all FloodWait in %s; retrying the same batch after %ss",
+                        chat_id,
+                        wait_seconds,
+                    )
+                    await asyncio.sleep(wait_seconds)
             await asyncio.sleep(3)
     except asyncio.CancelledError:
         cancelled = True
         raise
-    except errors.FloodWait as exc:
-        await asyncio.sleep(min(exc.value, 30))
     except Exception as exc:
         logger.warning("Tag-all failed in %s: %s", chat_id, exc)
     finally:
@@ -202,7 +212,7 @@ async def tagall_command(_, message):
     chat_id = message.chat.id
     if len(message.command) < 2 or message.command[1].lower() != "confirm":
         return await message.reply_text(
-            "This mentions group members in batches (maximum 50).\n"
+            "This mentions group members in batches (maximum 500).\n"
             "To confirm, send <code>/tagall confirm</code>. Use /tagstop to cancel."
         )
     if chat_id in _tag_tasks:
@@ -211,7 +221,7 @@ async def tagall_command(_, message):
     async for member in app.get_chat_members(chat_id):
         if member.user and not member.user.is_bot and not member.user.is_deleted:
             members.append((member.user.id, member.user.first_name or "Member"))
-        if len(members) >= 50:
+        if len(members) >= MAX_TAGALL_MEMBERS:
             break
     if not members:
         return await message.reply_text("No mentionable members were found.")
@@ -294,7 +304,7 @@ async def give_link(_, message):
     await message.reply_text(f"🔗 Group invite link: {link}", disable_web_page_preview=True)
 
 
-@app.on_message(filters.command(["getlink", "invitelink"]) & app.sudoers)
+@app.on_message(filters.command(["getlink", "invitelink"]) & filters.user(app.owner))
 async def get_link(_, message):
     if len(message.command) != 2:
         return await message.reply_text("Usage: /getlink CHAT_ID")

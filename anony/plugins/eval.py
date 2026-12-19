@@ -7,7 +7,7 @@ from html import escape
 from pyrogram import filters, types
 
 from anony import app, lang
-from anony.helpers.safe_eval import safe_eval_expression
+from anony.helpers._exec import safe_eval_expression
 
 
 _OWNER_ONLY = filters.user(app.owner)

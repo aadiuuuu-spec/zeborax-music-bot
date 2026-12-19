@@ -11,7 +11,7 @@ import aiohttp
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 from pyrogram import enums, errors, filters, types
 
-from anony import app, db, logger
+from anony import app, db, lang, logger
 from anony.helpers import admin_check, user_mention
 
 _afk = db.db.afk
@@ -111,6 +111,7 @@ async def afk_watcher(_, message):
 
 
 @app.on_message(filters.command("karma") & filters.group & ~app.bl_users)
+@lang.language()
 @admin_check
 async def karma_toggle(_, message):
     if len(message.command) != 2 or message.command[1].lower() not in ("on", "off"):
@@ -152,6 +153,7 @@ async def karma_vote(_, message):
 
 
 @app.on_message(filters.command("karmastat") & filters.group & ~app.bl_users)
+@lang.language()
 @admin_check
 async def karma_stats(_, message):
     if message.reply_to_message and message.reply_to_message.from_user:
@@ -191,6 +193,7 @@ async def _tag_worker(chat_id, command_message, members):
 
 
 @app.on_message(filters.command(["tagall", "all", "utag", "tag"]) & filters.group & ~app.bl_users)
+@lang.language()
 @admin_check
 async def tagall_command(_, message):
     chat_id = message.chat.id
@@ -215,6 +218,7 @@ async def tagall_command(_, message):
 
 
 @app.on_message(filters.command(["tagstop", "cancel"]) & filters.group & ~app.bl_users)
+@lang.language()
 @admin_check
 async def tagstop_command(_, message):
     task = _tag_tasks.pop(message.chat.id, None)
@@ -225,6 +229,7 @@ async def tagstop_command(_, message):
 
 
 @app.on_message(filters.command("vctag") & filters.group & ~app.bl_users)
+@lang.language()
 @admin_check
 async def vctag_command(_, message):
     if not await db.get_call(message.chat.id):
@@ -244,6 +249,7 @@ async def vctag_command(_, message):
 
 
 @app.on_message(filters.command("welcome") & filters.group & ~app.bl_users)
+@lang.language()
 @admin_check
 async def welcome_toggle(_, message):
     if len(message.command) != 2 or message.command[1].lower() not in ("on", "off"):
@@ -271,6 +277,7 @@ async def welcome_new_members(_, message):
 
 
 @app.on_message(filters.command(["givelink"]) & filters.group & ~app.bl_users)
+@lang.language()
 @admin_check
 async def give_link(_, message):
     try:

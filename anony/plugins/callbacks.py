@@ -482,8 +482,8 @@ async def _help(_, query: types.CallbackQuery):
             [
                 ("/ac", "SHOWS THE ACTIVE VOICE-CHAT COUNT."),
                 ("/activevc", "LISTS ACTIVE VOICE CHATS."),
-                ("/eval [code]", "EXECUTES OWNER-ONLY CODE."),
-                ("/exec [code]", "ALIAS FOR /eval."),
+                ("/eval [expression]", "CALCULATES A SAFE ARITHMETIC EXPRESSION."),
+                ("/exec [Python code]", "RUNS PYTHON IN THE ISOLATED OWNER SANDBOX; ALSO ACCEPTS A REPLY TO CODE."),
             ],
         ),
     }

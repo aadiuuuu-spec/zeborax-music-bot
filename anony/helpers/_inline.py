@@ -410,8 +410,10 @@ class Inline:
                 ],
                 [
                     self.ikb(text="🎼 Personal Playlists", callback_data="help playlists", style=enums.ButtonStyle.PRIMARY),
-                    self.ikb(text="🧩 Community & Utilities", callback_data="help community", style=enums.ButtonStyle.SUCCESS),
                     self.ikb(text="💼 Business Center", callback_data="biz:open", style=enums.ButtonStyle.SUCCESS),
+                ],
+                [
+                    self.ikb(text="🧩 Community & Utilities", callback_data="help community", style=enums.ButtonStyle.SUCCESS),
                 ],
                 [self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER)],
             ]

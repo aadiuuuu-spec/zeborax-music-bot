@@ -8,6 +8,7 @@ from pyrogram import filters, types
 
 from anony import app, lang
 from anony.helpers._exec import safe_eval_expression
+from anony.helpers.sandbox import SandboxError, execute_python
 
 
 _OWNER_ONLY = filters.user(app.owner)
@@ -22,7 +23,7 @@ async def eval_handler(_, message: types.Message):
         return await message.reply_text("⛔ This command is available to the bot owner only.")
     if len(message.command) < 2:
         return await message.reply_text(
-            "Usage: /eval EXPRESSION\nExample: /eval (12 + 8) * 3"
+            "Usage: /eval EXPRESSION\\nExample: /eval (12 + 8) * 3"
         )
 
     expression = message.text.split(None, 1)[1]
@@ -34,7 +35,7 @@ async def eval_handler(_, message: types.Message):
         )
 
     await message.reply_text(
-        f"🧮 <b>Result</b>\n<code>{escape(str(result))}</code>"
+        f"🧮 <b>Result</b>\\n<code>{escape(str(result))}</code>"
     )
 
 
@@ -42,12 +43,17 @@ async def eval_handler(_, message: types.Message):
 @app.on_edited_message(filters.command("exec") & _OWNER_ONLY)
 @lang.language()
 async def exec_handler(_, message: types.Message):
-    """Fail closed until a genuinely isolated execution service is configured."""
+    """Run owner-supplied Python only in the separately hosted sandbox service."""
     if not message.from_user or message.from_user.id != app.owner:
         return await message.reply_text("⛔ This command is available to the bot owner only.")
-    await message.reply_text(
-        "🔒 <b>/exec is currently disabled.</b>\n"
-        "A secure isolated sandbox is not configured. "
-        "Running multi-line Python inside the bot process could expose bot credentials "
-        "and server data, so execution is blocked."
-    )
+
+    source = message.text.split(None, 1)[1] if len(message.command) > 1 else ""
+    if not source and message.reply_to_message:
+        source = message.reply_to_message.text or message.reply_to_message.caption or ""
+
+    try:
+        result = await execute_python(source)
+    except (SandboxError, ValueError) as exc:
+        return await message.reply_text(f"⚠️ <b>/exec:</b> {escape(str(exc))}")
+
+    await message.reply_text(f"🐍 <b>Python sandbox</b>\\n<pre>{escape(result[:3500])}</pre>")

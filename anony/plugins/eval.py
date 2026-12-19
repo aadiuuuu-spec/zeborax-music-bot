@@ -23,7 +23,7 @@ async def eval_handler(_, message: types.Message):
         return await message.reply_text("⛔ This command is available to the bot owner only.")
     if len(message.command) < 2:
         return await message.reply_text(
-            "Usage: /eval EXPRESSION\\nExample: /eval (12 + 8) * 3"
+            "Usage: /eval EXPRESSION\nExample: /eval (12 + 8) * 3"
         )
 
     expression = message.text.split(None, 1)[1]
@@ -35,7 +35,7 @@ async def eval_handler(_, message: types.Message):
         )
 
     await message.reply_text(
-        f"🧮 <b>Result</b>\\n<code>{escape(str(result))}</code>"
+        f"🧮 <b>Result</b>\n<code>{escape(str(result))}</code>"
     )
 
 
@@ -57,4 +57,4 @@ async def exec_handler(_, message: types.Message):
     except (SandboxError, ValueError) as exc:
         return await message.reply_text(f"⚠️ <b>/exec:</b> {escape(str(exc))}")
 
-    await message.reply_text(f"🐍 <b>Python sandbox</b>\\n<pre>{escape(result[:3500])}</pre>")
+    await message.reply_text(f"🐍 <b>Python sandbox</b>\n<pre>{escape(result[:3500])}</pre>")

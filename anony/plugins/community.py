@@ -177,14 +177,23 @@ async def _tag_worker(chat_id, command_message, members):
                 break
             chunk = members[start:start + 5]
             mentions = " ".join(user_mention(uid, name) for uid, name in chunk)
-            await app.send_message(chat_id, f"📣 {mentions}", disable_web_page_preview=True)
-            sent += len(chunk)
+            while True:
+                try:
+                    await app.send_message(chat_id, f"📣 {mentions}", disable_web_page_preview=True)
+                    sent += len(chunk)
+                    break
+                except errors.FloodWait as exc:
+                    wait_seconds = max(1, int(exc.value))
+                    logger.warning(
+                        "Tag-all FloodWait in %s; retrying the same batch after %ss",
+                        chat_id,
+                        wait_seconds,
+                    )
+                    await asyncio.sleep(wait_seconds)
             await asyncio.sleep(3)
     except asyncio.CancelledError:
         cancelled = True
         raise
-    except errors.FloodWait as exc:
-        await asyncio.sleep(min(exc.value, 30))
     except Exception as exc:
         logger.warning("Tag-all failed in %s: %s", chat_id, exc)
     finally:

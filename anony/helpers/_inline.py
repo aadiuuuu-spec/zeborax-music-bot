@@ -410,6 +410,7 @@ class Inline:
                 ],
                 [
                     self.ikb(text="🎼 Personal Playlists", callback_data="help playlists", style=enums.ButtonStyle.PRIMARY),
+                    self.ikb(text="🧩 Community & Utilities", callback_data="help community", style=enums.ButtonStyle.SUCCESS),
                     self.ikb(text="💼 Business Center", callback_data="biz:open", style=enums.ButtonStyle.SUCCESS),
                 ],
                 [self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER)],
@@ -438,6 +439,11 @@ class Inline:
                 ("🚀 GETTING STARTED", "help tools_start"),
                 ("🌐 LANGUAGE", "help tools_language"),
                 ("📊 STATUS & STATS", "help tools_status"),
+            ],
+            "community": [
+                ("💬 MEMBER FEATURES", "help community_members"),
+                ("🎨 IMAGE & TEXT TOOLS", "help community_media"),
+                ("🔗 GROUP UTILITIES", "help community_access"),
             ],
             "sudo": [
                 ("👑 SUDO MANAGEMENT", "help sudo_management"),

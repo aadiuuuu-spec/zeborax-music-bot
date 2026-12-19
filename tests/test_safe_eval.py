@@ -29,7 +29,7 @@ class SafeEvalTests(unittest.TestCase):
 
     def test_bounds_expression_and_power(self):
         with self.assertRaises(ValueError):
-            safe_eval_expression("1" * 300)
+            safe_eval_expression(("1+" * 150) + "1")
         with self.assertRaises(ValueError):
             safe_eval_expression("2 ** 101")
 

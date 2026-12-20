@@ -266,11 +266,11 @@ class TgCall(PyTgCalls):
         requester = escape(clean_requester(media.user))
         media_type = "Video" if media.video else "Audio"
         caption = (
-            f"<b>🎵 {media_type} Backup</b>\\n"
-            f"<b>Title:</b> {title}\\n"
-            f"<b>Requested by:</b> {requester}\\n"
-            f"<b>Source chat:</b> <code>{chat_id}</code>\\n"
-            f"<b>Duration:</b> {escape(str(media.duration or 'Unknown'))}\\n"
+            f"<b>🎵 {media_type} Backup</b>\n"
+            f"<b>Title:</b> {title}\n"
+            f"<b>Requested by:</b> {requester}\n"
+            f"<b>Source chat:</b> <code>{chat_id}</code>\n"
+            f"<b>Duration:</b> {escape(str(media.duration or 'Unknown'))}\n"
             f"<b>Source:</b> {source or 'Unavailable'}"
         )
         try:

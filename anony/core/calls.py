@@ -44,6 +44,7 @@ class TgCall(PyTgCalls):
         self.clients = []
         self.player_thumbs = {}
         self.thumb_tasks = {}
+        self.backup_tasks = set()
 
     def _player_card_html(
         self,
@@ -255,6 +256,48 @@ class TgCall(PyTgCalls):
         except Exception as exc:
             logger.warning(f"Deferred player artwork failed in {chat_id}: {exc}")
 
+    async def _backup_played_media(self, media, chat_id: int) -> None:
+        """Archive each successfully started media item without blocking playback."""
+        if not config.STORAGE_CHANNEL or not media.file_path:
+            return
+
+        title = escape(str(media.title or "Unknown media"))
+        source = escape(str(media.url or ""))
+        requester = escape(clean_requester(media.user))
+        media_type = "Video" if media.video else "Audio"
+        caption = (
+            f"<b>🎵 {media_type} Backup</b>\n"
+            f"<b>Title:</b> {title}\n"
+            f"<b>Requested by:</b> {requester}\n"
+            f"<b>Source chat:</b> <code>{chat_id}</code>\n"
+            f"<b>Duration:</b> {escape(str(media.duration or 'Unknown'))}\n"
+            f"<b>Source:</b> {source or 'Unavailable'}"
+        )
+        try:
+            await app.send_document(
+                chat_id=config.STORAGE_CHANNEL,
+                document=media.file_path,
+                caption=caption,
+            )
+            logger.info(
+                "MEDIA_BACKUP_OK chat=%s media_id=%s type=%s",
+                chat_id, media.id, media_type,
+            )
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.warning(
+                "MEDIA_BACKUP_FAILED chat=%s media_id=%s: %s",
+                chat_id, media.id, exc,
+            )
+
+    def _schedule_media_backup(self, media, chat_id: int) -> None:
+        if not config.STORAGE_CHANNEL or not media.file_path:
+            return
+        task = asyncio.create_task(self._backup_played_media(media, chat_id))
+        self.backup_tasks.add(task)
+        task.add_done_callback(self.backup_tasks.discard)
+
     async def play_media(
         self,
         chat_id: int,
@@ -293,6 +336,7 @@ class TgCall(PyTgCalls):
                 config=types.GroupCallConfig(auto_start=False),
             )
             if not seek_time:
+                self._schedule_media_backup(media, chat_id)
                 media.time = 1
                 await db.add_call(chat_id)
                 self.player_thumbs.pop(chat_id, None)

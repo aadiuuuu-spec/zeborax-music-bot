@@ -617,16 +617,17 @@ class Inline:
     def start_key(
         self, lang: dict, private: bool = False
     ) -> types.InlineKeyboardMarkup:
+        """Build the start menu using a consistent, minimal symbol set."""
         rows = []
         if private:
             rows.append([
                 self.ikb(
-                    text="♫ OPEN MUSIC APP",
+                    text="▷  MUSIC APP",
                     web_app=types.WebAppInfo(url=config.MUSIC_APP_URL),
                     style=enums.ButtonStyle.PRIMARY,
                 ),
                 self.ikb(
-                    text="💼 BUSINESS CENTER",
+                    text="✦  BUSINESS CENTER",
                     callback_data="biz:open",
                     style=enums.ButtonStyle.SUCCESS,
                 ),
@@ -634,31 +635,31 @@ class Inline:
         rows.extend([
             [
                 self.ikb(
-                    text="➕ ADD TO GROUP",
+                    text="＋  ADD TO GROUP",
                     url=f"https://t.me/{app.username}?startgroup=true",
                     style=enums.ButtonStyle.SUCCESS,
                 )
             ],
             [
                 self.ikb(
-                    text="📖 COMMANDS",
+                    text="≡  COMMANDS",
                     callback_data="help",
                     style=enums.ButtonStyle.PRIMARY,
                 ),
                 self.ikb(
-                    text="🌐 LANGUAGE",
+                    text="◎  LANGUAGE",
                     callback_data="language",
                     style=enums.ButtonStyle.DEFAULT,
                 ),
             ],
             [
                 self.ikb(
-                    text="✦ SUPPORT",
+                    text="✦  SUPPORT",
                     url=config.SUPPORT_CHAT,
                     style=enums.ButtonStyle.SUCCESS,
                 ),
                 self.ikb(
-                    text="✦ DEVELOPER",
+                    text="✧  DEVELOPER",
                     url=f"https://t.me/{config.OWNER_USERNAME.lstrip('@')}",
                     style=enums.ButtonStyle.DEFAULT,
                 ),

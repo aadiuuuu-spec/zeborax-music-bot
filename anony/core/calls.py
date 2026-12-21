@@ -171,6 +171,7 @@ class TgCall(PyTgCalls):
         status: str | None = None,
         action: str | None = None,
         playing: bool = True,
+        style_tick: int = 0,
     ):
         media = queue.get_current(chat_id)
         if not media:
@@ -207,6 +208,7 @@ class TgCall(PyTgCalls):
                 autoplay=autoplay_enabled,
                 elapsed=media.time,
                 total=media.duration_sec,
+                style_tick=style_tick,
             ),
             media_blocks,
         )

@@ -338,53 +338,71 @@ class Inline:
         autoplay: bool = False,
         elapsed: float = 0,
         total: float = 0,
+        style_tick: int = 0,
     ) -> types.InlineKeyboardMarkup:
-        """Compact player actions with a full-width green live progress pill."""
+        """Build the full-width progress and balanced player action layout."""
         if remove:
             return self.ikm([])
+
+        palette = (
+            enums.ButtonStyle.PRIMARY,
+            enums.ButtonStyle.SUCCESS,
+            enums.ButtonStyle.DANGER,
+        )
+        tick = int(style_tick or 0) % len(palette)
+        progress_style = palette[tick]
+        action_style = palette[(tick + 1) % len(palette)]
+        secondary_style = palette[(tick + 2) % len(palette)]
 
         return self.ikm([
             [
                 self.ikb(
                     text=self._progress_label(elapsed, total),
                     callback_data="player_progress",
-                    style=enums.ButtonStyle.SUCCESS,
+                    style=progress_style,
                 ),
             ],
             [
                 self.ikb(
-                    text="⏸ Pause" if playing else "▶️ Resume",
+                    text="⏸  Pause" if playing else "▶️  Resume",
                     callback_data=f"controls {'pause' if playing else 'resume'} {chat_id}",
-                    style=enums.ButtonStyle.PRIMARY,
+                    style=action_style,
                 ),
                 self.ikb(
-                    text="⏭ Skip",
+                    text="⏭  Skip",
                     callback_data=f"controls skip {chat_id}",
-                    style=enums.ButtonStyle.PRIMARY,
+                    style=secondary_style,
                 ),
-            ],
-            [
                 self.ikb(
-                    text="⏹ Stop",
+                    text="⏹  Stop",
                     callback_data=f"controls stop {chat_id}",
-                    style=enums.ButtonStyle.DANGER,
-                ),
-                self.ikb(
-                    text="♡ Save",
-                    callback_data=f"favorites save {chat_id}",
-                    style=enums.ButtonStyle.SUCCESS,
+                    style=progress_style,
                 ),
             ],
             [
                 self.ikb(
-                    text="🔀 Shuffle",
+                    text="✨  Autoplay: ON" if autoplay else "✨  Autoplay: OFF",
+                    callback_data=f"autoplay toggle {chat_id}",
+                    style=progress_style,
+                ),
+            ],
+            [
+                self.ikb(
+                    text="🔀  Shuffle",
                     callback_data=f"controls shuffle {chat_id}",
-                    style=enums.ButtonStyle.PRIMARY,
+                    style=secondary_style,
                 ),
                 self.ikb(
-                    text="✨ Autoplay: ON" if autoplay else "✨ Autoplay: OFF",
-                    callback_data=f"autoplay toggle {chat_id}",
-                    style=enums.ButtonStyle.SUCCESS if autoplay else enums.ButtonStyle.DEFAULT,
+                    text="♡  Save",
+                    callback_data=f"favorites save {chat_id}",
+                    style=action_style,
+                ),
+            ],
+            [
+                self.ikb(
+                    text="✕  Close",
+                    callback_data="player close",
+                    style=palette[(tick + 2) % len(palette)],
                 ),
             ],
         ])

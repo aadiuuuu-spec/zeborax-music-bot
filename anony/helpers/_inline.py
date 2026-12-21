@@ -332,6 +332,7 @@ class Inline:
         self,
         chat_id: int,
         status: str = None,
+        timer: str = None,
         remove: bool = False,
         playing: bool = True,
         autoplay: bool = False,

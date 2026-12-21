@@ -340,7 +340,7 @@ class Inline:
         total: float = 0,
         style_tick: int = 0,
     ) -> types.InlineKeyboardMarkup:
-        """Build the full-width progress and balanced player action layout."""
+        """Build a clean symbol-led player with a prominent full-width close row."""
         if remove:
             return self.ikm([])
 
@@ -364,43 +364,43 @@ class Inline:
             ],
             [
                 self.ikb(
-                    text="⏸  Pause" if playing else "▶️  Resume",
+                    text="Ⅱ  PAUSE" if playing else "▷  RESUME",
                     callback_data=f"controls {'pause' if playing else 'resume'} {chat_id}",
                     style=action_style,
                 ),
                 self.ikb(
-                    text="⏭  Skip",
+                    text="»  SKIP",
                     callback_data=f"controls skip {chat_id}",
                     style=secondary_style,
                 ),
                 self.ikb(
-                    text="⏹  Stop",
+                    text="□  STOP",
                     callback_data=f"controls stop {chat_id}",
                     style=progress_style,
                 ),
             ],
             [
                 self.ikb(
-                    text="✨  Autoplay: ON" if autoplay else "✨  Autoplay: OFF",
+                    text="✦  AUTOPLAY: ON" if autoplay else "✦  AUTOPLAY: OFF",
                     callback_data=f"autoplay toggle {chat_id}",
                     style=progress_style,
                 ),
             ],
             [
                 self.ikb(
-                    text="🔀  Shuffle",
+                    text="⤨  SHUFFLE",
                     callback_data=f"controls shuffle {chat_id}",
                     style=secondary_style,
                 ),
                 self.ikb(
-                    text="♡  Save",
+                    text="♡  SAVE",
                     callback_data=f"favorites save {chat_id}",
                     style=action_style,
                 ),
             ],
             [
                 self.ikb(
-                    text="✕  Close",
+                    text="━━━━━━━━  ×  CLOSE PLAYER  ━━━━━━━━",
                     callback_data="player close",
                     style=palette[(tick + 2) % len(palette)],
                 ),

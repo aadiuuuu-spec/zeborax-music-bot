@@ -308,7 +308,7 @@ class Inline:
                 pass
 
     def cancel_dl(self, text) -> types.InlineKeyboardMarkup:
-        return self.ikm([[self.ikb(text=text, callback_data="cancel_dl")]])
+        return self.ikm([[self.ikb(text="×  " + text, callback_data="cancel_dl")]])
 
     @staticmethod
     def _progress_label(elapsed: float, total: float) -> str:
@@ -340,7 +340,7 @@ class Inline:
         total: float = 0,
         style_tick: int = 0,
     ) -> types.InlineKeyboardMarkup:
-        """Build the full-width progress and balanced player action layout."""
+        """Build a clean symbol-led player with a prominent full-width close row."""
         if remove:
             return self.ikm([])
 
@@ -364,43 +364,43 @@ class Inline:
             ],
             [
                 self.ikb(
-                    text="⏸  Pause" if playing else "▶️  Resume",
+                    text="Ⅱ  PAUSE" if playing else "▷  RESUME",
                     callback_data=f"controls {'pause' if playing else 'resume'} {chat_id}",
                     style=action_style,
                 ),
                 self.ikb(
-                    text="⏭  Skip",
+                    text="»  SKIP",
                     callback_data=f"controls skip {chat_id}",
                     style=secondary_style,
                 ),
                 self.ikb(
-                    text="⏹  Stop",
+                    text="□  STOP",
                     callback_data=f"controls stop {chat_id}",
                     style=progress_style,
                 ),
             ],
             [
                 self.ikb(
-                    text="✨  Autoplay: ON" if autoplay else "✨  Autoplay: OFF",
+                    text="✦  AUTOPLAY: ON" if autoplay else "✦  AUTOPLAY: OFF",
                     callback_data=f"autoplay toggle {chat_id}",
                     style=progress_style,
                 ),
             ],
             [
                 self.ikb(
-                    text="🔀  Shuffle",
+                    text="⤨  SHUFFLE",
                     callback_data=f"controls shuffle {chat_id}",
                     style=secondary_style,
                 ),
                 self.ikb(
-                    text="♡  Save",
+                    text="♡  SAVE",
                     callback_data=f"favorites save {chat_id}",
                     style=action_style,
                 ),
             ],
             [
                 self.ikb(
-                    text="✕  Close",
+                    text="━━━━━━━━  ×  CLOSE PLAYER  ━━━━━━━━",
                     callback_data="player close",
                     style=palette[(tick + 2) % len(palette)],
                 ),
@@ -412,64 +412,64 @@ class Inline:
     ) -> types.InlineKeyboardMarkup:
         if back:
             rows = [[
-                self.ikb(text="‹ Back", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
-                self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER),
-                self.ikb(text="⌂ Home", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
+                self.ikb(text="‹  BACK", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
+                self.ikb(text="×  CLOSE", callback_data="help close", style=enums.ButtonStyle.DANGER),
+                self.ikb(text="⌂  HOME", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
             ]]
         else:
             rows = [
                 [
-                    self.ikb(text="🎧 Music & Playback", callback_data="help music", style=enums.ButtonStyle.PRIMARY),
-                    self.ikb(text="🛡 Group Settings", callback_data="help group", style=enums.ButtonStyle.SUCCESS),
+                    self.ikb(text="❍  MUSIC & PLAYBACK", callback_data="help music", style=enums.ButtonStyle.PRIMARY),
+                    self.ikb(text="❍  GROUP SETTINGS", callback_data="help group", style=enums.ButtonStyle.SUCCESS),
                 ],
                 [
-                    self.ikb(text="🧰 Bot Tools", callback_data="help tools", style=enums.ButtonStyle.SUCCESS),
-                    self.ikb(text="👑 Owner / Sudo", callback_data="help sudo", style=enums.ButtonStyle.PRIMARY),
+                    self.ikb(text="❍  BOT TOOLS", callback_data="help tools", style=enums.ButtonStyle.SUCCESS),
+                    self.ikb(text="❍  OWNER / SUDO", callback_data="help sudo", style=enums.ButtonStyle.PRIMARY),
                 ],
                 [
-                    self.ikb(text="🎼 Personal Playlists", callback_data="help playlists", style=enums.ButtonStyle.PRIMARY),
-                    self.ikb(text="💼 Business Center", callback_data="biz:open", style=enums.ButtonStyle.SUCCESS),
+                    self.ikb(text="❍  PERSONAL PLAYLISTS", callback_data="help playlists", style=enums.ButtonStyle.PRIMARY),
+                    self.ikb(text="❍  BUSINESS CENTER", callback_data="biz:open", style=enums.ButtonStyle.SUCCESS),
                 ],
                 [
-                    self.ikb(text="🧩 Community & Utilities", callback_data="help community", style=enums.ButtonStyle.SUCCESS),
+                    self.ikb(text="❍  COMMUNITY & UTILITIES", callback_data="help community", style=enums.ButtonStyle.SUCCESS),
                 ],
-                [self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER)],
+                [self.ikb(text="×  CLOSE", callback_data="help close", style=enums.ButtonStyle.DANGER)],
             ]
         return self.ikm(rows)
 
     def help_music_markup(self) -> types.InlineKeyboardMarkup:
         return self.ikm([
-            [self.ikb(text="🎵 PLAY", callback_data="help music_play", style=enums.ButtonStyle.PRIMARY)],
-            [self.ikb(text="📚 QUEUE & SAVED TRACKS", callback_data="help music_queue", style=enums.ButtonStyle.SUCCESS)],
-            [self.ikb(text="🎛 PLAYER CONTROLS", callback_data="help music_controls", style=enums.ButtonStyle.PRIMARY)],
+            [self.ikb(text="▷  PLAY", callback_data="help music_play", style=enums.ButtonStyle.PRIMARY)],
+            [self.ikb(text="❍  QUEUE & SAVED TRACKS", callback_data="help music_queue", style=enums.ButtonStyle.SUCCESS)],
+            [self.ikb(text="❍  PLAYER CONTROLS", callback_data="help music_controls", style=enums.ButtonStyle.PRIMARY)],
             [
-                self.ikb(text="‹ Back", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
-                self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER),
-                self.ikb(text="⌂ Home", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
+                self.ikb(text="‹  BACK", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
+                self.ikb(text="×  CLOSE", callback_data="help close", style=enums.ButtonStyle.DANGER),
+                self.ikb(text="⌂  HOME", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
             ],
         ])
 
     def help_sections_markup(self, category: str) -> types.InlineKeyboardMarkup:
         sections = {
             "group": [
-                ("⚙️ PLAYBACK ACCESS", "help group_playback"),
-                ("🔔 VOICE CHAT & JOIN REQUESTS", "help group_voice"),
+                ("❍  PLAYBACK ACCESS", "help group_playback"),
+                ("❍  VOICE CHAT & JOIN REQUESTS", "help group_voice"),
             ],
             "tools": [
-                ("🚀 GETTING STARTED", "help tools_start"),
-                ("🌐 LANGUAGE", "help tools_language"),
-                ("📊 STATUS & STATS", "help tools_status"),
+                ("❍  GETTING STARTED", "help tools_start"),
+                ("◎  LANGUAGE", "help tools_language"),
+                ("❍  STATUS & STATS", "help tools_status"),
             ],
             "community": [
-                ("💬 MEMBER FEATURES", "help community_members"),
-                ("🎨 IMAGE & TEXT TOOLS", "help community_media"),
-                ("🔗 GROUP UTILITIES", "help community_access"),
+                ("❍  MEMBER FEATURES", "help community_members"),
+                ("❍  IMAGE & TEXT TOOLS", "help community_media"),
+                ("❍  GROUP UTILITIES", "help community_access"),
             ],
             "sudo": [
-                ("👑 SUDO MANAGEMENT", "help sudo_management"),
-                ("📡 BROADCAST & SERVICE", "help sudo_service"),
-                ("🚫 BLACKLIST", "help sudo_blacklist"),
-                ("🛠 OWNER-ONLY TOOLS", "help sudo_owner"),
+                ("❍  SUDO MANAGEMENT", "help sudo_management"),
+                ("❍  BROADCAST & SERVICE", "help sudo_service"),
+                ("⊘  BLACKLIST", "help sudo_blacklist"),
+                ("❍  OWNER-ONLY TOOLS", "help sudo_owner"),
             ],
         }
         rows = [
@@ -477,26 +477,26 @@ class Inline:
             for label, callback in sections.get(category, [])
         ]
         rows.append([
-            self.ikb(text="‹ Back", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
-            self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER),
-            self.ikb(text="⌂ Home", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
+            self.ikb(text="‹  BACK", callback_data="help back", style=enums.ButtonStyle.PRIMARY),
+            self.ikb(text="×  CLOSE", callback_data="help close", style=enums.ButtonStyle.DANGER),
+            self.ikb(text="⌂  HOME", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
         ])
         return self.ikm(rows)
 
     def help_subsection_markup(self, parent: str) -> types.InlineKeyboardMarkup:
         return self.ikm([[
-            self.ikb(text="‹ Back", callback_data=f"help {parent}", style=enums.ButtonStyle.PRIMARY),
-            self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER),
-            self.ikb(text="⌂ Home", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
+            self.ikb(text="‹  BACK", callback_data=f"help {parent}", style=enums.ButtonStyle.PRIMARY),
+            self.ikb(text="×  CLOSE", callback_data="help close", style=enums.ButtonStyle.DANGER),
+            self.ikb(text="⌂  HOME", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
         ]])
 
 
     def help_music_page_markup(self) -> types.InlineKeyboardMarkup:
         return self.ikm([
             [
-                self.ikb(text="‹ Back", callback_data="help music", style=enums.ButtonStyle.PRIMARY),
-                self.ikb(text="✕ Close", callback_data="help close", style=enums.ButtonStyle.DANGER),
-                self.ikb(text="⌂ Home", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
+                self.ikb(text="‹  BACK", callback_data="help music", style=enums.ButtonStyle.PRIMARY),
+                self.ikb(text="×  CLOSE", callback_data="help close", style=enums.ButtonStyle.DANGER),
+                self.ikb(text="⌂  HOME", callback_data="help back", style=enums.ButtonStyle.SUCCESS),
             ],
         ])
 
@@ -504,26 +504,26 @@ class Inline:
         return self.ikm([
             [
                 self.ikb(
-                    text="♫ 𝖮ᴘᴇɴ 𝖬ᴜsɪᴄ 𝖠ᴘᴘ",
+                    text="▷  MUSIC APP",
                     web_app=types.WebAppInfo(url=config.MUSIC_APP_URL),
                     style=enums.ButtonStyle.SUCCESS,
                 )
             ],
             [
                 self.ikb(
-                    text="➕ 𝖠ᴅᴅ 𝖹ᴇᴠᴏʀᴀX ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ",
+                    text="＋  ADD TO GROUP",
                     url=f"https://t.me/{app.username}?startgroup=true",
                     style=enums.ButtonStyle.PRIMARY,
                 )
             ],
             [
                 self.ikb(
-                    text="𝖲ᴜᴘᴘᴏʀᴛ",
+                    text="✦  SUPPORT",
                     url=config.SUPPORT_CHAT,
                     style=enums.ButtonStyle.SUCCESS,
                 ),
                 self.ikb(
-                    text="𝖣ᴇᴠᴇʟᴏᴘᴇʀ",
+                    text="✧  DEVELOPER",
                     url=f"https://t.me/{config.OWNER_USERNAME.lstrip('@')}",
                     style=enums.ButtonStyle.PRIMARY,
                 ),
@@ -535,7 +535,7 @@ class Inline:
 
         buttons = [
             self.ikb(
-                text=f"{name} ({code}) {'✔️' if code == _lang else ''}",
+                text=f"❍  {name} ({code}) {'✓' if code == _lang else ''}",
                 callback_data=f"lang_change {code}",
                 style=enums.ButtonStyle.SUCCESS if code == _lang else enums.ButtonStyle.DEFAULT,
             )
@@ -545,7 +545,7 @@ class Inline:
         return self.ikm(rows)
 
     def ping_markup(self, text: str) -> types.InlineKeyboardMarkup:
-        return self.ikm([[self.ikb(text=text, url=config.SUPPORT_CHAT, style=enums.ButtonStyle.SUCCESS)]])
+        return self.ikm([[self.ikb(text="✦  " + text, url=config.SUPPORT_CHAT, style=enums.ButtonStyle.SUCCESS)]])
 
     def play_queued(
         self, chat_id: int, item_id: str, _text: str
@@ -565,12 +565,12 @@ class Inline:
         return self.ikm(
             [[
                 self.ikb(
-                    text="ENABLE",
+                    text="▷  ENABLE",
                     callback_data=f"autoplay enable {chat_id}",
                     style=enums.ButtonStyle.PRIMARY,
                 ),
                 self.ikb(
-                    text="DISABLE",
+                    text="□  DISABLE",
                     callback_data=f"autoplay disable {chat_id}",
                     style=enums.ButtonStyle.DANGER,
                 ),
@@ -582,7 +582,7 @@ class Inline:
     ) -> types.InlineKeyboardMarkup:
         _action = "pause" if playing else "resume"
         return self.ikm(
-            [[self.ikb(text=_text, callback_data=f"controls {_action} {chat_id} q", style=enums.ButtonStyle.SUCCESS if playing else enums.ButtonStyle.PRIMARY)]]
+            [[self.ikb(text=("Ⅱ  " if playing else "▷  ") + _text, callback_data=f"controls {_action} {chat_id} q", style=enums.ButtonStyle.SUCCESS if playing else enums.ButtonStyle.PRIMARY)]]
         )
 
     def settings_markup(
@@ -592,24 +592,24 @@ class Inline:
             [
                 [
                     self.ikb(
-                        text=lang["play_mode"] + " ➜",
+                        text="❍  " + lang["play_mode"] + "  ›",
                         callback_data="settings",
                     ),
-                    self.ikb(text=admin_only, callback_data="settings play", style=enums.ButtonStyle.SUCCESS if admin_only else enums.ButtonStyle.DEFAULT),
+                    self.ikb(text=("●  " if admin_only else "○  ") + str(admin_only), callback_data="settings play", style=enums.ButtonStyle.SUCCESS if admin_only else enums.ButtonStyle.DEFAULT),
                 ],
                 [
                     self.ikb(
-                        text=lang["cmd_delete"] + " ➜",
+                        text="❍  " + lang["cmd_delete"] + "  ›",
                         callback_data="settings",
                     ),
-                    self.ikb(text=cmd_delete, callback_data="settings delete", style=enums.ButtonStyle.SUCCESS if cmd_delete else enums.ButtonStyle.DEFAULT),
+                    self.ikb(text=("●  " if cmd_delete else "○  ") + str(cmd_delete), callback_data="settings delete", style=enums.ButtonStyle.SUCCESS if cmd_delete else enums.ButtonStyle.DEFAULT),
                 ],
                 [
                     self.ikb(
-                        text=lang["language"] + " ➜",
+                        text="❍  " + lang["language"] + "  ›",
                         callback_data="settings",
                     ),
-                    self.ikb(text=lang_codes[language], callback_data="language", style=enums.ButtonStyle.PRIMARY),
+                    self.ikb(text="◎  " + lang_codes[language], callback_data="language", style=enums.ButtonStyle.PRIMARY),
                 ],
             ]
         )
@@ -617,16 +617,17 @@ class Inline:
     def start_key(
         self, lang: dict, private: bool = False
     ) -> types.InlineKeyboardMarkup:
+        """Build the start menu using a consistent, minimal symbol set."""
         rows = []
         if private:
             rows.append([
                 self.ikb(
-                    text="♫ OPEN MUSIC APP",
+                    text="▷  MUSIC APP",
                     web_app=types.WebAppInfo(url=config.MUSIC_APP_URL),
                     style=enums.ButtonStyle.PRIMARY,
                 ),
                 self.ikb(
-                    text="💼 BUSINESS CENTER",
+                    text="✦  BUSINESS CENTER",
                     callback_data="biz:open",
                     style=enums.ButtonStyle.SUCCESS,
                 ),
@@ -634,31 +635,31 @@ class Inline:
         rows.extend([
             [
                 self.ikb(
-                    text="➕ ADD TO GROUP",
+                    text="＋  ADD TO GROUP",
                     url=f"https://t.me/{app.username}?startgroup=true",
                     style=enums.ButtonStyle.SUCCESS,
                 )
             ],
             [
                 self.ikb(
-                    text="📖 COMMANDS",
+                    text="≡  COMMANDS",
                     callback_data="help",
                     style=enums.ButtonStyle.PRIMARY,
                 ),
                 self.ikb(
-                    text="🌐 LANGUAGE",
+                    text="◎  LANGUAGE",
                     callback_data="language",
                     style=enums.ButtonStyle.DEFAULT,
                 ),
             ],
             [
                 self.ikb(
-                    text="✦ SUPPORT",
+                    text="✦  SUPPORT",
                     url=config.SUPPORT_CHAT,
                     style=enums.ButtonStyle.SUCCESS,
                 ),
                 self.ikb(
-                    text="✦ DEVELOPER",
+                    text="✧  DEVELOPER",
                     url=f"https://t.me/{config.OWNER_USERNAME.lstrip('@')}",
                     style=enums.ButtonStyle.DEFAULT,
                 ),
@@ -671,7 +672,7 @@ class Inline:
             [
                 [
                     self.ikb(text="❐", copy_text=link),
-                    self.ikb(text="Youtube", url=link),
+                    self.ikb(text="▷  YOUTUBE", url=link),
                 ],
             ]
         )

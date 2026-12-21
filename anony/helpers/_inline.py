@@ -605,35 +605,32 @@ class Inline:
                 self.ikb(
                     text="♫ OPEN MUSIC APP",
                     web_app=types.WebAppInfo(url=config.MUSIC_APP_URL),
-                    style=enums.ButtonStyle.SUCCESS,
-                )
-            ])
-        if private:
-            rows.append([
+                    style=enums.ButtonStyle.PRIMARY,
+                ),
                 self.ikb(
                     text="💼 BUSINESS CENTER",
                     callback_data="biz:open",
                     style=enums.ButtonStyle.SUCCESS,
-                )
+                ),
             ])
         rows.extend([
             [
                 self.ikb(
                     text="➕ ADD TO GROUP",
                     url=f"https://t.me/{app.username}?startgroup=true",
-                    style=enums.ButtonStyle.PRIMARY,
+                    style=enums.ButtonStyle.SUCCESS,
                 )
             ],
             [
                 self.ikb(
                     text="📖 COMMANDS",
                     callback_data="help",
-                    style=enums.ButtonStyle.SUCCESS,
+                    style=enums.ButtonStyle.PRIMARY,
                 ),
                 self.ikb(
                     text="🌐 LANGUAGE",
                     callback_data="language",
-                    style=enums.ButtonStyle.PRIMARY,
+                    style=enums.ButtonStyle.DEFAULT,
                 ),
             ],
             [
@@ -645,7 +642,7 @@ class Inline:
                 self.ikb(
                     text="✦ DEVELOPER",
                     url=f"https://t.me/{config.OWNER_USERNAME.lstrip('@')}",
-                    style=enums.ButtonStyle.PRIMARY,
+                    style=enums.ButtonStyle.DEFAULT,
                 ),
             ],
         ])

@@ -332,7 +332,6 @@ class Inline:
         self,
         chat_id: int,
         status: str = None,
-        timer: str = None,
         remove: bool = False,
         playing: bool = True,
         autoplay: bool = False,
@@ -340,7 +339,7 @@ class Inline:
         total: float = 0,
         style_tick: int = 0,
     ) -> types.InlineKeyboardMarkup:
-        """Build a roomy two-column player keyboard with a rotating native palette."""
+        """Build the full-width progress and balanced player action layout."""
         if remove:
             return self.ikm([])
 
@@ -364,8 +363,8 @@ class Inline:
             ],
             [
                 self.ikb(
-                    text="⏸  Pause" if playing else "▶️  Resume",
-                    callback_data=f"controls {'pause' if playing else 'resume'} {chat_id}",
+                    text="▶️  Resume",
+                    callback_data=f"controls resume {chat_id}",
                     style=action_style,
                 ),
                 self.ikb(
@@ -373,17 +372,17 @@ class Inline:
                     callback_data=f"controls skip {chat_id}",
                     style=secondary_style,
                 ),
-            ],
-            [
                 self.ikb(
                     text="⏹  Stop",
                     callback_data=f"controls stop {chat_id}",
                     style=progress_style,
                 ),
+            ],
+            [
                 self.ikb(
-                    text="♡  Save",
-                    callback_data=f"favorites save {chat_id}",
-                    style=action_style,
+                    text="✨  Autoplay: ON" if autoplay else "✨  Autoplay: OFF",
+                    callback_data=f"autoplay toggle {chat_id}",
+                    style=progress_style,
                 ),
             ],
             [
@@ -393,9 +392,16 @@ class Inline:
                     style=secondary_style,
                 ),
                 self.ikb(
-                    text="✨  Autoplay: ON" if autoplay else "✨  Autoplay: OFF",
-                    callback_data=f"autoplay toggle {chat_id}",
-                    style=progress_style,
+                    text="♡  Save",
+                    callback_data=f"favorites save {chat_id}",
+                    style=action_style,
+                ),
+            ],
+            [
+                self.ikb(
+                    text="✕  Close",
+                    callback_data="player close",
+                    style=palette[(tick + 2) % len(palette)],
                 ),
             ],
         ])

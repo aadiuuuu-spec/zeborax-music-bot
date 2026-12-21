@@ -339,7 +339,7 @@ class Inline:
         elapsed: float = 0,
         total: float = 0,
     ) -> types.InlineKeyboardMarkup:
-        """Compact player actions with a full-width green live progress pill."""
+        """Keep the compact player keyboard while refreshing its native button palette."""
         if remove:
             return self.ikm([])
 
@@ -348,43 +348,43 @@ class Inline:
                 self.ikb(
                     text=self._progress_label(elapsed, total),
                     callback_data="player_progress",
-                    style=enums.ButtonStyle.SUCCESS,
+                    style=enums.ButtonStyle.PRIMARY,
                 ),
             ],
             [
                 self.ikb(
-                    text="⏸ Pause" if playing else "▶️ Resume",
+                    text="⏸  Pause" if playing else "▶️  Resume",
                     callback_data=f"controls {'pause' if playing else 'resume'} {chat_id}",
-                    style=enums.ButtonStyle.PRIMARY,
+                    style=enums.ButtonStyle.DANGER,
                 ),
                 self.ikb(
-                    text="⏭ Skip",
+                    text="⏭  Skip",
                     callback_data=f"controls skip {chat_id}",
                     style=enums.ButtonStyle.PRIMARY,
                 ),
             ],
             [
                 self.ikb(
-                    text="⏹ Stop",
+                    text="⏹  Stop",
                     callback_data=f"controls stop {chat_id}",
                     style=enums.ButtonStyle.DANGER,
                 ),
                 self.ikb(
-                    text="♡ Save",
+                    text="♡  Save",
                     callback_data=f"favorites save {chat_id}",
                     style=enums.ButtonStyle.SUCCESS,
                 ),
             ],
             [
                 self.ikb(
-                    text="🔀 Shuffle",
+                    text="🔀  Shuffle",
                     callback_data=f"controls shuffle {chat_id}",
                     style=enums.ButtonStyle.PRIMARY,
                 ),
                 self.ikb(
-                    text="✨ Autoplay: ON" if autoplay else "✨ Autoplay: OFF",
+                    text="✨  Autoplay: ON" if autoplay else "✨  Autoplay: OFF",
                     callback_data=f"autoplay toggle {chat_id}",
-                    style=enums.ButtonStyle.SUCCESS if autoplay else enums.ButtonStyle.DEFAULT,
+                    style=enums.ButtonStyle.SUCCESS if autoplay else enums.ButtonStyle.DANGER,
                 ),
             ],
         ])

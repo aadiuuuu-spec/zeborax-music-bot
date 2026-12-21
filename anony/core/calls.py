@@ -45,6 +45,9 @@ class TgCall(PyTgCalls):
         self.player_thumbs = {}
         self.thumb_tasks = {}
         self.backup_tasks = set()
+        # Telegram document uploads can consume substantial memory. Serialize
+        # backups so simultaneous tracks/groups cannot create upload spikes.
+        self.backup_semaphore = asyncio.Semaphore(1)
 
     def _player_card_html(
         self,
@@ -274,11 +277,12 @@ class TgCall(PyTgCalls):
             f"<b>Source:</b> {source or 'Unavailable'}"
         )
         try:
-            await app.send_document(
-                chat_id=config.STORAGE_CHANNEL,
-                document=media.file_path,
-                caption=caption,
-            )
+            async with self.backup_semaphore:
+                await app.send_document(
+                    chat_id=config.STORAGE_CHANNEL,
+                    document=media.file_path,
+                    caption=caption,
+                )
             logger.info(
                 "MEDIA_BACKUP_OK chat=%s media_id=%s type=%s",
                 chat_id, media.id, media_type,

@@ -364,8 +364,8 @@ class Inline:
             ],
             [
                 self.ikb(
-                    text="▶️  Resume",
-                    callback_data=f"controls resume {chat_id}",
+                    text="⏸  Pause" if playing else "▶️  Resume",
+                    callback_data=f"controls {'pause' if playing else 'resume'} {chat_id}",
                     style=action_style,
                 ),
                 self.ikb(

@@ -355,7 +355,7 @@ class Inline:
                 self.ikb(
                     text="⏸  Pause" if playing else "▶️  Resume",
                     callback_data=f"controls {'pause' if playing else 'resume'} {chat_id}",
-                    style=enums.ButtonStyle.PRIMARY,
+                    style=enums.ButtonStyle.DANGER,
                 ),
                 self.ikb(
                     text="⏭  Skip",
@@ -384,7 +384,7 @@ class Inline:
                 self.ikb(
                     text="✨  Autoplay: ON" if autoplay else "✨  Autoplay: OFF",
                     callback_data=f"autoplay toggle {chat_id}",
-                    style=enums.ButtonStyle.SUCCESS if autoplay else enums.ButtonStyle.DEFAULT,
+                    style=enums.ButtonStyle.SUCCESS if autoplay else enums.ButtonStyle.DANGER,
                 ),
             ],
         ])

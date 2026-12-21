@@ -14,6 +14,15 @@ async def _player_progress_noop(_, query: types.CallbackQuery):
     # The progress pill is display-only; acknowledge taps without side effects.
     await query.answer()
 
+@app.on_callback_query(filters.regex(r"^player close$") & ~app.bl_users)
+async def _player_close(_, query: types.CallbackQuery):
+    # Close only the player card; audio playback continues in the voice chat.
+    await query.answer("Player card closed.")
+    try:
+        await query.message.delete()
+    except Exception as exc:
+        logger.warning(f"Could not close player card: {exc}")
+
 
 @app.on_callback_query(filters.regex(r"^favorites save ") & ~app.bl_users)
 @lang.language()

@@ -57,9 +57,10 @@ async def track_time():
 
 
 _PLAYER_CARD_REFRESH = {}
+_PLAYER_STYLE_TICKS = {}
 
 
-async def update_timer(sleep=12):
+async def update_timer(sleep=5):
     while True:
         await asyncio.sleep(sleep)
         for chat_id in list(db.active_calls):
@@ -85,14 +86,17 @@ async def update_timer(sleep=12):
                 # Editing reply_markup alone creates a second, outer keyboard.
                 now = time.monotonic()
                 last_update = _PLAYER_CARD_REFRESH.get(chat_id, 0)
-                if now - last_update >= 12:
+                if now - last_update >= 5:
                     current_message = await app.get_messages(chat_id, message_id)
                     if current_message:
+                        tick = _PLAYER_STYLE_TICKS.get(chat_id, 0) + 1
                         await anon.update_player_card(
                             current_message,
                             chat_id,
                             status="PLAYING",
+                            style_tick=tick,
                         )
+                        _PLAYER_STYLE_TICKS[chat_id] = tick % 3
                         _PLAYER_CARD_REFRESH[chat_id] = now
             except asyncio.CancelledError:
                 raise

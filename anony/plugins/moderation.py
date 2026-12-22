@@ -96,3 +96,61 @@ async def promote_member(_, message: types.Message):
             message,
             f"Action failed. Check my promote-admin permission. <code>{type(exc).__name__}</code>",
         )
+
+
+@app.on_message(filters.command("id") & ~app.bl_users)
+async def id_command(_, message: types.Message):
+    target = message.reply_to_message.from_user if message.reply_to_message else message.from_user
+    lines = [f"Chat ID: <code>{message.chat.id}</code>"]
+    if target:
+        lines.append(f"User: {user_mention(target)}")
+        lines.append(f"User ID: <code>{target.id}</code>")
+    elif message.reply_to_message and message.reply_to_message.sender_chat:
+        lines.append(
+            f"Sender chat ID: <code>{message.reply_to_message.sender_chat.id}</code>"
+        )
+    await buttons.rich_reply(message, "\\n".join(lines), expandable=False)
+
+
+@app.on_message(filters.command("groupinfo") & filters.group & ~app.bl_users)
+async def group_info(_, message: types.Message):
+    chat = await app.get_chat(message.chat.id)
+    member_count = getattr(chat, "members_count", None)
+    description = (getattr(chat, "description", None) or "").strip()
+    text = (
+        f"<b>{chat.title}</b>\\n"
+        f"ID: <code>{chat.id}</code>\\n"
+        f"Members: <b>{member_count if member_count is not None else 'Unavailable'}</b>\\n"
+        f"Username: <code>@{chat.username}</code>" if chat.username else
+        f"<b>{chat.title}</b>\\nID: <code>{chat.id}</code>\\n"
+        f"Members: <b>{member_count if member_count is not None else 'Unavailable'}</b>\\n"
+        "Username: <i>Private group</i>"
+    )
+    if description:
+        text += f"\\n\\n{description[:500]}"
+    await buttons.rich_reply(message, text, expandable=False)
+
+
+@app.on_message(filters.command(["admins", "adminlist"]) & filters.group & ~app.bl_users)
+async def group_admins(_, message: types.Message):
+    try:
+        members = [
+            member async for member in app.get_chat_members(
+                message.chat.id,
+                filter=enums.ChatMembersFilter.ADMINISTRATORS,
+            )
+        ]
+    except Exception as exc:
+        return await buttons.rich_reply(
+            message, f"Could not fetch admins: <code>{type(exc).__name__}</code>"
+        )
+    rows = []
+    for member in members[:50]:
+        user = member.user
+        role = "Owner" if member.status == enums.ChatMemberStatus.OWNER else "Admin"
+        rows.append(f"• {user_mention(user)} — <i>{role}</i>")
+    await buttons.rich_reply(
+        message,
+        "<b>GROUP ADMINS</b>\\n" + ("\\n".join(rows) if rows else "No admins found."),
+        expandable=False,
+    )

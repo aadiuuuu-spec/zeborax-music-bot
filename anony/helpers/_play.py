@@ -132,7 +132,8 @@ def checkUB(play):
         force = m.command[0].endswith("force") or (
             len(m.command) > 1 and "-f" in m.command[1]
         )
-        video = m.command[0][0] == "v" and config.VIDEO_PLAY
+        command_name = m.command[0].lstrip("c")
+        video = command_name.startswith("v") and config.VIDEO_PLAY
         url = utils.get_url(m)
         if url and yt.invalid(url):
             return await buttons.rich_reply(

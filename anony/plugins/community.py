@@ -11,8 +11,8 @@ import aiohttp
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 from pyrogram import enums, errors, filters, types
 
-from anony import app, db, lang, logger
-from anony.helpers import admin_check, user_mention
+from anony import app, config, db, lang, logger
+from anony.helpers import admin_check, buttons, user_mention
 
 _afk = db.db.afk
 _karma = db.db.karma
@@ -300,17 +300,24 @@ async def welcome_new_members(_, message):
             "<hr/><p>♫ Powered by <b>˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪</b></p>"
             "<p>Start music with <code>/play song name</code>.</p></blockquote>"
         )
-        try:
-            media = None
-            if getattr(__import__("anony").config, "START_IMG", None):
-                from anony import config
+        media = None
+        if config.START_IMG:
+            try:
                 media = [types.InputRichMessageMedia(
                     id=f"member_welcome_{member.id}",
                     media=types.InputMediaPhoto(media=config.START_IMG),
                 )]
-            await message.reply_rich(
-                rich_message=types.InputRichMessage(html=card),
+            except Exception as exc:
+                logger.warning("Could not prepare welcome artwork: %s", exc)
+        try:
+            await buttons.rich_reply(
+                message,
+                card,
                 reply_markup=buttons.start_key(message.lang, False),
+                expandable=False,
+                native_buttons=True,
+                media=media,
+                fallback=True,
             )
         except Exception as exc:
             logger.warning("Welcome card failed in %s: %s", message.chat.id, exc)

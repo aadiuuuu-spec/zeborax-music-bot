@@ -10,12 +10,29 @@ import random
 from difflib import SequenceMatcher
 import asyncio
 import aiohttp
+from html.parser import HTMLParser
+from urllib.parse import urlparse
 from pathlib import Path
 
 from py_yt import Playlist, VideosSearch
 
 from anony import logger
 from anony.helpers import Track, utils
+
+
+class _OpenGraphParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.values = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "meta":
+            return
+        data = dict(attrs)
+        key = data.get("property") or data.get("name")
+        value = data.get("content")
+        if key and value:
+            self.values[key.lower()] = value
 
 
 class DummyLogger:
@@ -219,18 +236,58 @@ class YouTube:
             with yt_dlp.YoutubeDL(options) as extractor:
                 return extractor.extract_info(url, download=False)
 
+        info = None
+        host = (urlparse(url).hostname or "").lower()
+        if host.endswith("resso.com"):
+            logger.info("Resso links are not resolvable: the service is shut down in India.")
+            return []
+
         try:
-            info = await asyncio.wait_for(
-                asyncio.to_thread(_extract), timeout=18
-            )
+            timeout = aiohttp.ClientTimeout(total=14)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                if host.endswith("spotify.com") or host.endswith("spotify.link"):
+                    async with session.get(
+                        "https://open.spotify.com/oembed",
+                        params={"url": url},
+                        allow_redirects=True,
+                    ) as response:
+                        if response.status == 200:
+                            data = await response.json(content_type=None)
+                            info = {
+                                "title": data.get("title", ""),
+                                "artist": data.get("author_name", ""),
+                            }
+                elif host.endswith("music.apple.com"):
+                    async with session.get(url, allow_redirects=True) as response:
+                        if response.status == 200:
+                            parser = _OpenGraphParser()
+                            parser.feed(await response.text(errors="ignore"))
+                            info = {
+                                "title": parser.values.get("og:title", ""),
+                                "artist": parser.values.get("music:musician", ""),
+                                "description": parser.values.get("og:description", ""),
+                            }
         except asyncio.CancelledError:
             raise
         except Exception as error:
-            logger.warning(
-                "External music link metadata lookup failed (%s): %s",
+            logger.debug(
+                "Public music metadata lookup unavailable (%s): %s",
                 type(error).__name__, error,
             )
-            return []
+
+        if not info:
+            try:
+                info = await asyncio.wait_for(
+                    asyncio.to_thread(_extract), timeout=18
+                )
+            except asyncio.CancelledError:
+                raise
+            except Exception as error:
+                logger.warning(
+                    "External music link metadata lookup failed (%s): %s",
+                    type(error).__name__, error,
+                )
+                return []
 
         if not isinstance(info, dict):
             return []

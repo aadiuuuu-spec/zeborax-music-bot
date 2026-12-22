@@ -285,6 +285,7 @@ async def _help(_, query: types.CallbackQuery):
                 ("/playforce [song]", "MOVES AN AUDIO REQUEST TO THE FRONT OF THE QUEUE."),
                 ("/vplayforce [video]", "MOVES A VIDEO REQUEST TO THE FRONT OF THE QUEUE."),
                 ("/song [query]", "SEARCHES MULTIPLE TRACKS AND LETS YOU CHOOSE A RESULT."),
+                ("/lyrics [song name]", "LOOKS UP LYRICS FOR A SONG OR THE CURRENTLY PLAYING TRACK."),
             ])
             + "<p>💡 <b>QUICK TIP</b><br>Use a song title or supported media link. Use <code>/song</code> to browse search results.</p>"
             + "</blockquote>"
@@ -387,6 +388,10 @@ async def _help(_, query: types.CallbackQuery):
                 ("/tagstop", "CANCELS A RUNNING TAGGING TASK."),
                 ("/vctag", "MENTIONS UP TO 25 CURRENT VOICE-CHAT PARTICIPANTS — ADMINS ONLY."),
                 ("/welcome on|off", "ENABLES OR DISABLES NEW-MEMBER WELCOME MESSAGES — ADMINS ONLY."),
+                ("/save NAME [text]", "SAVES A GROUP NOTE; REPLY TO A MESSAGE WITH /save NAME TO SAVE ITS TEXT."),
+                ("/get NAME", "DISPLAYS A SAVED GROUP NOTE."),
+                ("/notes", "LISTS SAVED GROUP NOTES."),
+                ("/clear NAME", "DELETES A SAVED GROUP NOTE — ADMINS ONLY."),
             ],
         ),
         "community_media": (

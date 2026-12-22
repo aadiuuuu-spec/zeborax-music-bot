@@ -263,7 +263,11 @@ class TgCall(PyTgCalls):
 
     async def _backup_played_media(self, media, chat_id: int) -> None:
         """Archive each successfully started media item without blocking playback."""
-        if not config.STORAGE_CHANNEL or not media.file_path:
+        if (
+            not config.STORAGE_CHANNEL
+            or not media.file_path
+            or int(getattr(media, "duration_sec", 0) or 0) <= 0
+        ):
             return
 
         title = escape(str(media.title or "Unknown media"))

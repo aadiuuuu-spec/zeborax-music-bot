@@ -253,19 +253,26 @@ async def nightmode_command(_, message: types.Message):
     if len(args) != 3:
         return await buttons.rich_reply(message, "Usage: <code>/nightmode on 22:00 07:00</code>")
     try:
+        parsed = []
         for value in args[1:]:
             hour, minute = map(int, value.split(":"))
             if not (0 <= hour <= 23 and 0 <= minute <= 59):
                 raise ValueError
+            parsed.append((hour, minute))
+        if parsed[0] == parsed[1]:
+            raise ValueError
     except (ValueError, TypeError):
-        return await buttons.rich_reply(message, "Use valid 24-hour times, e.g. 22:00 07:00.")
+        return await buttons.rich_reply(
+            message, "Use two different valid 24-hour times, e.g. 22:00 07:00."
+        )
+    existing = await _SETTINGS.find_one({"_id": message.chat.id}) or {}
     await _SETTINGS.update_one(
         {"_id": message.chat.id},
         {"$set": {
             "night_enabled": True,
             "night_start": args[1],
             "night_end": args[2],
-            "night_active": False,
+            "night_active": bool(existing.get("night_active", False)),
         }},
         upsert=True,
     )

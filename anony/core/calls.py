@@ -314,6 +314,7 @@ class TgCall(PyTgCalls):
         message: Message,
         media: Media | Track,
         seek_time: int = 0,
+        backup: bool = True,
     ) -> None:
         client = await db.get_assistant(chat_id)
         _lang = await lang.get_lang(chat_id)
@@ -346,7 +347,8 @@ class TgCall(PyTgCalls):
                 config=types.GroupCallConfig(auto_start=False),
             )
             if not seek_time:
-                self._schedule_media_backup(media, chat_id)
+                if backup:
+                    self._schedule_media_backup(media, chat_id)
                 media.time = 1
                 await db.add_call(chat_id)
                 self.player_thumbs.pop(chat_id, None)

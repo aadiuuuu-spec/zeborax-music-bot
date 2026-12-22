@@ -265,13 +265,22 @@ async def vctag_command(_, message):
 @lang.language()
 @admin_check
 async def welcome_toggle(_, message):
-    if len(message.command) != 2 or message.command[1].lower() not in ("on", "off"):
-        return await message.reply_text("Usage: /welcome on or /welcome off (group admins only).")
-    enabled = message.command[1].lower() == "on"
-    await _settings.update_one(
-        {"_id": message.chat.id}, {"$set": {"welcome_enabled": enabled}}, upsert=True
+    value = message.command[1].lower() if len(message.command) > 1 else "status"
+    if value not in ("on", "off", "status"):
+        return await message.reply_text(
+            "Usage: /welcome on, /welcome off or /welcome status (group admins only)."
+        )
+    if value != "status":
+        await _settings.update_one(
+            {"_id": message.chat.id},
+            {"$set": {"welcome_enabled": value == "on"}},
+            upsert=True,
+        )
+    doc = await _settings.find_one({"_id": message.chat.id}) or {}
+    enabled = bool(doc.get("welcome_enabled", False))
+    await message.reply_text(
+        "Welcome cards are enabled." if enabled else "Welcome cards are disabled."
     )
-    await message.reply_text("Welcome messages enabled." if enabled else "Welcome messages disabled.")
 
 
 @app.on_message(filters.new_chat_members & filters.group, group=6)
@@ -282,11 +291,32 @@ async def welcome_new_members(_, message):
     for member in message.new_chat_members or []:
         if member.is_bot:
             continue
-        await message.reply_text(
-            f"💗 Welcome {user_mention(member)} to <b>{_safe(message.chat.title)}</b>!\n"
-            f"Member ID: <code>{member.id}</code>",
-            disable_web_page_preview=True,
+        group_name = _safe(message.chat.title or "this group")
+        mention = user_mention(member)
+        card = (
+            "<blockquote><h2>✦ WELCOME TO THE GROUP ✦</h2>"
+            f"<p>Welcome, {mention}!</p>"
+            f"<p>You are now part of <b>{group_name}</b>.</p>"
+            "<hr/><p>♫ Powered by <b>˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪</b></p>"
+            "<p>Start music with <code>/play song name</code>.</p></blockquote>"
         )
+        try:
+            media = None
+            if getattr(__import__("anony").config, "START_IMG", None):
+                from anony import config
+                media = [types.InputRichMessageMedia(
+                    id=f"member_welcome_{member.id}",
+                    media=types.InputMediaPhoto(media=config.START_IMG),
+                )]
+            await message.reply_rich(
+                rich_message=types.InputRichMessage(html=card),
+                reply_markup=buttons.start_key(message.lang, False),
+            )
+        except Exception as exc:
+            logger.warning("Welcome card failed in %s: %s", message.chat.id, exc)
+            await message.reply_text(
+                f"Welcome {user_mention(member)} to {group_name}! Use /play song name."
+            )
 
 
 @app.on_message(filters.command(["givelink"]) & filters.group & ~app.bl_users)

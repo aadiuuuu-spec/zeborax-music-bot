@@ -116,7 +116,7 @@ def checkUB(play):
             return await buttons.rich_reply(
                 m, m.lang["play_not_found"].format(config.SUPPORT_CHAT)
             )
-        m3u8 = url and not yt.valid(url)
+        m3u8 = url and yt.is_stream_url(url)
 
         play_mode = await db.get_play_mode(chat_id)
         if play_mode or force:

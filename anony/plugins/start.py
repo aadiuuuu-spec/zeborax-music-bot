@@ -139,7 +139,7 @@ async def delete_command_messages(_, message: types.Message):
         logger.warning(f"Could not delete command in {message.chat.id}: {ex}")
 
 
-@app.on_message(filters.command(["playmode", "settings"]) & filters.group & ~app.bl_users)
+@app.on_message(filters.command(["settings"]) & filters.group & ~app.bl_users)
 @lang.language()
 async def settings(_, message: types.Message):
     admin_only = await db.get_play_mode(message.chat.id)

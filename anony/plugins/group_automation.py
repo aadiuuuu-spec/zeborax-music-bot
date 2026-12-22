@@ -42,12 +42,12 @@ async def add_filter(_, message: types.Message):
     await buttons.rich_reply(message, f"Saved automatic reply for <code>{keyword}</code>.")
 
 
-@app.on_message(filters.command("stop") & filters.group & ~app.bl_users)
+@app.on_message(filters.command("unfilter") & filters.group & ~app.bl_users)
 @admin_check
 async def remove_filter(_, message: types.Message):
     args = _parts(message.text)
     if not args:
-        return await buttons.rich_reply(message, "Usage: <code>/stop keyword</code>")
+        return await buttons.rich_reply(message, "Usage: <code>/unfilter keyword</code>")
     keyword = args[0].casefold()
     result = await _SETTINGS.update_one(
         {"_id": message.chat.id},

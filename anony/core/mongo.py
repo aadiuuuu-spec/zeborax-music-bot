@@ -417,6 +417,41 @@ class MongoDB:
         await self.playlistsdb.update_one({"_id": user_id}, {"$set": {"playlists": updated}}, upsert=True)
         return True
 
+    # GROUP NOTES
+    async def save_note(self, chat_id: int, name: str, content: str) -> None:
+        await self.db.notes.update_one(
+            {"_id": chat_id},
+            {"$set": {f"items.{name.lower()}": content}},
+            upsert=True,
+        )
+
+    async def get_note(self, chat_id: int, name: str) -> str | None:
+        doc = await self.db.notes.find_one({"_id": chat_id}) or {}
+        return (doc.get("items") or {}).get(name.lower())
+
+    async def list_notes(self, chat_id: int) -> list[str]:
+        doc = await self.db.notes.find_one({"_id": chat_id}) or {}
+        return sorted((doc.get("items") or {}).keys())
+
+    async def delete_note(self, chat_id: int, name: str) -> bool:
+        result = await self.db.notes.update_one(
+            {"_id": chat_id},
+            {"$unset": {f"items.{name.lower()}": ""}},
+        )
+        return bool(result.modified_count)
+
+    # GROUP WELCOME SETTINGS
+    async def get_welcome_enabled(self, chat_id: int) -> bool:
+        doc = await self.chatsdb.find_one({"_id": chat_id}) or {}
+        return bool(doc.get("welcome_enabled", True))
+
+    async def set_welcome_enabled(self, chat_id: int, enabled: bool) -> None:
+        await self.chatsdb.update_one(
+            {"_id": chat_id},
+            {"$set": {"welcome_enabled": bool(enabled)}},
+            upsert=True,
+        )
+
     # USER METHODS
     async def is_user(self, user_id: int) -> bool:
         return user_id in self.users

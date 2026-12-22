@@ -431,8 +431,9 @@ async def _help(_, query: types.CallbackQuery):
                 ("/weather city", "SHOWS CURRENT WEATHER USING OPEN-METEO."),
                 ("/tts lang text", "CONVERTS SHORT TEXT TO SPEECH."),
                 ("/font style text", "FORMATS TEXT AS BOLD, ITALIC OR MONOSPACE UNICODE."),
-                ("/coinflip", "PLAYS A COIN-FLIP GAME."),
                 ("/rps rock|paper|scissors", "PLAYS ROCK, PAPER, SCISSORS."),
+                ("/quiz", "STARTS A QUICK MULTIPLE-CHOICE TRIVIA ROUND."),
+                ("/answer A|B|C", "SUBMITS YOUR QUIZ ANSWER."),
             ],
         ),
         "community_access": (

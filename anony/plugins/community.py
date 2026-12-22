@@ -313,7 +313,7 @@ async def welcome_new_members(_, message):
             await buttons.rich_reply(
                 message,
                 card,
-                reply_markup=buttons.start_key(message.lang, False),
+                reply_markup=buttons.start_key(await lang.get_lang(message.chat.id), False),
                 expandable=False,
                 native_buttons=True,
                 media=media,

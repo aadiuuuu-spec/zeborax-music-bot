@@ -28,8 +28,8 @@ def playlist_to_queue(chat_id: int, tracks: list) -> str:
     )
 
 @app.on_message(
-    filters.command(["play", "playforce", "vplay", "vplayforce", "playfav", "live", "vlive"])
-    & filters.group
+    filters.command(["play", "playforce", "vplay", "vplayforce", "playfav", "live", "vlive", "cplay", "cvplay"])
+    & (filters.group | filters.channel)
     & ~app.bl_users
 )
 @lang.language()
@@ -45,7 +45,7 @@ async def play_hndlr(
 ) -> None:
     sent = await m.reply_text(random.choice(["🔍", "🦋", "✨", "🌙", "💫"]))
     file = None
-    mention = user_mention(m.from_user)
+    mention = user_mention(m.from_user) if m.from_user else html.escape(m.chat.title or "Channel")
     media = tg.get_media(m.reply_to_message) if m.reply_to_message else None
     tracks = []
 
@@ -56,6 +56,8 @@ async def play_hndlr(
                 "<b>Usage:</b> <code>/playfav TRACK_ID</code>",
                 expandable=False,
             )
+        if not m.from_user:
+            return await buttons.rich_edit(sent, "Favorites are available in user chats and groups.")
         saved = await db.get_favorite(m.from_user.id, m.command[1])
         if not saved:
             return await buttons.rich_edit(
@@ -144,7 +146,7 @@ async def play_hndlr(
             m.lang["play_duration_limit"].format(config.DURATION_LIMIT // 60)
         )
 
-    if await db.is_logger():
+    if await db.is_logger() and m.from_user:
         await utils.play_log(m, sent.link, file.title, file.duration)
 
     file.user = mention
@@ -160,7 +162,7 @@ async def play_hndlr(
                     position,
                     html.escape(str(file.url or ""), quote=True),
                     html.escape(clean_track_title(file.title)),
-                    html.escape(clean_requester(user_mention(m.from_user))),
+                    html.escape(clean_requester(mention)),
                 ),
                 reply_markup=buttons.play_queued(
                     m.chat.id, file.id, m.lang["play_now"]

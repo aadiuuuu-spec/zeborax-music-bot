@@ -1,6 +1,6 @@
 """Group moderation utilities with explicit admin checks."""
 
-from pyrogram import filters, types
+from pyrogram import enums, filters, types
 
 from anony import app
 from anony.helpers import admin_check, buttons, utils, user_mention

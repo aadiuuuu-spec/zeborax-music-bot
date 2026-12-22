@@ -28,7 +28,7 @@ def playlist_to_queue(chat_id: int, tracks: list) -> str:
     )
 
 @app.on_message(
-    filters.command(["play", "playforce", "vplay", "vplayforce", "playfav"])
+    filters.command(["play", "playforce", "vplay", "vplayforce", "playfav", "live", "vlive"])
     & filters.group
     & ~app.bl_users
 )
@@ -83,7 +83,15 @@ async def play_hndlr(
         file = await tg.process_m3u8(url, sent.id, video)
 
     elif url:
-        if yt.valid(url):
+        if m.command[0] in {"live", "vlive"}:
+            file = await yt.resolve_live(url, sent.id, video=video)
+            if not file:
+                return await buttons.rich_edit(
+                    sent,
+                    "This URL is not a supported active YouTube live stream.",
+                    expandable=False,
+                )
+        elif yt.valid(url):
             if "playlist" in url:
                 await buttons.rich_edit(sent, m.lang["playlist_fetch"])
                 tracks = await yt.playlist(

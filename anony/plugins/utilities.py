@@ -154,11 +154,6 @@ async def tts_command(_, message: types.Message):
         await status.edit_text(f"Text-to-speech failed: {type(exc).__name__}.")
 
 
-@app.on_message(filters.command("coinflip") & ~app.bl_users)
-async def coinflip_command(_, message: types.Message):
-    await message.reply_text(f"🪙 {random.choice(['Heads', 'Tails'])}")
-
-
 @app.on_message(filters.command("rps") & ~app.bl_users)
 async def rps_command(_, message: types.Message):
     parts = (message.text or "").split(None, 1)
@@ -173,3 +168,52 @@ async def rps_command(_, message: types.Message):
     else:
         result = "I win this round."
     await message.reply_text(f"Your choice: {user}\nMy choice: {bot}\n<b>{result}</b>")
+
+
+_QUIZ = [
+    ("Which planet is known as the Red Planet?", ("Earth", "Mars", "Venus"), 1),
+    ("What is the largest ocean on Earth?", ("Atlantic", "Indian", "Pacific"), 2),
+    ("Which gas do plants absorb from the atmosphere?", ("Oxygen", "Carbon dioxide", "Nitrogen"), 1),
+    ("How many sides does a hexagon have?", ("Five", "Six", "Eight"), 1),
+    ("Which instrument measures temperature?", ("Barometer", "Thermometer", "Compass"), 1),
+]
+_ACTIVE_QUIZZES = {}
+
+
+@app.on_message(filters.command("quiz") & ~app.bl_users)
+async def quiz_command(_, message: types.Message):
+    question = random.choice(_QUIZ)
+    options = question[1]
+    letters = ("A", "B", "C")
+    _ACTIVE_QUIZZES[message.chat.id] = question
+    rows = [
+        f"<b>{letters[index]}.</b> {html.escape(option)}"
+        for index, option in enumerate(options)
+    ]
+    await buttons.rich_reply(
+        message,
+        "<b>QUICK QUIZ</b>\\n"
+        + html.escape(question[0])
+        + "\\n\\n"
+        + "\\n".join(rows)
+        + "\\n\\nAnswer with <code>/answer A</code>, B or C.",
+        expandable=False,
+    )
+
+
+@app.on_message(filters.command("answer") & ~app.bl_users)
+async def quiz_answer(_, message: types.Message):
+    question = _ACTIVE_QUIZZES.get(message.chat.id)
+    parts = (message.text or "").split(None, 1)
+    if not question:
+        return await buttons.rich_reply(message, "Start a round with <code>/quiz</code> first.")
+    if len(parts) < 2 or parts[1].strip().upper() not in {"A", "B", "C"}:
+        return await buttons.rich_reply(message, "Answer with <code>/answer A</code>, B or C.")
+    selected = ("A", "B", "C").index(parts[1].strip().upper())
+    correct = question[2]
+    _ACTIVE_QUIZZES.pop(message.chat.id, None)
+    if selected == correct:
+        result = "Correct answer!"
+    else:
+        result = f"Not quite. The correct answer was {('A', 'B', 'C')[correct]} — {question[1][correct]}."
+    await message.reply_text(result)

@@ -62,7 +62,16 @@ class MongoDB:
             logger.info(f"Database connection successful. ({time() - start:.2f}s)")
             await self.load_cache()
         except Exception as e:
-            raise SystemExit(f"Database connection failed: {type(e).__name__}") from e
+            # Preserve the server's actual rejection reason for diagnosis.
+            # PyMongo exceptions do not include the MongoDB URI or password.
+            logger.exception(
+                "Database connection failed (%s): %s",
+                type(e).__name__,
+                str(e),
+            )
+            raise SystemExit(
+                f"Database connection failed: {type(e).__name__}: {e}"
+            ) from e
 
     async def close(self) -> None:
         """Close the connection to the database."""

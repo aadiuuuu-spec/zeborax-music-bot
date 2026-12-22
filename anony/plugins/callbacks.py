@@ -313,6 +313,8 @@ async def _help(_, query: types.CallbackQuery):
                 ("/move [from] [to]", "CHANGES THE POSITION OF AN UPCOMING TRACK."),
                 ("/clearqueue", "REMOVES ALL UPCOMING TRACKS; CURRENT TRACK CONTINUES."),
                 ("/clearq", "ALIAS FOR <code>/clearqueue</code>."),
+                ("/remove POSITION", "REMOVES ONE UPCOMING TRACK BY ITS QUEUE POSITION."),
+                ("/skipto POSITION", "JUMPS TO AN UPCOMING TRACK AND STARTS IT."),
             ])
             + "<p>💡 <b>QUICK TIP</b><br>The current track stays in place when you clear or reorder upcoming tracks.</p>"
             + "</blockquote>"
@@ -407,6 +409,10 @@ async def _help(_, query: types.CallbackQuery):
                 ("/getreply name", "SENDS A SAVED GROUP REPLY."),
                 ("/replies", "LISTS SAVED REPLY NAMES."),
                 ("/delreply name", "DELETES A SAVED REPLY — ADMINS ONLY."),
+                ("/delreply name", "DELETES A SAVED REPLY — ADMINS ONLY."),
+                ("/groupinfo", "SHOWS GROUP ID, MEMBER COUNT AND DESCRIPTION."),
+                ("/admins", "LISTS GROUP ADMINS."),
+                ("/id", "SHOWS CHAT AND USER IDS."),
                 ("/nightmode on 22:00 07:00", "SCHEDULES GROUP READ-ONLY HOURS IN INDIA TIME — ADMINS ONLY."),
                 ("/nightmode off|status", "DISABLES OR CHECKS THE NIGHT-MODE SCHEDULE."),
             ],

@@ -144,6 +144,60 @@ class YouTube:
             and re.search(r"\.(?:m3u8|mpd)(?:[?#].*)?$", value)
         )
 
+    async def resolve_live(
+        self, url: str, message_id: int, video: bool = False
+    ) -> Track | None:
+        """Resolve a currently live YouTube URL to its temporary stream URL."""
+        def _extract():
+            options = {
+                "quiet": True,
+                "no_warnings": True,
+                "skip_download": True,
+                "format": "best" if video else "bestaudio/best",
+                "noplaylist": True,
+            }
+            with yt_dlp.YoutubeDL(options) as extractor:
+                return extractor.extract_info(url, download=False)
+
+        try:
+            info = await asyncio.wait_for(asyncio.to_thread(_extract), timeout=20)
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:
+            logger.warning(
+                "Live stream lookup failed (%s): %s", type(error).__name__, error
+            )
+            return None
+
+        if not isinstance(info, dict) or not (
+            info.get("is_live") or info.get("live_status") == "is_live"
+        ):
+            return None
+        stream_url = info.get("url")
+        if not stream_url:
+            formats = info.get("formats") or []
+            candidates = [
+                item for item in formats
+                if item.get("url") and item.get("acodec") not in (None, "none")
+                and (video or item.get("vcodec") in (None, "none"))
+            ]
+            if candidates:
+                stream_url = candidates[-1]["url"]
+        if not stream_url:
+            return None
+
+        return Track(
+            id=str(info.get("id") or message_id),
+            channel_name=info.get("uploader") or info.get("channel") or "Live stream",
+            duration="LIVE",
+            duration_sec=0,
+            title=info.get("title") or "Live stream",
+            url=url,
+            file_path=stream_url,
+            message_id=message_id,
+            video=video,
+        )
+
     async def resolve_external(
         self, url: str, message_id: int, video: bool = False, limit: int = 10
     ) -> list[Track]:

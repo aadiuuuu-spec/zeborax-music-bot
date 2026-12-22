@@ -1,12 +1,29 @@
 import importlib.util
+import sys
+import types
 import unittest
 from pathlib import Path
 
 
-_QUEUE_FILE = Path(__file__).resolve().parents[1] / "anony" / "helpers" / "_queue.py"
-_SPEC = importlib.util.spec_from_file_location("queue_helpers", _QUEUE_FILE)
-_QUEUE_MODULE = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(_QUEUE_MODULE)
+_ROOT = Path(__file__).resolve().parents[1]
+_HELPERS_DIR = _ROOT / "anony" / "helpers"
+
+# Load the two pure queue modules without importing the full Telegram bot package.
+_anony = sys.modules.setdefault("anony", types.ModuleType("anony"))
+_anony.__path__ = [str(_ROOT / "anony")]
+_helpers = sys.modules.setdefault("anony.helpers", types.ModuleType("anony.helpers"))
+_helpers.__path__ = [str(_HELPERS_DIR)]
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+_load("anony.helpers._dataclass", _HELPERS_DIR / "_dataclass.py")
+_QUEUE_MODULE = _load("anony.helpers._queue", _HELPERS_DIR / "_queue.py")
 Queue = _QUEUE_MODULE.Queue
 
 

@@ -83,23 +83,40 @@ async def play_hndlr(
         file = await tg.process_m3u8(url, sent.id, video)
 
     elif url:
-        if "playlist" in url:
-            await buttons.rich_edit(sent, m.lang["playlist_fetch"])
-            tracks = await yt.playlist(
-                config.PLAYLIST_LIMIT, mention, url, video
-            )
+        if yt.valid(url):
+            if "playlist" in url:
+                await buttons.rich_edit(sent, m.lang["playlist_fetch"])
+                tracks = await yt.playlist(
+                    config.PLAYLIST_LIMIT, mention, url, video
+                )
 
-            if not tracks:
-                return await buttons.rich_edit(sent, m.lang["playlist_error"])
+                if not tracks:
+                    return await buttons.rich_edit(sent, m.lang["playlist_error"])
 
-            file = tracks[0]
-            tracks.remove(file)
-            file.message_id = sent.id
+                file = tracks.pop(0)
+                file.message_id = sent.id
+            else:
+                file = await yt.search(url, sent.id, video=video)
         else:
-            file = await yt.search(url, sent.id, video=video)
+            await buttons.rich_edit(
+                sent,
+                "<b>Resolving music link…</b>\n"
+                "Checking whether this platform link can be matched to a playable track.",
+                expandable=False,
+            )
+            tracks = await yt.resolve_external(
+                url,
+                sent.id,
+                video=video,
+                limit=config.PLAYLIST_LIMIT,
+            )
+            if tracks:
+                file = tracks.pop(0)
+                file.message_id = sent.id
 
         if not file:
-            return await buttons.rich_edit(sent, 
+            return await buttons.rich_edit(
+                sent,
                 m.lang["play_not_found"].format(config.SUPPORT_CHAT)
             )
 

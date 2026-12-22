@@ -135,6 +135,77 @@ class YouTube:
             )
         return tracks
 
+    @staticmethod
+    def is_stream_url(url: str) -> bool:
+        """Recognize direct live-stream manifests without misclassifying music links."""
+        value = str(url or "").strip().lower()
+        return bool(
+            re.match(r"^(?:https?://|rtmps?://)", value)
+            and re.search(r"\.(?:m3u8|mpd)(?:[?#].*)?$", value)
+        )
+
+    async def resolve_external(
+        self, url: str, message_id: int, video: bool = False, limit: int = 10
+    ) -> list[Track]:
+        """Resolve supported third-party music links to searchable YouTube tracks.
+
+        yt-dlp is used only for metadata extraction; audio is still downloaded
+        through the existing YouTube pipeline, so playback and queue handling
+        remain consistent across sources.
+        """
+        def _extract():
+            options = {
+                "quiet": True,
+                "no_warnings": True,
+                "skip_download": True,
+                "extract_flat": "in_playlist",
+                "playlistend": max(1, min(int(limit), 10)),
+                "noplaylist": False,
+            }
+            with yt_dlp.YoutubeDL(options) as extractor:
+                return extractor.extract_info(url, download=False)
+
+        try:
+            info = await asyncio.wait_for(
+                asyncio.to_thread(_extract), timeout=18
+            )
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:
+            logger.warning(
+                "External music link metadata lookup failed (%s): %s",
+                type(error).__name__, error,
+            )
+            return []
+
+        if not isinstance(info, dict):
+            return []
+        entries = info.get("entries")
+        if entries is None:
+            entries = [info]
+
+        tracks = []
+        seen = set()
+        for item in entries:
+            if not isinstance(item, dict):
+                continue
+            title = str(
+                item.get("track") or item.get("title") or item.get("alt_title") or ""
+            ).strip()
+            artist = str(
+                item.get("artist") or item.get("creator") or item.get("uploader") or ""
+            ).strip()
+            if not title:
+                continue
+            query = f"{artist} - {title}" if artist else title
+            track = await self.search(query, message_id, video=video)
+            if track and track.id not in seen:
+                seen.add(track.id)
+                tracks.append(track)
+            if len(tracks) >= max(1, min(int(limit), 10)):
+                break
+        return tracks
+
     async def search_related(
         self,
         title: str,

@@ -401,7 +401,7 @@ async def _help(_, query: types.CallbackQuery):
                 ("/clear NAME", "DELETES A SAVED GROUP NOTE — ADMINS ONLY."),
                 ("/clear NAME", "DELETES A SAVED GROUP NOTE — ADMINS ONLY."),
                 ("/filter keyword reply", "ADDS A KEYWORD AUTO-REPLY — ADMINS ONLY."),
-                ("/stop keyword", "REMOVES A KEYWORD FILTER — ADMINS ONLY."),
+                ("/unfilter keyword", "REMOVES A KEYWORD FILTER — ADMINS ONLY."),
                 ("/filters", "LISTS GROUP KEYWORD FILTERS."),
                 ("/sreply name text", "SAVES A REUSABLE GROUP REPLY — ADMINS ONLY."),
                 ("/getreply name", "SENDS A SAVED GROUP REPLY."),

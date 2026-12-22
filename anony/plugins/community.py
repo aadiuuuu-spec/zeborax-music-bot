@@ -277,7 +277,7 @@ async def welcome_toggle(_, message):
             upsert=True,
         )
     doc = await _settings.find_one({"_id": message.chat.id}) or {}
-    enabled = bool(doc.get("welcome_enabled", False))
+    enabled = bool(doc.get("welcome_enabled", True))
     await message.reply_text(
         "Welcome cards are enabled." if enabled else "Welcome cards are disabled."
     )
@@ -286,7 +286,7 @@ async def welcome_toggle(_, message):
 @app.on_message(filters.new_chat_members & filters.group, group=6)
 async def welcome_new_members(_, message):
     doc = await _settings.find_one({"_id": message.chat.id}) or {}
-    if not doc.get("welcome_enabled"):
+    if not doc.get("welcome_enabled", True):
         return
     for member in message.new_chat_members or []:
         if member.is_bot:

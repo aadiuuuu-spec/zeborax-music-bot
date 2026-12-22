@@ -280,7 +280,9 @@ async def _help(_, query: types.CallbackQuery):
             brand + "<blockquote><h3>🎵 PLAY • AUDIO & VIDEO</h3>"
             + "<p>STREAM MUSIC OR VIDEO DIRECTLY IN YOUR GROUP VOICE CHAT.</p>"
             + command_table([
-                ("/play [song/link]", "STREAMS AUDIO IN THE GROUP VOICE CHAT."),
+                ("/play [song/link]", "STREAMS AUDIO; SUPPORTED EXTERNAL MUSIC LINKS ARE RESOLVED THROUGH METADATA."),
+                ("/live [YouTube URL]", "PLAYS AN ACTIVE YOUTUBE LIVE STREAM AS AUDIO."),
+                ("/vlive [YouTube URL]", "PLAYS AN ACTIVE YOUTUBE LIVE STREAM AS VIDEO."),
                 ("/vplay [video/link]", "STREAMS VIDEO IN THE GROUP VOICE CHAT."),
                 ("/playforce [song]", "MOVES AN AUDIO REQUEST TO THE FRONT OF THE QUEUE."),
                 ("/vplayforce [video]", "MOVES A VIDEO REQUEST TO THE FRONT OF THE QUEUE."),

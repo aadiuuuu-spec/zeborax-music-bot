@@ -325,6 +325,7 @@ async def _help(_, query: types.CallbackQuery):
                 ("/stop /end", "STOPS VOICE-CHAT PLAYBACK."),
                 ("/seek [seconds]", "MOVES FORWARD IN THE CURRENT TRACK."),
                 ("/seekback [seconds]", "MOVES BACKWARD IN THE CURRENT TRACK."),
+                ("/speed [0.75-1.50]", "CHANGES AUDIO SPEED; THE CURRENT TRACK RESTARTS FROM THE BEGINNING."),
                 ("/loop [1-10|off]", "REPEATS THE TRACK OR TURNS LOOPING OFF."),
                 ("/autoplay [on|off]", "ENABLES OR DISABLES RELATED-TRACK AUTOPLAY."),
                 ("/voteskip", "STARTS A LISTENER VOTE TO SKIP THE TRACK."),

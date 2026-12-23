@@ -109,6 +109,7 @@ class Bot(pyrogram.Client):
             ("upscale", "Eɴʜᴀɴᴄᴇ ᴀ ᴘʜᴏᴛᴏ ᴀᴛ 2× ʀᴇsᴏʟᴜᴛɪᴏɴ"),
         ]
         business_commands = [
+            ("business", "Oᴘᴇɴ ᴛʜᴇ Tᴇʟᴇɢʀᴀᴍ Bᴜsɪɴᴇss Cᴇɴᴛᴇʀ"),
             ("biz", "Aʟɪᴀs ꜰᴏʀ ᴛʜᴇ Bᴜsɪɴᴇss Cᴇɴᴛᴇʀ"),
             ("autoreply", "Tᴜʀɴ ʙᴜsɪɴᴇss ᴀᴜᴛᴏ-ʀᴇᴘʟʏ ᴏɴ ᴏʀ ᴏꜰꜰ"),
             ("setreply", "Sᴇᴛ ʏᴏᴜʀ ʙᴜsɪɴᴇss ᴀᴜᴛᴏ-ʀᴇᴘʟʏ ᴛᴇxᴛ"),
@@ -163,7 +164,7 @@ class Bot(pyrogram.Client):
                 scope=pyrogram.types.BotCommandScopeAllGroupChats(),
             )
             await self.set_bot_commands(
-                make_commands(public_commands + business_commands + owner_commands),
+                make_commands(public_commands + business_commands[:5] + owner_commands),
                 scope=pyrogram.types.BotCommandScopeChat(chat_id=self.owner),
             )
             logger.info("Telegram slash-command menus registered.")

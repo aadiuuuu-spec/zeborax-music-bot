@@ -457,9 +457,16 @@ class MongoDB:
         return user_id in self.users
 
     async def add_user(self, user_id: int) -> None:
-        if not await self.is_user(user_id):
+        # A cache check followed by insert_one is not atomic: repeated or
+        # concurrent /start updates can race and raise DuplicateKeyError.
+        # Upsert with $setOnInsert makes registration idempotent.
+        await self.usersdb.update_one(
+            {"_id": user_id},
+            {"$setOnInsert": {"_id": user_id}},
+            upsert=True,
+        )
+        if user_id not in self.users:
             self.users.append(user_id)
-            await self.usersdb.insert_one({"_id": user_id})
 
     async def rm_user(self, user_id: int) -> None:
         if await self.is_user(user_id):

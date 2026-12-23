@@ -10,12 +10,29 @@ import random
 from difflib import SequenceMatcher
 import asyncio
 import aiohttp
+from html.parser import HTMLParser
+from urllib.parse import urlparse
 from pathlib import Path
 
 from py_yt import Playlist, VideosSearch
 
 from anony import logger
 from anony.helpers import Track, utils
+
+
+class _OpenGraphParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.values = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "meta":
+            return
+        data = dict(attrs)
+        key = data.get("property") or data.get("name")
+        value = data.get("content")
+        if key and value:
+            self.values[key.lower()] = value
 
 
 class DummyLogger:
@@ -133,6 +150,171 @@ class YouTube:
                     video=video,
                 )
             )
+        return tracks
+
+    @staticmethod
+    def is_stream_url(url: str) -> bool:
+        """Recognize direct live-stream manifests without misclassifying music links."""
+        value = str(url or "").strip().lower()
+        return bool(
+            re.match(r"^(?:https?://|rtmps?://)", value)
+            and re.search(r"\.(?:m3u8|mpd)(?:[?#].*)?$", value)
+        )
+
+    async def resolve_live(
+        self, url: str, message_id: int, video: bool = False
+    ) -> Track | None:
+        """Resolve a currently live YouTube URL to its temporary stream URL."""
+        def _extract():
+            options = {
+                "quiet": True,
+                "no_warnings": True,
+                "skip_download": True,
+                "format": "best" if video else "bestaudio/best",
+                "noplaylist": True,
+            }
+            with yt_dlp.YoutubeDL(options) as extractor:
+                return extractor.extract_info(url, download=False)
+
+        try:
+            info = await asyncio.wait_for(asyncio.to_thread(_extract), timeout=20)
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:
+            logger.warning(
+                "Live stream lookup failed (%s): %s", type(error).__name__, error
+            )
+            return None
+
+        if not isinstance(info, dict) or not (
+            info.get("is_live") or info.get("live_status") == "is_live"
+        ):
+            return None
+        stream_url = info.get("url")
+        if not stream_url:
+            formats = info.get("formats") or []
+            candidates = [
+                item for item in formats
+                if item.get("url") and item.get("acodec") not in (None, "none")
+                and (video or item.get("vcodec") in (None, "none"))
+            ]
+            if candidates:
+                stream_url = candidates[-1]["url"]
+        if not stream_url:
+            return None
+
+        return Track(
+            id=str(info.get("id") or message_id),
+            channel_name=info.get("uploader") or info.get("channel") or "Live stream",
+            duration="LIVE",
+            duration_sec=0,
+            title=info.get("title") or "Live stream",
+            url=url,
+            file_path=stream_url,
+            message_id=message_id,
+            video=video,
+        )
+
+    async def resolve_external(
+        self, url: str, message_id: int, video: bool = False, limit: int = 10
+    ) -> list[Track]:
+        """Resolve supported third-party music links to searchable YouTube tracks.
+
+        yt-dlp is used only for metadata extraction; audio is still downloaded
+        through the existing YouTube pipeline, so playback and queue handling
+        remain consistent across sources.
+        """
+        def _extract():
+            options = {
+                "quiet": True,
+                "no_warnings": True,
+                "skip_download": True,
+                "extract_flat": "in_playlist",
+                "playlistend": max(1, min(int(limit), 10)),
+                "noplaylist": False,
+            }
+            with yt_dlp.YoutubeDL(options) as extractor:
+                return extractor.extract_info(url, download=False)
+
+        info = None
+        host = (urlparse(url).hostname or "").lower()
+        if host.endswith("resso.com"):
+            logger.info("Resso links are not resolvable: the service is shut down in India.")
+            return []
+
+        try:
+            timeout = aiohttp.ClientTimeout(total=14)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                if host.endswith("spotify.com") or host.endswith("spotify.link"):
+                    async with session.get(
+                        "https://open.spotify.com/oembed",
+                        params={"url": url},
+                        allow_redirects=True,
+                    ) as response:
+                        if response.status == 200:
+                            data = await response.json(content_type=None)
+                            info = {
+                                "title": data.get("title", ""),
+                                "artist": data.get("author_name", ""),
+                            }
+                elif host.endswith("music.apple.com"):
+                    async with session.get(url, allow_redirects=True) as response:
+                        if response.status == 200:
+                            parser = _OpenGraphParser()
+                            parser.feed(await response.text(errors="ignore"))
+                            info = {
+                                "title": parser.values.get("og:title", ""),
+                                "artist": parser.values.get("music:musician", ""),
+                                "description": parser.values.get("og:description", ""),
+                            }
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:
+            logger.debug(
+                "Public music metadata lookup unavailable (%s): %s",
+                type(error).__name__, error,
+            )
+
+        if not info:
+            try:
+                info = await asyncio.wait_for(
+                    asyncio.to_thread(_extract), timeout=18
+                )
+            except asyncio.CancelledError:
+                raise
+            except Exception as error:
+                logger.warning(
+                    "External music link metadata lookup failed (%s): %s",
+                    type(error).__name__, error,
+                )
+                return []
+
+        if not isinstance(info, dict):
+            return []
+        entries = info.get("entries")
+        if entries is None:
+            entries = [info]
+
+        tracks = []
+        seen = set()
+        for item in entries:
+            if not isinstance(item, dict):
+                continue
+            title = str(
+                item.get("track") or item.get("title") or item.get("alt_title") or ""
+            ).strip()
+            artist = str(
+                item.get("artist") or item.get("creator") or item.get("uploader") or ""
+            ).strip()
+            if not title:
+                continue
+            query = f"{artist} - {title}" if artist else title
+            track = await self.search(query, message_id, video=video)
+            if track and track.id not in seen:
+                seen.add(track.id)
+                tracks.append(track)
+            if len(tracks) >= max(1, min(int(limit), 10)):
+                break
         return tracks
 
     async def search_related(

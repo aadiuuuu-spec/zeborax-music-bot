@@ -280,11 +280,16 @@ async def _help(_, query: types.CallbackQuery):
             brand + "<blockquote><h3>🎵 PLAY • AUDIO & VIDEO</h3>"
             + "<p>STREAM MUSIC OR VIDEO DIRECTLY IN YOUR GROUP VOICE CHAT.</p>"
             + command_table([
-                ("/play [song/link]", "STREAMS AUDIO IN THE GROUP VOICE CHAT."),
+                ("/play [song/link]", "STREAMS AUDIO; SUPPORTED EXTERNAL MUSIC LINKS ARE RESOLVED THROUGH METADATA."),
+                ("/cplay [song/link]", "PLAYS AUDIO IN A CHANNEL LIVE STREAM; BOT NEEDS MANAGE VIDEO CHATS PERMISSION."),
+                ("/cvplay [video/link]", "PLAYS VIDEO IN A CHANNEL LIVE STREAM; BOT NEEDS MANAGE VIDEO CHATS PERMISSION."),
+                ("/live [YouTube URL]", "PLAYS AN ACTIVE YOUTUBE LIVE STREAM AS AUDIO."),
+                ("/vlive [YouTube URL]", "PLAYS AN ACTIVE YOUTUBE LIVE STREAM AS VIDEO."),
                 ("/vplay [video/link]", "STREAMS VIDEO IN THE GROUP VOICE CHAT."),
                 ("/playforce [song]", "MOVES AN AUDIO REQUEST TO THE FRONT OF THE QUEUE."),
                 ("/vplayforce [video]", "MOVES A VIDEO REQUEST TO THE FRONT OF THE QUEUE."),
                 ("/song [query]", "SEARCHES MULTIPLE TRACKS AND LETS YOU CHOOSE A RESULT."),
+                ("/lyrics [song name]", "LOOKS UP LYRICS FOR A SONG OR THE CURRENTLY PLAYING TRACK."),
             ])
             + "<p>💡 <b>QUICK TIP</b><br>Use a song title or supported media link. Use <code>/song</code> to browse search results.</p>"
             + "</blockquote>"
@@ -308,6 +313,8 @@ async def _help(_, query: types.CallbackQuery):
                 ("/move [from] [to]", "CHANGES THE POSITION OF AN UPCOMING TRACK."),
                 ("/clearqueue", "REMOVES ALL UPCOMING TRACKS; CURRENT TRACK CONTINUES."),
                 ("/clearq", "ALIAS FOR <code>/clearqueue</code>."),
+                ("/remove POSITION", "REMOVES ONE UPCOMING TRACK BY ITS QUEUE POSITION."),
+                ("/skipto POSITION", "JUMPS TO AN UPCOMING TRACK AND STARTS IT."),
             ])
             + "<p>💡 <b>QUICK TIP</b><br>The current track stays in place when you clear or reorder upcoming tracks.</p>"
             + "</blockquote>"
@@ -322,6 +329,7 @@ async def _help(_, query: types.CallbackQuery):
                 ("/stop /end", "STOPS VOICE-CHAT PLAYBACK."),
                 ("/seek [seconds]", "MOVES FORWARD IN THE CURRENT TRACK."),
                 ("/seekback [seconds]", "MOVES BACKWARD IN THE CURRENT TRACK."),
+                ("/speed [0.75-1.50]", "CHANGES AUDIO SPEED; THE CURRENT TRACK RESTARTS FROM THE BEGINNING."),
                 ("/loop [1-10|off]", "REPEATS THE TRACK OR TURNS LOOPING OFF."),
                 ("/autoplay [on|off]", "ENABLES OR DISABLES RELATED-TRACK AUTOPLAY."),
                 ("/voteskip", "STARTS A LISTENER VOTE TO SKIP THE TRACK."),
@@ -383,10 +391,26 @@ async def _help(_, query: types.CallbackQuery):
                 ("/brb [reason]", "ALIAS FOR /afk."),
                 ("/karma on|off", "ENABLES OR DISABLES GROUP KARMA — ADMINS ONLY."),
                 ("/karmastat", "SHOWS THE TOP KARMA SCORES; REPLY TO A MEMBER TO VIEW THEIR SCORE."),
-                ("/tagall confirm", "MENTIONS UP TO 50 MEMBERS IN RATE-LIMITED BATCHES — ADMINS ONLY."),
+                ("/tagall confirm", "MENTIONS UP TO 500 MEMBERS IN RATE-LIMITED BATCHES — ADMINS ONLY."),
                 ("/tagstop", "CANCELS A RUNNING TAGGING TASK."),
                 ("/vctag", "MENTIONS UP TO 25 CURRENT VOICE-CHAT PARTICIPANTS — ADMINS ONLY."),
-                ("/welcome on|off", "ENABLES OR DISABLES NEW-MEMBER WELCOME MESSAGES — ADMINS ONLY."),
+                ("/welcome on|off|status", "CONTROLS THE GROUP WELCOME CARD — ADMINS ONLY."),
+                ("/save NAME [text]", "SAVES A GROUP NOTE; REPLY TO A MESSAGE WITH /save NAME TO SAVE ITS TEXT."),
+                ("/get NAME", "DISPLAYS A SAVED GROUP NOTE."),
+                ("/notes", "LISTS SAVED GROUP NOTES."),
+                ("/clear NAME", "DELETES A SAVED GROUP NOTE — ADMINS ONLY."),
+                ("/filter keyword reply", "ADDS A KEYWORD AUTO-REPLY — ADMINS ONLY."),
+                ("/unfilter keyword", "REMOVES A KEYWORD FILTER — ADMINS ONLY."),
+                ("/filters", "LISTS GROUP KEYWORD FILTERS."),
+                ("/sreply name text", "SAVES A REUSABLE GROUP REPLY — ADMINS ONLY."),
+                ("/getreply name", "SENDS A SAVED GROUP REPLY."),
+                ("/replies", "LISTS SAVED REPLY NAMES."),
+                ("/delreply name", "DELETES A SAVED REPLY — ADMINS ONLY."),
+                ("/groupinfo", "SHOWS GROUP ID, MEMBER COUNT AND DESCRIPTION."),
+                ("/admins", "LISTS GROUP ADMINS."),
+                ("/id", "SHOWS CHAT AND USER IDS."),
+                ("/nightmode on 22:00 07:00", "SCHEDULES GROUP READ-ONLY HOURS IN INDIA TIME — ADMINS ONLY."),
+                ("/nightmode off|status", "DISABLES OR CHECKS THE NIGHT-MODE SCHEDULE."),
             ],
         ),
         "community_media": (
@@ -398,6 +422,13 @@ async def _help(_, query: types.CallbackQuery):
                 ("/tr [language]", "TRANSLATES A REPLIED TEXT OR CAPTION; DEFAULT TARGET IS ENGLISH."),
                 ("/tr source//target", "TRANSLATES USING EXPLICIT SOURCE AND TARGET LANGUAGE CODES."),
                 ("/upscale", "REPLY TO A PHOTO FOR A LOCAL 2× LANCZOS RESIZE WITH LIGHT SHARPENING; NOT AI RESTORATION."),
+                ("/qr text", "GENERATES A QR CODE FROM TEXT OR A URL."),
+                ("/weather city", "SHOWS CURRENT WEATHER USING OPEN-METEO."),
+                ("/tts lang text", "CONVERTS SHORT TEXT TO SPEECH."),
+                ("/font style text", "FORMATS TEXT AS BOLD, ITALIC OR MONOSPACE UNICODE."),
+                ("/rps rock|paper|scissors", "PLAYS ROCK, PAPER, SCISSORS."),
+                ("/quiz", "STARTS A QUICK MULTIPLE-CHOICE TRIVIA ROUND."),
+                ("/answer A|B|C", "SUBMITS YOUR QUIZ ANSWER."),
             ],
         ),
         "community_access": (
@@ -406,6 +437,11 @@ async def _help(_, query: types.CallbackQuery):
             [
                 ("/givelink", "CREATES AN INVITE LINK FOR THIS GROUP — GROUP ADMIN ONLY."),
                 ("/getlink CHAT_ID", "SENDS CHAT DETAILS AND AN INVITE LINK — SUDO ONLY."),
+                ("/purge", "DELETES UP TO 100 MESSAGES STARTING FROM THE REPLIED MESSAGE — ADMINS ONLY."),
+                ("/ban [user]", "BANS A MEMBER — ADMINS ONLY."),
+                ("/unban [user]", "REMOVES A MEMBER BAN — ADMINS ONLY."),
+                ("/promote [user]", "PROMOTES A MEMBER WITH MODERATION PERMISSIONS — ADMINS ONLY."),
+                ("/demote [user]", "REMOVES A MEMBER’S ADMIN PERMISSIONS — ADMINS ONLY."),
                 ("/invitelink CHAT_ID", "ALIAS FOR /getlink."),
             ],
         ),

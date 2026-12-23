@@ -121,6 +121,30 @@ class Queue:
         items.extend(upcoming)
         return True
 
+    def remove_upcoming(self, chat_id: int, position: int) -> MediaItem | None:
+        """Remove one upcoming track by its 1-based position after the current item."""
+        items = self.queues[chat_id]
+        if position < 1 or position >= len(items):
+            return None
+        upcoming = list(items)
+        removed = upcoming.pop(position)
+        items.clear()
+        items.extend(upcoming)
+        return removed
+
+    def move_to_front(self, chat_id: int, position: int) -> MediaItem | None:
+        """Move an upcoming track to the front, preserving all other track order."""
+        items = self.queues[chat_id]
+        if position < 1 or position >= len(items):
+            return None
+        upcoming = list(items)
+        selected = upcoming.pop(position)
+        items.clear()
+        items.append(upcoming[0])
+        items.append(selected)
+        items.extend(upcoming[1:])
+        return selected
+
     def clear_upcoming(self, chat_id: int) -> int:
         """Remove queued tracks but keep the currently playing track untouched."""
         items = self.queues[chat_id]

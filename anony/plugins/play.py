@@ -28,8 +28,8 @@ def playlist_to_queue(chat_id: int, tracks: list) -> str:
     )
 
 @app.on_message(
-    filters.command(["play", "playforce", "vplay", "vplayforce", "playfav"])
-    & filters.group
+    filters.command(["play", "playforce", "vplay", "vplayforce", "playfav", "live", "vlive", "cplay", "cvplay"])
+    & (filters.group | filters.channel)
     & ~app.bl_users
 )
 @lang.language()
@@ -45,7 +45,7 @@ async def play_hndlr(
 ) -> None:
     sent = await m.reply_text(random.choice(["🔍", "🦋", "✨", "🌙", "💫"]))
     file = None
-    mention = user_mention(m.from_user)
+    mention = user_mention(m.from_user) if m.from_user else html.escape(m.chat.title or "Channel")
     media = tg.get_media(m.reply_to_message) if m.reply_to_message else None
     tracks = []
 
@@ -56,6 +56,8 @@ async def play_hndlr(
                 "<b>Usage:</b> <code>/playfav TRACK_ID</code>",
                 expandable=False,
             )
+        if not m.from_user:
+            return await buttons.rich_edit(sent, "Favorites are available in user chats and groups.")
         saved = await db.get_favorite(m.from_user.id, m.command[1])
         if not saved:
             return await buttons.rich_edit(
@@ -83,23 +85,48 @@ async def play_hndlr(
         file = await tg.process_m3u8(url, sent.id, video)
 
     elif url:
-        if "playlist" in url:
-            await buttons.rich_edit(sent, m.lang["playlist_fetch"])
-            tracks = await yt.playlist(
-                config.PLAYLIST_LIMIT, mention, url, video
-            )
+        if m.command[0] in {"live", "vlive"}:
+            file = await yt.resolve_live(url, sent.id, video=video)
+            if not file:
+                return await buttons.rich_edit(
+                    sent,
+                    "This URL is not a supported active YouTube live stream.",
+                    expandable=False,
+                )
+        elif yt.valid(url):
+            if "playlist" in url:
+                await buttons.rich_edit(sent, m.lang["playlist_fetch"])
+                tracks = await yt.playlist(
+                    config.PLAYLIST_LIMIT, mention, url, video
+                )
 
-            if not tracks:
-                return await buttons.rich_edit(sent, m.lang["playlist_error"])
+                if not tracks:
+                    return await buttons.rich_edit(sent, m.lang["playlist_error"])
 
-            file = tracks[0]
-            tracks.remove(file)
-            file.message_id = sent.id
+                file = tracks.pop(0)
+                file.message_id = sent.id
+            else:
+                file = await yt.search(url, sent.id, video=video)
         else:
-            file = await yt.search(url, sent.id, video=video)
+            await buttons.rich_edit(
+                sent,
+                "<b>Resolving music link…</b>\n"
+                "Checking whether this platform link can be matched to a playable track.",
+                expandable=False,
+            )
+            tracks = await yt.resolve_external(
+                url,
+                sent.id,
+                video=video,
+                limit=config.PLAYLIST_LIMIT,
+            )
+            if tracks:
+                file = tracks.pop(0)
+                file.message_id = sent.id
 
         if not file:
-            return await buttons.rich_edit(sent, 
+            return await buttons.rich_edit(
+                sent,
                 m.lang["play_not_found"].format(config.SUPPORT_CHAT)
             )
 
@@ -119,7 +146,7 @@ async def play_hndlr(
             m.lang["play_duration_limit"].format(config.DURATION_LIMIT // 60)
         )
 
-    if await db.is_logger():
+    if await db.is_logger() and m.from_user:
         await utils.play_log(m, sent.link, file.title, file.duration)
 
     file.user = mention
@@ -135,7 +162,7 @@ async def play_hndlr(
                     position,
                     html.escape(str(file.url or ""), quote=True),
                     html.escape(clean_track_title(file.title)),
-                    html.escape(clean_requester(user_mention(m.from_user))),
+                    html.escape(clean_requester(mention)),
                 ),
                 reply_markup=buttons.play_queued(
                     m.chat.id, file.id, m.lang["play_now"]

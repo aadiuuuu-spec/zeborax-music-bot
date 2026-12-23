@@ -89,13 +89,35 @@ async def _join_assistant(m: types.Message, chat_id: int) -> bool:
 
 def checkUB(play):
     async def wrapper(_, m: types.Message):
-        if not m.from_user:
+        channel_post = (
+            m.chat.type == enums.ChatType.CHANNEL
+            and m.sender_chat is not None
+            and m.sender_chat.id == m.chat.id
+        )
+        if not m.from_user and not channel_post:
             return await buttons.rich_reply(m, m.lang["play_user_invalid"])
 
         chat_id = m.chat.id
-        if m.chat.type != enums.ChatType.SUPERGROUP:
-            await buttons.rich_reply(m, m.lang["play_chat_invalid"])
-            return await app.leave_chat(chat_id)
+        if m.chat.type not in (enums.ChatType.SUPERGROUP, enums.ChatType.CHANNEL):
+            return await buttons.rich_reply(m, m.lang["play_chat_invalid"])
+        if channel_post:
+            try:
+                bot_member = await app.get_chat_member(chat_id, app.id)
+                if (
+                    bot_member.status not in (
+                        enums.ChatMemberStatus.ADMINISTRATOR,
+                        enums.ChatMemberStatus.OWNER,
+                    )
+                    or not getattr(bot_member, "privileges", None)
+                    or not bot_member.privileges.can_manage_video_chats
+                ):
+                    return await buttons.rich_reply(
+                        m, "Make ZevoraX an admin with Manage Video Chats permission in this channel."
+                    )
+            except Exception as exc:
+                return await buttons.rich_reply(
+                    m, f"Could not verify channel permissions: <code>{type(exc).__name__}</code>"
+                )
 
         if not m.reply_to_message and (
             len(m.command) < 2 or (len(m.command) == 2 and m.command[1] == "-f")
@@ -110,16 +132,17 @@ def checkUB(play):
         force = m.command[0].endswith("force") or (
             len(m.command) > 1 and "-f" in m.command[1]
         )
-        video = m.command[0][0] == "v" and config.VIDEO_PLAY
+        command_name = m.command[0].lstrip("c")
+        video = command_name.startswith("v") and config.VIDEO_PLAY
         url = utils.get_url(m)
         if url and yt.invalid(url):
             return await buttons.rich_reply(
                 m, m.lang["play_not_found"].format(config.SUPPORT_CHAT)
             )
-        m3u8 = url and not yt.valid(url)
+        m3u8 = url and yt.is_stream_url(url)
 
         play_mode = await db.get_play_mode(chat_id)
-        if play_mode or force:
+        if (play_mode or force) and m.from_user:
             adminlist = await db.get_admins(chat_id)
             if (
                 m.from_user.id not in adminlist

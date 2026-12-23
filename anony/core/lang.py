@@ -68,7 +68,7 @@ class Language:
                     None,
                 )
 
-                if not fallen.from_user:
+                if not fallen.from_user and not getattr(fallen, "sender_chat", None):
                     return
 
                 if hasattr(fallen, "chat"):

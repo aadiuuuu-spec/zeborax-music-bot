@@ -37,20 +37,6 @@ async def _delete_after(message: types.Message, delay: float):
         logger.debug(f"Could not auto-delete message {message.id}: {error}")
 
 
-# Delete slash-command messages from everyone in groups, including the owner.
-# This runs before ordinary command handlers; the handlers can still process
-# the already-received Message object.
-@app.on_message(
-    filters.group & filters.regex(r"^/[A-Za-z0-9_]+(?:@[A-Za-z0-9_]+)?(?:\s|$)"),
-    group=-1,
-)
-async def delete_command_messages(_, message: types.Message):
-    try:
-        await message.delete()
-    except Exception as error:
-        logger.debug(f"Could not delete command message {message.id}: {error}")
-
-
 async def _get_targets(chat_id: int) -> set[int]:
     if chat_id not in target_cache:
         document = await target_collection.find_one({"_id": chat_id}) or {}

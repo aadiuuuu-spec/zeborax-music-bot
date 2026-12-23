@@ -109,7 +109,6 @@ class Bot(pyrogram.Client):
             ("upscale", "Eɴʜᴀɴᴄᴇ ᴀ ᴘʜᴏᴛᴏ ᴀᴛ 2× ʀᴇsᴏʟᴜᴛɪᴏɴ"),
         ]
         business_commands = [
-            ("business", "Oᴘᴇɴ ᴛʜᴇ Tᴇʟᴇɢʀᴀᴍ Bᴜsɪɴᴇss Cᴇɴᴛᴇʀ"),
             ("biz", "Aʟɪᴀs ꜰᴏʀ ᴛʜᴇ Bᴜsɪɴᴇss Cᴇɴᴛᴇʀ"),
             ("autoreply", "Tᴜʀɴ ʙᴜsɪɴᴇss ᴀᴜᴛᴏ-ʀᴇᴘʟʏ ᴏɴ ᴏʀ ᴏꜰꜰ"),
             ("setreply", "Sᴇᴛ ʏᴏᴜʀ ʙᴜsɪɴᴇss ᴀᴜᴛᴏ-ʀᴇᴘʟʏ ᴛᴇxᴛ"),

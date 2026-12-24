@@ -381,26 +381,26 @@ class Inline:
             ],
             [
                 self.ikb(
-                    text="　✦  AUTOPLAY: ON　" if autoplay else "　✦  AUTOPLAY: OFF　",
+                    text="　　　✦ AUTOPLAY: ON　　　 " if autoplay else "　　　✦ AUTOPLAY: OFF　　　 ",
                     callback_data=f"autoplay toggle {chat_id}",
                     style=progress_style,
                 ),
             ],
             [
                 self.ikb(
-                    text="⤨　　SHUFFLE　　",
+                    text="　　⤨SHUFFLE　　 ",
                     callback_data=f"controls shuffle {chat_id}",
                     style=secondary_style,
                 ),
                 self.ikb(
-                    text="♡　　SAVE　　",
+                    text="　　♡SAVE　　",
                     callback_data=f"favorites save {chat_id}",
                     style=action_style,
                 ),
             ],
             [
                 self.ikb(
-                    text="×  CLOSE PLAYER",
+                    text="　　　× CLOSE PLAYER　　　 ",
                     callback_data="player close",
                     style=palette[(tick + 2) % len(palette)],
                 ),

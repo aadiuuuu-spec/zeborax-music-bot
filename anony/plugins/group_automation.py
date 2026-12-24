@@ -129,7 +129,7 @@ async def list_replies(_, message: types.Message):
 
 @app.on_message(
     filters.group & filters.text & ~filters.bot & ~filters.via_bot & ~app.bl_users,
-    group=9,
+    group=-1,
 )
 async def keyword_filter_watcher(_, message: types.Message):
     text = (message.text or "").strip()

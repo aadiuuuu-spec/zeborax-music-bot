@@ -109,7 +109,7 @@ async def id_command(_, message: types.Message):
         lines.append(
             f"Sender chat ID: <code>{message.reply_to_message.sender_chat.id}</code>"
         )
-    await buttons.rich_reply(message, "\\n".join(lines), expandable=False)
+    await buttons.rich_reply(message, "\n".join(lines), expandable=False)
 
 
 @app.on_message(filters.command("groupinfo") & filters.group & ~app.bl_users)
@@ -118,16 +118,16 @@ async def group_info(_, message: types.Message):
     member_count = getattr(chat, "members_count", None)
     description = (getattr(chat, "description", None) or "").strip()
     text = (
-        f"<b>{chat.title}</b>\\n"
-        f"ID: <code>{chat.id}</code>\\n"
-        f"Members: <b>{member_count if member_count is not None else 'Unavailable'}</b>\\n"
+        f"<b>{chat.title}</b>\n"
+        f"ID: <code>{chat.id}</code>\n"
+        f"Members: <b>{member_count if member_count is not None else 'Unavailable'}</b>\n"
         f"Username: <code>@{chat.username}</code>" if chat.username else
-        f"<b>{chat.title}</b>\\nID: <code>{chat.id}</code>\\n"
-        f"Members: <b>{member_count if member_count is not None else 'Unavailable'}</b>\\n"
+        f"<b>{chat.title}</b>\nID: <code>{chat.id}</code>\n"
+        f"Members: <b>{member_count if member_count is not None else 'Unavailable'}</b>\n"
         "Username: <i>Private group</i>"
     )
     if description:
-        text += f"\\n\\n{description[:500]}"
+        text += f"\n\n{description[:500]}"
     await buttons.rich_reply(message, text, expandable=False)
 
 
@@ -151,6 +151,6 @@ async def group_admins(_, message: types.Message):
         rows.append(f"• {user_mention(user)} — <i>{role}</i>")
     await buttons.rich_reply(
         message,
-        "<b>GROUP ADMINS</b>\\n" + ("\\n".join(rows) if rows else "No admins found."),
+        "<b>GROUP ADMINS</b>\n" + ("\n".join(rows) if rows else "No admins found."),
         expandable=False,
     )

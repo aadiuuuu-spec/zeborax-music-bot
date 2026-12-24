@@ -135,10 +135,25 @@ async def remove_filter(_, message: types.Message):
     if not args:
         return await buttons.rich_reply(message, "Usage: <code>/unfilter keyword</code>")
     keyword = args[0].casefold()
+    doc = await _SETTINGS.find_one({"_id": message.chat.id}) or {}
+    old = next(
+        (
+            item for item in doc.get("filters", [])
+            if str(item.get("keyword", "")).casefold() == keyword
+        ),
+        None,
+    )
     result = await _SETTINGS.update_one(
         {"_id": message.chat.id},
-        {"$pull": {"filters": {"keyword": keyword}}},
+        {"$pull": {"filters": {"keyword": {"$regex": f"^{re.escape(keyword)}$", "$options": "i"}}}},
     )
+    if old and old.get("response_chat_id") and old.get("response_message_id"):
+        try:
+            await app.delete_messages(
+                int(old["response_chat_id"]), int(old["response_message_id"])
+            )
+        except Exception as exc:
+            logger.warning("Could not remove stored filter media %s: %s", keyword, exc)
     await buttons.rich_reply(
         message,
         f"Removed filter <code>{keyword}</code>."

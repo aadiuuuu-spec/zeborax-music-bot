@@ -46,8 +46,10 @@ class TgCall(PyTgCalls):
         self.thumb_tasks = {}
         self.backup_tasks = set()
         # Telegram document uploads can consume substantial memory. Serialize
-        # backups so simultaneous tracks/groups cannot create upload spikes.
+        # backups and cap queued tasks so a slow storage channel cannot grow
+        # an unbounded in-memory backlog.
         self.backup_semaphore = asyncio.Semaphore(1)
+        self.max_backup_tasks = 4
 
     def _player_card_html(
         self,
@@ -304,6 +306,12 @@ class TgCall(PyTgCalls):
     def _schedule_media_backup(self, media, chat_id: int) -> None:
         if not config.STORAGE_CHANNEL or not media.file_path:
             return
+        if len(self.backup_tasks) >= self.max_backup_tasks:
+            logger.warning(
+                "MEDIA_BACKUP_SKIPPED backlog_limit=%s chat=%s media_id=%s",
+                self.max_backup_tasks, chat_id, media.id,
+            )
+            return
         task = asyncio.create_task(self._backup_played_media(media, chat_id))
         self.backup_tasks.add(task)
         task.add_done_callback(self.backup_tasks.discard)
@@ -315,6 +323,7 @@ class TgCall(PyTgCalls):
         media: Media | Track,
         seek_time: int = 0,
         backup: bool = True,
+        advance_attempt: int = 0,
     ) -> None:
         client = await db.get_assistant(chat_id)
         _lang = await lang.get_lang(chat_id)
@@ -326,7 +335,7 @@ class TgCall(PyTgCalls):
 
         if not media.file_path:
             await message.edit_text(style_error(_lang["error_no_file"].format(config.SUPPORT_CHAT)))
-            return await self.play_next(chat_id)
+            return await self.play_next(chat_id, _attempt=advance_attempt + 1)
 
         stream = types.MediaStream(
             media_path=media.file_path,
@@ -394,13 +403,13 @@ class TgCall(PyTgCalls):
                     )
         except FileNotFoundError:
             await message.edit_text(style_error(_lang["error_no_file"].format(config.SUPPORT_CHAT)))
-            await self.play_next(chat_id)
+            await self.play_next(chat_id, _attempt=advance_attempt + 1)
         except exceptions.NoActiveGroupCall:
             await self.stop(chat_id)
             await message.edit_text(style_error(_lang["error_no_call"]))
         except exceptions.NoAudioSourceFound:
             await message.edit_text(style_error(_lang["error_no_audio"]))
-            await self.play_next(chat_id)
+            await self.play_next(chat_id, _attempt=advance_attempt + 1)
         except (ConnectionError, ConnectionNotFound, TelegramServerError,
                 TransportParseException, TimeoutError):
             await self.stop(chat_id)
@@ -421,7 +430,23 @@ class TgCall(PyTgCalls):
         await self.play_media(chat_id, msg, media)
 
 
-    async def play_next(self, chat_id: int) -> None:
+    async def play_next(self, chat_id: int, _attempt: int = 0) -> None:
+        # A malformed/deleted item must not create unbounded recursive retries.
+        if _attempt >= 20:
+            logger.error(
+                "Playback stopped after %s consecutive failed tracks in chat %s",
+                _attempt, chat_id,
+            )
+            await self.stop(chat_id)
+            try:
+                await app.send_message(
+                    chat_id=chat_id,
+                    text="Playback stopped: too many consecutive tracks failed to load.",
+                )
+            except Exception:
+                pass
+            return
+
         if loop := await db.get_loop(chat_id):
             await db.set_loop(chat_id, loop - 1)
             return await self.replay(chat_id)
@@ -493,18 +518,20 @@ class TgCall(PyTgCalls):
         if not media.file_path:
             media.file_path = await yt.download(media.id, video=media.video)
             if not media.file_path:
-                await self.play_next(chat_id)
-                return await msg.edit_text(
+                await msg.edit_text(
                     style_error(_lang["error_no_file"].format(config.SUPPORT_CHAT))
                 )
+                return await self.play_next(chat_id, _attempt=_attempt + 1)
 
         media.message_id = msg.id
-        await self.play_media(chat_id, msg, media)
+        await self.play_media(
+            chat_id, msg, media, advance_attempt=_attempt
+        )
 
 
     async def ping(self) -> float:
         pings = [client.ping for client in self.clients]
-        return round(sum(pings) / len(pings), 2)
+        return round(sum(pings) / len(pings), 2) if pings else 0.0
 
 
     async def decorators(self, client: PyTgCalls) -> None:
@@ -524,10 +551,34 @@ class TgCall(PyTgCalls):
 
     async def boot(self) -> None:
         PyTgCallsSession.notice_displayed = True
-        for ub in userbot.clients:
-            client = PyTgCalls(ub)
-            await client.start()
-            self.clients.append(client)
-            await self.decorators(client)
+        try:
+            for ub in userbot.clients:
+                client = PyTgCalls(ub)
+                await client.start()
+                self.clients.append(client)
+                await self.decorators(client)
+        except BaseException:
+            await self.exit()
+            raise
         logger.info("PyTgCalls client(s) started.")
+
+    async def exit(self) -> None:
+        """Cancel player-side tasks and stop every started PyTgCalls client."""
+        tasks = list(self.thumb_tasks.values()) + list(self.backup_tasks)
+        self.thumb_tasks.clear()
+        self.backup_tasks.clear()
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+        clients, self.clients = self.clients, []
+        for client in reversed(clients):
+            try:
+                await client.stop()
+            except Exception:
+                logger.exception("Failed to stop a PyTgCalls client cleanly.")
+        self.player_thumbs.clear()
+        logger.info("PyTgCalls clients stopped.")
 

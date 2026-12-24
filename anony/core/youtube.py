@@ -18,6 +18,7 @@ from py_yt import Playlist, VideosSearch
 
 from anony import logger
 from anony.helpers import Track, utils
+from anony.helpers._download import valid_video_id
 
 
 class _OpenGraphParser(HTMLParser):
@@ -498,35 +499,49 @@ class YouTube:
         ranked = sorted(candidates.values(), key=lambda item: item[0], reverse=True)
         return random.choice([track for _, track in ranked[:3]])
 
-    async def playlist(self, limit: int, user: str, url: str, video: bool) -> list[Track | None]:
+    async def playlist(self, limit: int, user: str, url: str, video: bool) -> list[Track]:
         tracks = []
         try:
-            plist = await asyncio.wait_for(Playlist.get(url), timeout=6)
-            for data in plist["videos"][:limit]:
-                track = Track(
-                    id=data.get("id"),
-                    channel_name=data.get("channel", {}).get("name", ""),
-                    duration=data.get("duration"),
-                    duration_sec=utils.to_seconds(data.get("duration")),
-                    title=data.get("title"),
-                    thumbnail=data.get("thumbnails")[-1].get("url").split("?")[0],
-                    url=data.get("link").split("&list=")[0],
-                    user=user,
-                    view_count="",
-                    video=video,
+            plist = await asyncio.wait_for(Playlist.get(url), timeout=10)
+            entries = (plist or {}).get("videos") or []
+            for data in entries[:max(1, min(int(limit), 100))]:
+                if not isinstance(data, dict) or not valid_video_id(data.get("id", "")):
+                    continue
+                thumbnails = data.get("thumbnails") or []
+                channel = data.get("channel") or {}
+                link = data.get("link") or f"{self.base}{data['id']}"
+                duration = data.get("duration") or "00:00"
+                tracks.append(
+                    Track(
+                        id=data["id"],
+                        channel_name=channel.get("name", "") if isinstance(channel, dict) else str(channel),
+                        duration=str(duration),
+                        duration_sec=utils.to_seconds(str(duration)),
+                        title=data.get("title") or "Unknown track",
+                        thumbnail=(thumbnails[-1].get("url") or "").split("?")[0] if thumbnails else None,
+                        url=link.split("&list=")[0],
+                        user=user,
+                        view_count="",
+                        video=video,
+                    )
                 )
-                tracks.append(track)
-        except Exception:
-            pass
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:
+            logger.warning("YouTube playlist lookup failed: %s", type(error).__name__)
         return tracks
 
     async def download(self, video_id: str, video: bool = False) -> str | None:
-        url = self.base + video_id
-        ext = "mp4" if video else "webm"
-        filename = f"downloads/{video_id}.{ext}"
+        if not valid_video_id(video_id):
+            logger.warning("Rejected invalid YouTube video ID.")
+            return None
 
-        if Path(filename).exists():
-            return filename
+        url = self.base + video_id
+        output_dir = Path("downloads")
+        output_dir.mkdir(parents=True, exist_ok=True)
+        expected = output_dir / f"{video_id}.{'mp4' if video else 'webm'}"
+        if expected.is_file() and expected.stat().st_size > 0:
+            return str(expected)
 
         cookie = self.get_cookies()
         base_opts = {
@@ -555,15 +570,36 @@ class YouTube:
             }
 
         def _download():
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                try:
+            try:
+                with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                     ydl.download([url])
-                except (yt_dlp.utils.DownloadError, yt_dlp.utils.ExtractorError) as ex:
-                    logger.error(f"YouTube download error for {video_id}: {type(ex).__name__}: {ex}")
+                candidates = [
+                    path for path in output_dir.glob(f"{video_id}.*")
+                    if path.is_file()
+                    and not path.name.endswith((".part", ".ytdl", ".temp"))
+                    and path.stat().st_size > 0
+                ]
+                if not candidates:
+                    logger.error("YouTube download completed without a usable output: %s", video_id)
                     return None
-                except Exception as ex:
-                    logger.exception(f"Unexpected YouTube download error for {video_id}: {ex}")
-                    return None
-            return filename
+                candidates.sort(key=lambda path: path.stat().st_mtime, reverse=True)
+                return str(candidates[0])
+            except (yt_dlp.utils.DownloadError, yt_dlp.utils.ExtractorError) as ex:
+                logger.error(
+                    "YouTube download error for %s: %s: %s",
+                    video_id, type(ex).__name__, ex,
+                )
+            except Exception as ex:
+                logger.exception("Unexpected YouTube download error for %s: %s", video_id, ex)
+            finally:
+                # Remove only incomplete yt-dlp artifacts; never delete a valid
+                # cached media file on a failed retry.
+                for partial in output_dir.glob(f"{video_id}.*"):
+                    if partial.name.endswith((".part", ".ytdl", ".temp")):
+                        try:
+                            partial.unlink(missing_ok=True)
+                        except OSError:
+                            pass
+            return None
 
         return await asyncio.to_thread(_download)

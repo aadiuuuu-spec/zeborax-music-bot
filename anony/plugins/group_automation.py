@@ -9,6 +9,7 @@ from pyrogram import enums, filters, types
 
 from anony import app, db, logger
 from anony.helpers import admin_check, buttons
+from anony.helpers._nightmode import permissions_to_restore
 
 _SETTINGS = db.db.group_settings
 _TZ = ZoneInfo("Asia/Kolkata")
@@ -279,15 +280,19 @@ def _in_quiet_hours(now, start, end):
 
 
 def _permission_snapshot(permissions):
-    fields = (
-        "can_send_messages", "can_send_media_messages", "can_send_polls",
-        "can_send_other_messages", "can_add_web_page_previews",
-        "can_change_info", "can_invite_users", "can_pin_messages",
-        "can_manage_topics", "can_send_audios", "can_send_documents",
-        "can_send_photos", "can_send_videos", "can_send_video_notes",
-        "can_send_voice_notes",
-    )
-    return {name: getattr(permissions, name, None) for name in fields}
+    # Night mode only changes this one permission. Store only what it owns;
+    # restoring a full snapshot would overwrite later admin changes.
+    return {"can_send_messages": getattr(permissions, "can_send_messages", None)}
+
+
+async def _restore_night_permissions(chat_id, original):
+    chat = await app.get_chat(chat_id)
+    current = _permission_snapshot(chat.permissions)
+    restore = permissions_to_restore(original or {}, current)
+    if restore:
+        await app.set_chat_permissions(
+            chat_id, types.ChatPermissions(**restore)
+        )
 
 
 async def _nightmode_loop():
@@ -321,12 +326,13 @@ async def _nightmode_loop():
                         )
                     else:
                         snapshot = doc.get("night_original_permissions") or {}
-                        await app.set_chat_permissions(
-                            chat_id, types.ChatPermissions(**snapshot)
-                        )
+                        await _restore_night_permissions(chat_id, snapshot)
                         await _SETTINGS.update_one(
                             {"_id": chat_id},
-                            {"$set": {"night_active": False}},
+                            {"$set": {
+                                "night_active": False,
+                                "night_original_permissions": None,
+                            }},
                         )
                 except Exception as exc:
                     logger.warning("Night mode update failed in %s: %s", chat_id, exc)
@@ -355,9 +361,9 @@ async def nightmode_command(_, message: types.Message):
         doc = await _SETTINGS.find_one({"_id": message.chat.id}) or {}
         if doc.get("night_active"):
             try:
-                await app.set_chat_permissions(
+                await _restore_night_permissions(
                     message.chat.id,
-                    types.ChatPermissions(**(doc.get("night_original_permissions") or {})),
+                    doc.get("night_original_permissions") or {},
                 )
             except Exception as exc:
                 return await buttons.rich_reply(
@@ -365,10 +371,14 @@ async def nightmode_command(_, message: types.Message):
                 )
         await _SETTINGS.update_one(
             {"_id": message.chat.id},
-            {"$set": {"night_enabled": False, "night_active": False}},
+            {"$set": {
+                "night_enabled": False,
+                "night_active": False,
+                "night_original_permissions": None,
+            }},
             upsert=True,
         )
-        return await buttons.rich_reply(message, "Night mode disabled; saved group permissions restored.")
+        return await buttons.rich_reply(message, "Night mode disabled; night-mode permission restored.")
     if action != "on":
         return await buttons.rich_reply(
             message,

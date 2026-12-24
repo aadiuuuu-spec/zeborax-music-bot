@@ -7,6 +7,7 @@ from random import randint
 from time import time
 
 from pymongo import AsyncMongoClient
+from pymongo.errors import DuplicateKeyError
 
 from anony import config, logger, userbot
 
@@ -331,18 +332,18 @@ class MongoDB:
             "video": bool(getattr(media, "video", False)),
             "saved_at": int(time()),
         }
-        exists = await self.favoritesdb.find_one(
-            {"_id": user_id, "tracks.id": track["id"]},
-            {"_id": 1},
-        )
-        if exists:
-            return False
+        # Ensure the parent document exists, then use a conditional atomic
+        # update so simultaneous saves cannot create duplicate track IDs.
         await self.favoritesdb.update_one(
             {"_id": user_id},
-            {"$push": {"tracks": track}},
+            {"$setOnInsert": {"tracks": []}},
             upsert=True,
         )
-        return True
+        result = await self.favoritesdb.update_one(
+            {"_id": user_id, "tracks.id": {"$ne": track["id"]}},
+            {"$push": {"tracks": track}},
+        )
+        return bool(result.modified_count)
 
     async def get_favorites(self, user_id: int) -> list[dict]:
         """Return a user's saved tracks, newest first."""
@@ -367,16 +368,39 @@ class MongoDB:
 
 
     # PERSONAL PLAYLISTS
+    async def _save_playlists_if_unchanged(
+        self, user_id: int, original: list | None, updated: list
+    ) -> bool:
+        """Compare-and-swap playlist writes to avoid lost concurrent updates."""
+        if original is None:
+            try:
+                result = await self.playlistsdb.update_one(
+                    {"_id": user_id, "playlists": {"$exists": False}},
+                    {"$set": {"playlists": updated}},
+                    upsert=True,
+                )
+            except DuplicateKeyError:
+                return False
+        else:
+            result = await self.playlistsdb.update_one(
+                {"_id": user_id, "playlists": original},
+                {"$set": {"playlists": updated}},
+            )
+        return bool(result.modified_count)
+
     async def create_playlist(self, user_id: int, name: str, limit: int) -> str:
-        doc = await self.playlistsdb.find_one({"_id": user_id}) or {}
-        playlists = list(doc.get("playlists", []))
-        if any(str(item.get("name", "")).lower() == name.lower() for item in playlists):
-            return "exists"
-        if len(playlists) >= max(int(limit), 1):
-            return "limit"
-        playlists.append({"name": name, "tracks": []})
-        await self.playlistsdb.update_one({"_id": user_id}, {"$set": {"playlists": playlists}}, upsert=True)
-        return "created"
+        for _ in range(5):
+            doc = await self.playlistsdb.find_one({"_id": user_id})
+            original = list(doc.get("playlists", [])) if doc else None
+            playlists = list(original or [])
+            if any(str(item.get("name", "")).casefold() == name.casefold() for item in playlists):
+                return "exists"
+            if len(playlists) >= max(int(limit), 1):
+                return "limit"
+            playlists.append({"name": name, "tracks": []})
+            if await self._save_playlists_if_unchanged(user_id, original, playlists):
+                return "created"
+        return "conflict"
 
     async def get_playlists(self, user_id: int) -> list[dict]:
         doc = await self.playlistsdb.find_one({"_id": user_id}) or {}
@@ -384,46 +408,64 @@ class MongoDB:
 
     async def get_playlist(self, user_id: int, name: str) -> dict | None:
         playlists = await self.get_playlists(user_id)
-        return next((item for item in playlists if str(item.get("name", "")).lower() == name.lower()), None)
+        return next((item for item in playlists if str(item.get("name", "")).casefold() == name.casefold()), None)
 
     async def add_playlist_track(self, user_id: int, name: str, track: dict, limit: int) -> str:
-        playlists = await self.get_playlists(user_id)
-        target = next((item for item in playlists if str(item.get("name", "")).lower() == name.lower()), None)
-        if target is None:
-            return "missing"
-        tracks = list(target.get("tracks", []))
         track_id = str(track.get("id") or "")
         if not track_id:
             return "missing"
-        if any(str(item.get("id", "")) == track_id for item in tracks):
-            return "duplicate"
-        if len(tracks) >= max(int(limit), 1):
-            return "full"
-        tracks.append(dict(track))
-        target["tracks"] = tracks
-        await self.playlistsdb.update_one({"_id": user_id}, {"$set": {"playlists": playlists}}, upsert=True)
-        return "added"
+        for _ in range(5):
+            doc = await self.playlistsdb.find_one({"_id": user_id})
+            original = list(doc.get("playlists", [])) if doc else None
+            playlists = list(original or [])
+            target = next((item for item in playlists if str(item.get("name", "")).casefold() == name.casefold()), None)
+            if target is None:
+                return "missing"
+            tracks = list(target.get("tracks", []))
+            if any(str(item.get("id", "")) == track_id for item in tracks):
+                return "duplicate"
+            if len(tracks) >= max(int(limit), 1):
+                return "full"
+            tracks.append(dict(track))
+            target["tracks"] = tracks
+            if await self._save_playlists_if_unchanged(user_id, original, playlists):
+                return "added"
+        return "conflict"
 
     async def remove_playlist_track(self, user_id: int, name: str, index: int) -> dict | None:
-        playlists = await self.get_playlists(user_id)
-        target = next((item for item in playlists if str(item.get("name", "")).lower() == name.lower()), None)
-        if target is None:
-            return None
-        tracks = list(target.get("tracks", []))
-        if index < 0 or index >= len(tracks):
-            return None
-        removed = tracks.pop(index)
-        target["tracks"] = tracks
-        await self.playlistsdb.update_one({"_id": user_id}, {"$set": {"playlists": playlists}}, upsert=True)
-        return removed
+        for _ in range(5):
+            doc = await self.playlistsdb.find_one({"_id": user_id})
+            if not doc:
+                return None
+            original = list(doc.get("playlists", []))
+            playlists = list(original)
+            target = next((item for item in playlists if str(item.get("name", "")).casefold() == name.casefold()), None)
+            if target is None:
+                return None
+            tracks = list(target.get("tracks", []))
+            if index < 0 or index >= len(tracks):
+                return None
+            removed = tracks.pop(index)
+            target["tracks"] = tracks
+            if await self._save_playlists_if_unchanged(user_id, original, playlists):
+                return removed
+        return None
 
     async def delete_playlist(self, user_id: int, name: str) -> bool:
-        playlists = await self.get_playlists(user_id)
-        updated = [item for item in playlists if str(item.get("name", "")).lower() != name.lower()]
-        if len(updated) == len(playlists):
-            return False
-        await self.playlistsdb.update_one({"_id": user_id}, {"$set": {"playlists": updated}}, upsert=True)
-        return True
+        for _ in range(5):
+            doc = await self.playlistsdb.find_one({"_id": user_id})
+            if not doc:
+                return False
+            original = list(doc.get("playlists", []))
+            updated = [
+                item for item in original
+                if str(item.get("name", "")).casefold() != name.casefold()
+            ]
+            if len(updated) == len(original):
+                return False
+            if await self._save_playlists_if_unchanged(user_id, original, updated):
+                return True
+        return False
 
     # GROUP NOTES
     async def save_note(self, chat_id: int, name: str, content: str) -> None:

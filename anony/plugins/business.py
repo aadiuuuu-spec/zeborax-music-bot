@@ -521,8 +521,8 @@ async def _business_autoreply(_, message: types.Message):
         await db.update_business_data(owner_id, {
             "connection_id": connection_id,
             "recent_chats": recent[-100:],
-            "incoming_count": int(data.get("incoming_count", 0)) + 1,
         })
+        await db.increment_business_metrics(owner_id, incoming_count=1)
 
         body = (message.text or message.caption or "").lower()
         reply = None
@@ -550,9 +550,10 @@ async def _business_autoreply(_, message: types.Message):
             return
 
         await message.reply_text(reply, parse_mode=enums.ParseMode.DISABLED)
-        fields = {"reply_count": int(data.get("reply_count", 0)) + 1}
-        if matched_rule:
-            fields["rule_match_count"] = int(data.get("rule_match_count", 0)) + 1
-        await db.update_business_data(owner_id, fields)
+        await db.increment_business_metrics(
+            owner_id,
+            reply_count=1,
+            rule_match_count=1 if matched_rule else 0,
+        )
     except Exception:
         logger.exception("Telegram Business automation failed for connection %s.", connection_id)

@@ -6,7 +6,7 @@
 from random import randint
 from time import time
 
-from pymongo import AsyncMongoClient
+from pymongo import AsyncMongoClient, ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from anony import config, logger, userbot
@@ -391,7 +391,7 @@ class MongoDB:
     async def create_playlist(self, user_id: int, name: str, limit: int) -> str:
         for _ in range(5):
             doc = await self.playlistsdb.find_one({"_id": user_id})
-            original = list(doc.get("playlists", [])) if doc else None
+            original = list(doc.get("playlists", [])) if doc and "playlists" in doc else None
             playlists = list(original or [])
             if any(str(item.get("name", "")).casefold() == name.casefold() for item in playlists):
                 return "exists"
@@ -416,7 +416,7 @@ class MongoDB:
             return "missing"
         for _ in range(5):
             doc = await self.playlistsdb.find_one({"_id": user_id})
-            original = list(doc.get("playlists", [])) if doc else None
+            original = list(doc.get("playlists", [])) if doc and "playlists" in doc else None
             playlists = list(original or [])
             target = next((item for item in playlists if str(item.get("name", "")).casefold() == name.casefold()), None)
             if target is None:
@@ -591,21 +591,56 @@ class MongoDB:
             await self.businessdb.update_one({"_id": user_id}, {"$set": fields}, upsert=True)
 
     async def add_business_rule(self, user_id: int, keyword: str, reply: str) -> int:
-        doc = await self.get_business_data(user_id)
-        rules = list(doc.get("rules", []))
-        next_id = max([int(x.get("id", 0)) for x in rules] + [0]) + 1
-        rules.append({"id": next_id, "keyword": keyword.lower(), "reply": reply})
-        await self.update_business_data(user_id, {"rules": rules})
-        return next_id
+        # Seed the counter from legacy rules, then increment atomically.
+        existing = await self.get_business_data(user_id)
+        highest = max(
+            [int(item.get("id", 0)) for item in existing.get("rules", [])] + [0]
+        )
+        try:
+            await self.businessdb.update_one(
+                {"_id": user_id},
+                {"$max": {"next_rule_id": highest}},
+                upsert=True,
+            )
+        except DuplicateKeyError:
+            # Another first-time writer created the document concurrently.
+            await self.businessdb.update_one(
+                {"_id": user_id}, {"$max": {"next_rule_id": highest}}
+            )
+        counter = await self.businessdb.find_one_and_update(
+            {"_id": user_id},
+            {"$inc": {"next_rule_id": 1}},
+            return_document=ReturnDocument.AFTER,
+        )
+        rule_id = int(counter.get("next_rule_id", highest + 1))
+        await self.businessdb.update_one(
+            {"_id": user_id},
+            {"$push": {"rules": {
+                "id": rule_id,
+                "keyword": keyword.casefold(),
+                "reply": reply,
+            }}},
+        )
+        return rule_id
 
     async def remove_business_rule(self, user_id: int, rule_id: int) -> bool:
-        doc = await self.get_business_data(user_id)
-        rules = list(doc.get("rules", []))
-        updated = [x for x in rules if int(x.get("id", 0)) != rule_id]
-        if len(updated) == len(rules):
-            return False
-        await self.update_business_data(user_id, {"rules": updated})
-        return True
+        result = await self.businessdb.update_one(
+            {"_id": user_id, "rules.id": rule_id},
+            {"$pull": {"rules": {"id": rule_id}}},
+        )
+        return bool(result.modified_count)
+
+    async def increment_business_metrics(self, user_id: int, **increments) -> None:
+        allowed = {"incoming_count", "reply_count", "rule_match_count"}
+        fields = {
+            key: int(value)
+            for key, value in increments.items()
+            if key in allowed and int(value) != 0
+        }
+        if fields:
+            await self.businessdb.update_one(
+                {"_id": user_id}, {"$inc": fields}, upsert=True
+            )
 
     async def business_chat_allowed(self, user_id: int, chat_id: int) -> bool:
         doc = await self.get_business_data(user_id)

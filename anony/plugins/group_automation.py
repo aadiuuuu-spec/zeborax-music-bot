@@ -27,38 +27,102 @@ async def add_filter(_, message: types.Message):
     if not args or not _NAME.fullmatch(args[0]):
         return await buttons.rich_reply(
             message,
-            "<b>Usage:</b> Reply to a text message with <code>/filter keyword</code>, "
-            "or use <code>/filter keyword automatic reply text</code>.",
+            "<b>Usage:</b> Reply to any message with <code>/filter keyword</code>, "
+            "or use <code>/filter keyword automatic reply text</code>. "
+            "Text, photos, videos, stickers, GIFs, audio and documents can be saved.",
             expandable=False,
         )
 
     keyword = args[0].casefold()
-    # A reply can supply the saved response; inline text remains supported.
     replied = message.reply_to_message
     response = " ".join(args[1:]).strip() if len(args) > 1 else ""
+    saved_message = None
+
+    # Inline text replies are stored directly. A replied-to Telegram message is
+    # copied to the logger chat so media formatting/content remains reusable.
     if not response and replied:
-        response = (replied.text or replied.caption or "").strip()
-    if not response:
+        if replied.text or replied.caption:
+            response = (replied.text or replied.caption or "").strip()
+        else:
+            try:
+                saved_message = await app.copy_message(
+                    chat_id=app.logger,
+                    from_chat_id=message.chat.id,
+                    message_id=replied.id,
+                )
+            except Exception as exc:
+                logger.warning(
+                    "Could not save filter media for %s/%s: %s",
+                    message.chat.id, keyword, exc,
+                )
+                return await buttons.rich_reply(
+                    message,
+                    "I couldn't save that replied message. Telegram may restrict "
+                    "copying this message type (for example, some service/gift messages). "
+                    "Try replying to a photo, video, sticker, GIF, audio, document or text message.",
+                    expandable=False,
+                )
+
+    if not response and not saved_message:
         return await buttons.rich_reply(
             message,
-            "No reply text provided. Reply to a text message with "
-            "<code>/filter keyword</code>, or add the response after the keyword.",
+            "No reply was attached. Reply to the message you want the filter to send "
+            "with <code>/filter keyword</code>, or use "
+            "<code>/filter keyword automatic reply text</code>.",
             expandable=False,
         )
     if len(response) > 1500:
+        if saved_message:
+            try:
+                await app.delete_messages(app.logger, saved_message.id)
+            except Exception:
+                pass
         return await buttons.rich_reply(
             message, "Automatic replies are limited to 1,500 characters."
         )
 
     doc = await _SETTINGS.find_one({"_id": message.chat.id}) or {}
-    items = [
-        item for item in doc.get("filters", [])
-        if str(item.get("keyword", "")).casefold() != keyword
-    ]
-    items.append({"keyword": keyword, "response": response})
-    await _SETTINGS.update_one(
-        {"_id": message.chat.id}, {"$set": {"filters": items}}, upsert=True
+    old = next(
+        (
+            item for item in doc.get("filters", [])
+            if str(item.get("keyword", "")).casefold() == keyword
+        ),
+        None,
     )
+    item = {"keyword": keyword}
+    if saved_message:
+        item.update({
+            "response_chat_id": app.logger,
+            "response_message_id": saved_message.id,
+        })
+    else:
+        item["response"] = response
+
+    items = [
+        entry for entry in doc.get("filters", [])
+        if str(entry.get("keyword", "")).casefold() != keyword
+    ]
+    items.append(item)
+    try:
+        await _SETTINGS.update_one(
+            {"_id": message.chat.id}, {"$set": {"filters": items}}, upsert=True
+        )
+    except Exception:
+        if saved_message:
+            try:
+                await app.delete_messages(app.logger, saved_message.id)
+            except Exception:
+                pass
+        raise
+
+    if old and old.get("response_chat_id") and old.get("response_message_id"):
+        try:
+            await app.delete_messages(
+                int(old["response_chat_id"]), int(old["response_message_id"])
+            )
+        except Exception:
+            pass
+
     await buttons.rich_reply(
         message, f"Saved automatic reply for <code>{keyword}</code>."
     )
@@ -71,10 +135,25 @@ async def remove_filter(_, message: types.Message):
     if not args:
         return await buttons.rich_reply(message, "Usage: <code>/unfilter keyword</code>")
     keyword = args[0].casefold()
+    doc = await _SETTINGS.find_one({"_id": message.chat.id}) or {}
+    old = next(
+        (
+            item for item in doc.get("filters", [])
+            if str(item.get("keyword", "")).casefold() == keyword
+        ),
+        None,
+    )
     result = await _SETTINGS.update_one(
         {"_id": message.chat.id},
-        {"$pull": {"filters": {"keyword": keyword}}},
+        {"$pull": {"filters": {"keyword": {"$regex": f"^{re.escape(keyword)}$", "$options": "i"}}}},
     )
+    if old and old.get("response_chat_id") and old.get("response_message_id"):
+        try:
+            await app.delete_messages(
+                int(old["response_chat_id"]), int(old["response_message_id"])
+            )
+        except Exception as exc:
+            logger.warning("Could not remove stored filter media %s: %s", keyword, exc)
     await buttons.rich_reply(
         message,
         f"Removed filter <code>{keyword}</code>."
@@ -150,21 +229,45 @@ async def list_replies(_, message: types.Message):
 
 
 @app.on_message(
-    filters.group & filters.text & ~filters.bot & ~filters.via_bot & ~app.bl_users,
+    filters.group & ~filters.bot & ~filters.via_bot & ~app.bl_users,
     group=-1,
 )
 async def keyword_filter_watcher(_, message: types.Message):
-    text = (message.text or "").strip()
+    # Match message text and media captions. Media without a caption cannot
+    # contain a keyword, but can still be used as a saved filter response.
+    text = (message.text or message.caption or "").strip()
     if not text or text.startswith("/"):
         return
+
     doc = await _SETTINGS.find_one({"_id": message.chat.id}, {"filters": 1}) or {}
     lowered = text.casefold()
     for item in doc.get("filters", []):
         keyword = str(item.get("keyword", "")).casefold()
+        if not keyword or keyword not in lowered:
+            continue
+
+        source_chat = item.get("response_chat_id")
+        source_message = item.get("response_message_id")
+        if source_chat and source_message:
+            try:
+                await app.copy_message(
+                    chat_id=message.chat.id,
+                    from_chat_id=int(source_chat),
+                    message_id=int(source_message),
+                    reply_to_message_id=message.id,
+                )
+            except Exception as exc:
+                logger.warning(
+                    "Could not send saved filter media in %s for %s: %s",
+                    message.chat.id, keyword, exc,
+                )
+            return
+
         response = str(item.get("response", "")).strip()
-        if keyword and response and keyword in lowered:
+        if response:
             await message.reply_text(response, disable_web_page_preview=True)
-            break
+        return
+
 
 
 def _in_quiet_hours(now, start, end):

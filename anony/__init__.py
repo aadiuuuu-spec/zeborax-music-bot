@@ -37,9 +37,6 @@ boot = time.time()
 from anony.core.bot import Bot
 app = Bot()
 
-from anony.core.dir import ensure_dirs
-ensure_dirs()
-
 from anony.core.userbot import Userbot
 userbot = Userbot()
 
@@ -60,6 +57,11 @@ thumb = Thumbnail()
 
 from anony.core.calls import TgCall
 anon = TgCall()
+
+# Importing anony.helpers executes its package __init__.py. Delay directory
+# setup until all package-level objects (especially db) are initialized.
+from anony.core.dir import ensure_dirs
+ensure_dirs()
 
 
 async def stop() -> None:

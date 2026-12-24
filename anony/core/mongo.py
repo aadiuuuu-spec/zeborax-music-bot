@@ -104,10 +104,10 @@ class MongoDB:
         return self.autoplay[chat_id]
 
     async def set_autoplay(self, chat_id: int, enabled: bool) -> None:
-        self.autoplay[chat_id] = enabled
         await self.chatsdb.update_one(
-            {"_id": chat_id}, {"$set": {"autoplay": enabled}}, upsert=True
+            {"_id": chat_id}, {"$set": {"autoplay": bool(enabled)}}, upsert=True
         )
+        self.autoplay[chat_id] = bool(enabled)
 
     # AUTH METHODS
     async def _get_auth(self, chat_id: int) -> set[int]:
@@ -121,19 +121,21 @@ class MongoDB:
 
     async def add_auth(self, chat_id: int, user_id: int) -> None:
         users = await self._get_auth(chat_id)
-        if user_id not in users:
-            users.add(user_id)
-            await self.authdb.update_one(
-                {"_id": chat_id}, {"$addToSet": {"user_ids": user_id}}, upsert=True
-            )
+        if user_id in users:
+            return
+        await self.authdb.update_one(
+            {"_id": chat_id}, {"$addToSet": {"user_ids": user_id}}, upsert=True
+        )
+        users.add(user_id)
 
     async def rm_auth(self, chat_id: int, user_id: int) -> None:
         users = await self._get_auth(chat_id)
-        if user_id in users:
-            users.discard(user_id)
-            await self.authdb.update_one(
-                {"_id": chat_id}, {"$pull": {"user_ids": user_id}}
-            )
+        if user_id not in users:
+            return
+        await self.authdb.update_one(
+            {"_id": chat_id}, {"$pull": {"user_ids": user_id}}
+        )
+        users.discard(user_id)
 
     # ASSISTANT METHODS
     async def set_assistant(self, chat_id: int) -> int:
@@ -173,12 +175,14 @@ class MongoDB:
     # BLACKLIST METHODS
     async def add_blacklist(self, chat_id: int) -> None:
         if str(chat_id).startswith("-"):
-            self.blacklisted.append(chat_id)
-            return await self.cache.update_one(
+            await self.cache.update_one(
                 {"_id": "bl_chats"},
                 {"$addToSet": {"chat_ids": chat_id}},
                 upsert=True,
             )
+            if chat_id not in self.blacklisted:
+                self.blacklisted.append(chat_id)
+            return
         await self.cache.update_one(
             {"_id": "bl_users"},
             {"$addToSet": {"user_ids": chat_id}},
@@ -187,11 +191,13 @@ class MongoDB:
 
     async def del_blacklist(self, chat_id: int) -> None:
         if str(chat_id).startswith("-"):
-            self.blacklisted.remove(chat_id)
-            return await self.cache.update_one(
+            await self.cache.update_one(
                 {"_id": "bl_chats"},
                 {"$pull": {"chat_ids": chat_id}},
             )
+            if chat_id in self.blacklisted:
+                self.blacklisted.remove(chat_id)
+            return
         await self.cache.update_one(
             {"_id": "bl_users"},
             {"$pull": {"user_ids": chat_id}},
@@ -211,14 +217,16 @@ class MongoDB:
         return chat_id in self.chats
 
     async def add_chat(self, chat_id: int) -> None:
-        if not await self.is_chat(chat_id):
+        await self.chatsdb.update_one(
+            {"_id": chat_id}, {"$setOnInsert": {"_id": chat_id}}, upsert=True
+        )
+        if chat_id not in self.chats:
             self.chats.append(chat_id)
-            await self.chatsdb.insert_one({"_id": chat_id})
 
     async def rm_chat(self, chat_id: int) -> None:
-        if await self.is_chat(chat_id):
+        await self.chatsdb.delete_one({"_id": chat_id})
+        if chat_id in self.chats:
             self.chats.remove(chat_id)
-            await self.chatsdb.delete_one({"_id": chat_id})
 
     async def get_chats(self) -> list:
         if not self.chats:
@@ -234,15 +242,15 @@ class MongoDB:
         return chat_id in self.cmd_delete
 
     async def set_cmd_delete(self, chat_id: int, delete: bool = False) -> None:
-        if delete:
-            self.cmd_delete.append(chat_id)
-        else:
-            self.cmd_delete.remove(chat_id)
         await self.chatsdb.update_one(
             {"_id": chat_id},
-            {"$set": {"cmd_delete": delete}},
+            {"$set": {"cmd_delete": bool(delete)}},
             upsert=True,
         )
+        if delete and chat_id not in self.cmd_delete:
+            self.cmd_delete.append(chat_id)
+        elif not delete and chat_id in self.cmd_delete:
+            self.cmd_delete.remove(chat_id)
 
     # LANGUAGE METHODS
     async def set_lang(self, chat_id: int, lang_code: str):
@@ -286,15 +294,15 @@ class MongoDB:
         return chat_id in self.admin_play
 
     async def set_play_mode(self, chat_id: int, remove: bool = False) -> None:
-        if remove and chat_id in self.admin_play:
-            self.admin_play.remove(chat_id)
-        else:
-            self.admin_play.append(chat_id)
         await self.chatsdb.update_one(
             {"_id": chat_id},
             {"$set": {"admin_play": not remove}},
             upsert=True,
         )
+        if remove and chat_id in self.admin_play:
+            self.admin_play.remove(chat_id)
+        elif not remove and chat_id not in self.admin_play:
+            self.admin_play.append(chat_id)
 
     # SUDO METHODS
     async def add_sudo(self, user_id: int) -> None:
@@ -469,9 +477,9 @@ class MongoDB:
             self.users.append(user_id)
 
     async def rm_user(self, user_id: int) -> None:
-        if await self.is_user(user_id):
+        await self.usersdb.delete_one({"_id": user_id})
+        if user_id in self.users:
             self.users.remove(user_id)
-            await self.usersdb.delete_one({"_id": user_id})
 
     async def get_users(self) -> list:
         if not self.users:

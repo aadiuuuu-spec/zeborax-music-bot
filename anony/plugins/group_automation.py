@@ -24,22 +24,44 @@ def _parts(text):
 @admin_check
 async def add_filter(_, message: types.Message):
     args = _parts(message.text)
-    if len(args) < 2 or not _NAME.fullmatch(args[0]):
+    if not args or not _NAME.fullmatch(args[0]):
         return await buttons.rich_reply(
             message,
-            "<b>Usage:</b> <code>/filter keyword automatic reply text</code>",
+            "<b>Usage:</b> Reply to a text message with <code>/filter keyword</code>, "
+            "or use <code>/filter keyword automatic reply text</code>.",
             expandable=False,
         )
-    keyword, response = args[0].casefold(), args[1].strip()
+
+    keyword = args[0].casefold()
+    # A reply can supply the saved response; inline text remains supported.
+    replied = message.reply_to_message
+    response = " ".join(args[1:]).strip() if len(args) > 1 else ""
+    if not response and replied:
+        response = (replied.text or replied.caption or "").strip()
+    if not response:
+        return await buttons.rich_reply(
+            message,
+            "No reply text provided. Reply to a text message with "
+            "<code>/filter keyword</code>, or add the response after the keyword.",
+            expandable=False,
+        )
     if len(response) > 1500:
-        return await buttons.rich_reply(message, "Automatic replies are limited to 1,500 characters.")
+        return await buttons.rich_reply(
+            message, "Automatic replies are limited to 1,500 characters."
+        )
+
     doc = await _SETTINGS.find_one({"_id": message.chat.id}) or {}
-    items = [item for item in doc.get("filters", []) if item.get("keyword") != keyword]
+    items = [
+        item for item in doc.get("filters", [])
+        if str(item.get("keyword", "")).casefold() != keyword
+    ]
     items.append({"keyword": keyword, "response": response})
     await _SETTINGS.update_one(
         {"_id": message.chat.id}, {"$set": {"filters": items}}, upsert=True
     )
-    await buttons.rich_reply(message, f"Saved automatic reply for <code>{keyword}</code>.")
+    await buttons.rich_reply(
+        message, f"Saved automatic reply for <code>{keyword}</code>."
+    )
 
 
 @app.on_message(filters.command("unfilter") & filters.group & ~app.bl_users)

@@ -7,6 +7,7 @@ import shutil
 from pathlib import Path
 
 from anony import logger
+from anony.helpers._download import cleanup_download_cache
 
 
 def ensure_dirs():
@@ -18,4 +19,5 @@ def ensure_dirs():
 
     for dir in ["cache", "downloads"]:
         Path(dir).mkdir(parents=True, exist_ok=True)
-    logger.info("Cache directories updated.")
+    removed = cleanup_download_cache("downloads", max_age_days=7)
+    logger.info("Cache directories updated; removed %s expired download files.", removed)

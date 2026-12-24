@@ -6,7 +6,8 @@
 from random import randint
 from time import time
 
-from pymongo import AsyncMongoClient
+from pymongo import AsyncMongoClient, ReturnDocument
+from pymongo.errors import DuplicateKeyError
 
 from anony import config, logger, userbot
 
@@ -104,10 +105,10 @@ class MongoDB:
         return self.autoplay[chat_id]
 
     async def set_autoplay(self, chat_id: int, enabled: bool) -> None:
-        self.autoplay[chat_id] = enabled
         await self.chatsdb.update_one(
-            {"_id": chat_id}, {"$set": {"autoplay": enabled}}, upsert=True
+            {"_id": chat_id}, {"$set": {"autoplay": bool(enabled)}}, upsert=True
         )
+        self.autoplay[chat_id] = bool(enabled)
 
     # AUTH METHODS
     async def _get_auth(self, chat_id: int) -> set[int]:
@@ -121,19 +122,21 @@ class MongoDB:
 
     async def add_auth(self, chat_id: int, user_id: int) -> None:
         users = await self._get_auth(chat_id)
-        if user_id not in users:
-            users.add(user_id)
-            await self.authdb.update_one(
-                {"_id": chat_id}, {"$addToSet": {"user_ids": user_id}}, upsert=True
-            )
+        if user_id in users:
+            return
+        await self.authdb.update_one(
+            {"_id": chat_id}, {"$addToSet": {"user_ids": user_id}}, upsert=True
+        )
+        users.add(user_id)
 
     async def rm_auth(self, chat_id: int, user_id: int) -> None:
         users = await self._get_auth(chat_id)
-        if user_id in users:
-            users.discard(user_id)
-            await self.authdb.update_one(
-                {"_id": chat_id}, {"$pull": {"user_ids": user_id}}
-            )
+        if user_id not in users:
+            return
+        await self.authdb.update_one(
+            {"_id": chat_id}, {"$pull": {"user_ids": user_id}}
+        )
+        users.discard(user_id)
 
     # ASSISTANT METHODS
     async def set_assistant(self, chat_id: int) -> int:
@@ -173,12 +176,14 @@ class MongoDB:
     # BLACKLIST METHODS
     async def add_blacklist(self, chat_id: int) -> None:
         if str(chat_id).startswith("-"):
-            self.blacklisted.append(chat_id)
-            return await self.cache.update_one(
+            await self.cache.update_one(
                 {"_id": "bl_chats"},
                 {"$addToSet": {"chat_ids": chat_id}},
                 upsert=True,
             )
+            if chat_id not in self.blacklisted:
+                self.blacklisted.append(chat_id)
+            return
         await self.cache.update_one(
             {"_id": "bl_users"},
             {"$addToSet": {"user_ids": chat_id}},
@@ -187,11 +192,13 @@ class MongoDB:
 
     async def del_blacklist(self, chat_id: int) -> None:
         if str(chat_id).startswith("-"):
-            self.blacklisted.remove(chat_id)
-            return await self.cache.update_one(
+            await self.cache.update_one(
                 {"_id": "bl_chats"},
                 {"$pull": {"chat_ids": chat_id}},
             )
+            if chat_id in self.blacklisted:
+                self.blacklisted.remove(chat_id)
+            return
         await self.cache.update_one(
             {"_id": "bl_users"},
             {"$pull": {"user_ids": chat_id}},
@@ -211,14 +218,16 @@ class MongoDB:
         return chat_id in self.chats
 
     async def add_chat(self, chat_id: int) -> None:
-        if not await self.is_chat(chat_id):
+        await self.chatsdb.update_one(
+            {"_id": chat_id}, {"$setOnInsert": {"_id": chat_id}}, upsert=True
+        )
+        if chat_id not in self.chats:
             self.chats.append(chat_id)
-            await self.chatsdb.insert_one({"_id": chat_id})
 
     async def rm_chat(self, chat_id: int) -> None:
-        if await self.is_chat(chat_id):
+        await self.chatsdb.delete_one({"_id": chat_id})
+        if chat_id in self.chats:
             self.chats.remove(chat_id)
-            await self.chatsdb.delete_one({"_id": chat_id})
 
     async def get_chats(self) -> list:
         if not self.chats:
@@ -234,15 +243,15 @@ class MongoDB:
         return chat_id in self.cmd_delete
 
     async def set_cmd_delete(self, chat_id: int, delete: bool = False) -> None:
-        if delete:
-            self.cmd_delete.append(chat_id)
-        else:
-            self.cmd_delete.remove(chat_id)
         await self.chatsdb.update_one(
             {"_id": chat_id},
-            {"$set": {"cmd_delete": delete}},
+            {"$set": {"cmd_delete": bool(delete)}},
             upsert=True,
         )
+        if delete and chat_id not in self.cmd_delete:
+            self.cmd_delete.append(chat_id)
+        elif not delete and chat_id in self.cmd_delete:
+            self.cmd_delete.remove(chat_id)
 
     # LANGUAGE METHODS
     async def set_lang(self, chat_id: int, lang_code: str):
@@ -286,15 +295,15 @@ class MongoDB:
         return chat_id in self.admin_play
 
     async def set_play_mode(self, chat_id: int, remove: bool = False) -> None:
-        if remove and chat_id in self.admin_play:
-            self.admin_play.remove(chat_id)
-        else:
-            self.admin_play.append(chat_id)
         await self.chatsdb.update_one(
             {"_id": chat_id},
             {"$set": {"admin_play": not remove}},
             upsert=True,
         )
+        if remove and chat_id in self.admin_play:
+            self.admin_play.remove(chat_id)
+        elif not remove and chat_id not in self.admin_play:
+            self.admin_play.append(chat_id)
 
     # SUDO METHODS
     async def add_sudo(self, user_id: int) -> None:
@@ -323,18 +332,18 @@ class MongoDB:
             "video": bool(getattr(media, "video", False)),
             "saved_at": int(time()),
         }
-        exists = await self.favoritesdb.find_one(
-            {"_id": user_id, "tracks.id": track["id"]},
-            {"_id": 1},
-        )
-        if exists:
-            return False
+        # Ensure the parent document exists, then use a conditional atomic
+        # update so simultaneous saves cannot create duplicate track IDs.
         await self.favoritesdb.update_one(
             {"_id": user_id},
-            {"$push": {"tracks": track}},
+            {"$setOnInsert": {"tracks": []}},
             upsert=True,
         )
-        return True
+        result = await self.favoritesdb.update_one(
+            {"_id": user_id, "tracks.id": {"$ne": track["id"]}},
+            {"$push": {"tracks": track}},
+        )
+        return bool(result.modified_count)
 
     async def get_favorites(self, user_id: int) -> list[dict]:
         """Return a user's saved tracks, newest first."""
@@ -359,16 +368,39 @@ class MongoDB:
 
 
     # PERSONAL PLAYLISTS
+    async def _save_playlists_if_unchanged(
+        self, user_id: int, original: list | None, updated: list
+    ) -> bool:
+        """Compare-and-swap playlist writes to avoid lost concurrent updates."""
+        if original is None:
+            try:
+                result = await self.playlistsdb.update_one(
+                    {"_id": user_id, "playlists": {"$exists": False}},
+                    {"$set": {"playlists": updated}},
+                    upsert=True,
+                )
+            except DuplicateKeyError:
+                return False
+        else:
+            result = await self.playlistsdb.update_one(
+                {"_id": user_id, "playlists": original},
+                {"$set": {"playlists": updated}},
+            )
+        return bool(result.modified_count)
+
     async def create_playlist(self, user_id: int, name: str, limit: int) -> str:
-        doc = await self.playlistsdb.find_one({"_id": user_id}) or {}
-        playlists = list(doc.get("playlists", []))
-        if any(str(item.get("name", "")).lower() == name.lower() for item in playlists):
-            return "exists"
-        if len(playlists) >= max(int(limit), 1):
-            return "limit"
-        playlists.append({"name": name, "tracks": []})
-        await self.playlistsdb.update_one({"_id": user_id}, {"$set": {"playlists": playlists}}, upsert=True)
-        return "created"
+        for _ in range(5):
+            doc = await self.playlistsdb.find_one({"_id": user_id})
+            original = list(doc.get("playlists", [])) if doc and "playlists" in doc else None
+            playlists = list(original or [])
+            if any(str(item.get("name", "")).casefold() == name.casefold() for item in playlists):
+                return "exists"
+            if len(playlists) >= max(int(limit), 1):
+                return "limit"
+            playlists.append({"name": name, "tracks": []})
+            if await self._save_playlists_if_unchanged(user_id, original, playlists):
+                return "created"
+        return "conflict"
 
     async def get_playlists(self, user_id: int) -> list[dict]:
         doc = await self.playlistsdb.find_one({"_id": user_id}) or {}
@@ -376,46 +408,64 @@ class MongoDB:
 
     async def get_playlist(self, user_id: int, name: str) -> dict | None:
         playlists = await self.get_playlists(user_id)
-        return next((item for item in playlists if str(item.get("name", "")).lower() == name.lower()), None)
+        return next((item for item in playlists if str(item.get("name", "")).casefold() == name.casefold()), None)
 
     async def add_playlist_track(self, user_id: int, name: str, track: dict, limit: int) -> str:
-        playlists = await self.get_playlists(user_id)
-        target = next((item for item in playlists if str(item.get("name", "")).lower() == name.lower()), None)
-        if target is None:
-            return "missing"
-        tracks = list(target.get("tracks", []))
         track_id = str(track.get("id") or "")
         if not track_id:
             return "missing"
-        if any(str(item.get("id", "")) == track_id for item in tracks):
-            return "duplicate"
-        if len(tracks) >= max(int(limit), 1):
-            return "full"
-        tracks.append(dict(track))
-        target["tracks"] = tracks
-        await self.playlistsdb.update_one({"_id": user_id}, {"$set": {"playlists": playlists}}, upsert=True)
-        return "added"
+        for _ in range(5):
+            doc = await self.playlistsdb.find_one({"_id": user_id})
+            original = list(doc.get("playlists", [])) if doc and "playlists" in doc else None
+            playlists = list(original or [])
+            target = next((item for item in playlists if str(item.get("name", "")).casefold() == name.casefold()), None)
+            if target is None:
+                return "missing"
+            tracks = list(target.get("tracks", []))
+            if any(str(item.get("id", "")) == track_id for item in tracks):
+                return "duplicate"
+            if len(tracks) >= max(int(limit), 1):
+                return "full"
+            tracks.append(dict(track))
+            target["tracks"] = tracks
+            if await self._save_playlists_if_unchanged(user_id, original, playlists):
+                return "added"
+        return "conflict"
 
     async def remove_playlist_track(self, user_id: int, name: str, index: int) -> dict | None:
-        playlists = await self.get_playlists(user_id)
-        target = next((item for item in playlists if str(item.get("name", "")).lower() == name.lower()), None)
-        if target is None:
-            return None
-        tracks = list(target.get("tracks", []))
-        if index < 0 or index >= len(tracks):
-            return None
-        removed = tracks.pop(index)
-        target["tracks"] = tracks
-        await self.playlistsdb.update_one({"_id": user_id}, {"$set": {"playlists": playlists}}, upsert=True)
-        return removed
+        for _ in range(5):
+            doc = await self.playlistsdb.find_one({"_id": user_id})
+            if not doc:
+                return None
+            original = list(doc.get("playlists", []))
+            playlists = list(original)
+            target = next((item for item in playlists if str(item.get("name", "")).casefold() == name.casefold()), None)
+            if target is None:
+                return None
+            tracks = list(target.get("tracks", []))
+            if index < 0 or index >= len(tracks):
+                return None
+            removed = tracks.pop(index)
+            target["tracks"] = tracks
+            if await self._save_playlists_if_unchanged(user_id, original, playlists):
+                return removed
+        return None
 
     async def delete_playlist(self, user_id: int, name: str) -> bool:
-        playlists = await self.get_playlists(user_id)
-        updated = [item for item in playlists if str(item.get("name", "")).lower() != name.lower()]
-        if len(updated) == len(playlists):
-            return False
-        await self.playlistsdb.update_one({"_id": user_id}, {"$set": {"playlists": updated}}, upsert=True)
-        return True
+        for _ in range(5):
+            doc = await self.playlistsdb.find_one({"_id": user_id})
+            if not doc:
+                return False
+            original = list(doc.get("playlists", []))
+            updated = [
+                item for item in original
+                if str(item.get("name", "")).casefold() != name.casefold()
+            ]
+            if len(updated) == len(original):
+                return False
+            if await self._save_playlists_if_unchanged(user_id, original, updated):
+                return True
+        return False
 
     # GROUP NOTES
     async def save_note(self, chat_id: int, name: str, content: str) -> None:
@@ -469,9 +519,9 @@ class MongoDB:
             self.users.append(user_id)
 
     async def rm_user(self, user_id: int) -> None:
-        if await self.is_user(user_id):
+        await self.usersdb.delete_one({"_id": user_id})
+        if user_id in self.users:
             self.users.remove(user_id)
-            await self.usersdb.delete_one({"_id": user_id})
 
     async def get_users(self) -> list:
         if not self.users:
@@ -541,21 +591,56 @@ class MongoDB:
             await self.businessdb.update_one({"_id": user_id}, {"$set": fields}, upsert=True)
 
     async def add_business_rule(self, user_id: int, keyword: str, reply: str) -> int:
-        doc = await self.get_business_data(user_id)
-        rules = list(doc.get("rules", []))
-        next_id = max([int(x.get("id", 0)) for x in rules] + [0]) + 1
-        rules.append({"id": next_id, "keyword": keyword.lower(), "reply": reply})
-        await self.update_business_data(user_id, {"rules": rules})
-        return next_id
+        # Seed the counter from legacy rules, then increment atomically.
+        existing = await self.get_business_data(user_id)
+        highest = max(
+            [int(item.get("id", 0)) for item in existing.get("rules", [])] + [0]
+        )
+        try:
+            await self.businessdb.update_one(
+                {"_id": user_id},
+                {"$max": {"next_rule_id": highest}},
+                upsert=True,
+            )
+        except DuplicateKeyError:
+            # Another first-time writer created the document concurrently.
+            await self.businessdb.update_one(
+                {"_id": user_id}, {"$max": {"next_rule_id": highest}}
+            )
+        counter = await self.businessdb.find_one_and_update(
+            {"_id": user_id},
+            {"$inc": {"next_rule_id": 1}},
+            return_document=ReturnDocument.AFTER,
+        )
+        rule_id = int(counter.get("next_rule_id", highest + 1))
+        await self.businessdb.update_one(
+            {"_id": user_id},
+            {"$push": {"rules": {
+                "id": rule_id,
+                "keyword": keyword.casefold(),
+                "reply": reply,
+            }}},
+        )
+        return rule_id
 
     async def remove_business_rule(self, user_id: int, rule_id: int) -> bool:
-        doc = await self.get_business_data(user_id)
-        rules = list(doc.get("rules", []))
-        updated = [x for x in rules if int(x.get("id", 0)) != rule_id]
-        if len(updated) == len(rules):
-            return False
-        await self.update_business_data(user_id, {"rules": updated})
-        return True
+        result = await self.businessdb.update_one(
+            {"_id": user_id, "rules.id": rule_id},
+            {"$pull": {"rules": {"id": rule_id}}},
+        )
+        return bool(result.modified_count)
+
+    async def increment_business_metrics(self, user_id: int, **increments) -> None:
+        allowed = {"incoming_count", "reply_count", "rule_match_count"}
+        fields = {
+            key: int(value)
+            for key, value in increments.items()
+            if key in allowed and int(value) != 0
+        }
+        if fields:
+            await self.businessdb.update_one(
+                {"_id": user_id}, {"$inc": fields}, upsert=True
+            )
 
     async def business_chat_allowed(self, user_id: int, chat_id: int) -> bool:
         doc = await self.get_business_data(user_id)

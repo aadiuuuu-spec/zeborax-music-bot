@@ -4,7 +4,6 @@
 from html import escape
 
 from pyrogram import enums, filters, types
-from pyrogram.errors import ChatSendMediaForbidden, ChatSendPhotosForbidden
 
 from anony import app, config, db, logger
 from anony.helpers import buttons, user_mention
@@ -26,6 +25,53 @@ async def _set_enabled(chat_id: int, enabled: bool) -> None:
     await joinreq_settings.update_one(
         {"_id": chat_id}, {"$set": {"enabled": enabled}}, upsert=True
     )
+
+
+async def _send_join_card(
+    chat_id: int,
+    text: str,
+    markup: types.InlineKeyboardMarkup,
+) -> None:
+    """Send join-request artwork with Rich buttons and a photo fallback."""
+    uploaded = None
+    try:
+        media, uploaded = await buttons.prepare_rich_photo(
+            chat_id, ENTRY_COVER, "entry_cover"
+        )
+        try:
+            await buttons.rich_send(
+                chat_id,
+                text,
+                reply_markup=markup,
+                native_buttons=True,
+                media=[media],
+                fallback=False,
+            )
+        except Exception as exc:
+            logger.warning(
+                "Rich join-request card failed in %s; using photo fallback: %s",
+                chat_id, exc,
+            )
+            await app.send_photo(
+                chat_id,
+                photo=uploaded.photo[-1].file_id,
+                caption=buttons._legacy_text(text),
+                reply_markup=markup,
+            )
+    except Exception as exc:
+        logger.warning(
+            "Join-request artwork unavailable in %s; sending text card: %s",
+            chat_id, exc,
+        )
+        await buttons.rich_send(
+            chat_id,
+            text,
+            reply_markup=markup,
+            native_buttons=True,
+            fallback=True,
+        )
+    finally:
+        await buttons.delete_temporary_upload(uploaded)
 
 
 async def _is_admin(chat_id: int, user_id: int) -> bool:
@@ -91,19 +137,9 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
         "🟢 <b>STATUS:</b> PENDING DECISION</blockquote>"
         "<footer>Review this request using the buttons below.</footer>"
     )
-    media = [types.InputRichMessageMedia(
-        id="entry_cover", media=types.InputMediaPhoto(media=ENTRY_COVER)
-    )]
     try:
-        await buttons.rich_send(
-            chat.id, review_text, reply_markup=_review_markup(chat.id, user.id),
-            native_buttons=False, media=media, fallback=True,
-        )
-    except (ChatSendMediaForbidden, ChatSendPhotosForbidden) as exc:
-        logger.warning("Join-request artwork rejected in %s: %s", chat.id, exc)
-        await buttons.rich_send(
-            chat.id, review_text, reply_markup=_review_markup(chat.id, user.id),
-            native_buttons=False, fallback=True,
+        await _send_join_card(
+            chat.id, review_text, _review_markup(chat.id, user.id)
         )
     except Exception:
         logger.exception("Could not post join-request review card in %s", chat.id)
@@ -124,18 +160,9 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
         "📜 Queue • playlists • player controls<br>"
         "<i>Try /play, /queue or /autoplay in your group.</i></blockquote>"
     )
-    dm_media = [types.InputRichMessageMedia(
-        id="entry_cover", media=types.InputMediaPhoto(media=ENTRY_COVER)
-    )]
     try:
-        await buttons.rich_send(
-            recipient_id, dm_text, reply_markup=buttons.join_request_markup(),
-            native_buttons=False, media=dm_media, fallback=True,
-        )
-    except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
-        await buttons.rich_send(
-            recipient_id, dm_text, reply_markup=buttons.join_request_markup(),
-            native_buttons=False, fallback=True,
+        await _send_join_card(
+            recipient_id, dm_text, buttons.join_request_markup()
         )
     except Exception as exc:
         logger.info("Join-request DM unavailable user=%s chat=%s: %s", user.id, chat.id, exc)

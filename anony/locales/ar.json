@@ -53,7 +53,7 @@
     "log_fetch": "جارٍ جلب السجلات ...",
     "log_not_found": "ملف السجل غير موجود.",
     "log_sent": "ملف سجل {0}",
-    "log_chat": "<u><b>سجل دردشة جديد</b></u>\n\n<b>الدردشة:</b> <code>{0}</code> | {1}\n<b>المستخدم:</b> <code>{2}</code> | {3}",
+    "log_chat": "<b>Chat ID:</b> <code>{0}</code>\n<b>User:</b> {1}\n<b>User ID:</b> <code>{2}</code>",
     "log_user": "<u><b>سجل مستخدم جديد</b></u>\n\n<b>المعرف:</b> <code>{0}</code>\n<b>الاسم:</b> {1} | {2}",
     "logger_on": "تم تمكين المسجل.",
     "logger_off": "تم تعطيل المسجل.",

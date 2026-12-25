@@ -51,7 +51,7 @@ class Inline:
                 attrs = {}
                 callback_data = getattr(button, "callback_data", None)
                 if callback_data is not None:
-                    kind = "callback_data"
+                    kind = "callback"
                     if isinstance(callback_data, bytes):
                         callback_data = callback_data.decode("utf-8", "replace")
                     attrs["data"] = callback_data

@@ -148,7 +148,10 @@ async def review_join_request(_, query: types.CallbackQuery):
     if not query.message or not query.from_user:
         return await query.answer("This review card is unavailable.", show_alert=True)
 
-    action, raw_chat_id, raw_user_id = query.data.split()
+    parts = query.data.split()
+    if len(parts) != 4 or parts[0] != "joinreview":
+        return await query.answer("Invalid join-request action.", show_alert=True)
+    _, action, raw_chat_id, raw_user_id = parts
     chat_id, user_id = int(raw_chat_id), int(raw_user_id)
 
     if query.message.chat.id != chat_id:

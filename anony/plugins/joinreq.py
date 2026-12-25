@@ -27,53 +27,6 @@ async def _set_enabled(chat_id: int, enabled: bool) -> None:
     )
 
 
-async def _send_join_card(
-    chat_id: int,
-    text: str,
-    markup: types.InlineKeyboardMarkup,
-) -> None:
-    """Send join-request artwork with Rich buttons and a photo fallback."""
-    uploaded = None
-    try:
-        media, uploaded = await buttons.prepare_rich_photo(
-            chat_id, ENTRY_COVER, "entry_cover"
-        )
-        try:
-            await buttons.rich_send(
-                chat_id,
-                text,
-                reply_markup=markup,
-                native_buttons=True,
-                media=[media],
-                fallback=False,
-            )
-        except Exception as exc:
-            logger.warning(
-                "Rich join-request card failed in %s; using photo fallback: %s",
-                chat_id, exc,
-            )
-            await app.send_photo(
-                chat_id,
-                photo=uploaded.photo[-1].file_id,
-                caption=buttons._legacy_text(text),
-                reply_markup=markup,
-            )
-    except Exception as exc:
-        logger.warning(
-            "Join-request artwork unavailable in %s; sending text card: %s",
-            chat_id, exc,
-        )
-        await buttons.rich_send(
-            chat_id,
-            text,
-            reply_markup=markup,
-            native_buttons=True,
-            fallback=True,
-        )
-    finally:
-        await buttons.delete_temporary_upload(uploaded)
-
-
 async def _is_admin(chat_id: int, user_id: int) -> bool:
     try:
         member = await app.get_chat_member(chat_id, user_id)
@@ -137,9 +90,21 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
         "🟢 <b>STATUS:</b> PENDING DECISION</blockquote>"
         "<footer>Review this request using the buttons below.</footer>"
     )
+    review_media = [
+        types.InputRichMessageMedia(
+            id="entry_cover",
+            media=types.InputMediaPhoto(media=ENTRY_COVER),
+        )
+    ]
+    review_card = '<img src="tg://photo?id=entry_cover"/>' + review_text
     try:
-        await _send_join_card(
-            chat.id, review_text, _review_markup(chat.id, user.id)
+        await buttons.rich_send(
+            chat.id,
+            review_card,
+            reply_markup=_review_markup(chat.id, user.id),
+            native_buttons=True,
+            media=review_media,
+            fallback=True,
         )
     except Exception:
         logger.exception("Could not post join-request review card in %s", chat.id)
@@ -160,9 +125,21 @@ async def send_join_request_dm(_, request: types.ChatJoinRequest):
         "📜 Queue • playlists • player controls<br>"
         "<i>Try /play, /queue or /autoplay in your group.</i></blockquote>"
     )
+    dm_media = [
+        types.InputRichMessageMedia(
+            id="entry_cover",
+            media=types.InputMediaPhoto(media=ENTRY_COVER),
+        )
+    ]
+    dm_card = '<img src="tg://photo?id=entry_cover"/>' + dm_text
     try:
-        await _send_join_card(
-            recipient_id, dm_text, buttons.join_request_markup()
+        await buttons.rich_send(
+            recipient_id,
+            dm_card,
+            reply_markup=buttons.join_request_markup(),
+            native_buttons=True,
+            media=dm_media,
+            fallback=True,
         )
     except Exception as exc:
         logger.info("Join-request DM unavailable user=%s chat=%s: %s", user.id, chat.id, exc)

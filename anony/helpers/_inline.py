@@ -186,7 +186,6 @@ class Inline:
             return await message.reply_text(
                 self._legacy_text(text),
                 reply_markup=reply_markup,
-                quote=True,
             )
 
     async def rich_edit(
@@ -623,7 +622,7 @@ class Inline:
             rows.append([
                 self.ikb(
                     text="▷  MUSIC APP",
-                    web_app=types.WebAppInfo(url=config.MUSIC_APP_URL),
+                    url=config.MUSIC_APP_URL,
                     style=enums.ButtonStyle.PRIMARY,
                 ),
                 self.ikb(

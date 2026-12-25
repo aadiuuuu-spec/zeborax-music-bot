@@ -100,16 +100,34 @@ async def promote_member(_, message: types.Message):
 
 @app.on_message(filters.command("id") & ~app.bl_users)
 async def id_command(_, message: types.Message):
-    target = message.reply_to_message.from_user if message.reply_to_message else message.from_user
-    lines = [f"Chat ID: <code>{message.chat.id}</code>"]
+    """Show chat and sender identifiers in a clean, copyable layout."""
+    target_message = message.reply_to_message
+    target = target_message.from_user if target_message else message.from_user
+
+    sections = [
+        "<b>CHAT INFORMATION</b>",
+        f"<blockquote>Chat ID: <code>{message.chat.id}</code></blockquote>",
+    ]
+
     if target:
-        lines.append(f"User: {user_mention(target)}")
-        lines.append(f"User ID: <code>{target.id}</code>")
-    elif message.reply_to_message and message.reply_to_message.sender_chat:
-        lines.append(
-            f"Sender chat ID: <code>{message.reply_to_message.sender_chat.id}</code>"
-        )
-    await buttons.rich_reply(message, "\n".join(lines), expandable=False)
+        user_lines = [
+            f"Name: {user_mention(target)}",
+            f"User ID: <code>{target.id}</code>",
+        ]
+        if target.username:
+            user_lines.append(f"Username: <code>@{target.username}</code>")
+        sections.extend([
+            "<b>USER INFORMATION</b>",
+            f"<blockquote>{chr(10).join(user_lines)}</blockquote>",
+        ])
+    elif target_message and target_message.sender_chat:
+        sender_chat = target_message.sender_chat
+        sections.extend([
+            "<b>SENDER CHAT</b>",
+            f"<blockquote>Chat ID: <code>{sender_chat.id}</code></blockquote>",
+        ])
+
+    await buttons.rich_reply(message, "\n".join(sections), expandable=False)
 
 
 @app.on_message(filters.command("groupinfo") & filters.group & ~app.bl_users)

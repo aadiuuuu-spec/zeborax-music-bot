@@ -255,6 +255,12 @@ async def _help(_, query: types.CallbackQuery):
             "<blockquote>" + command_table(rows) + "</blockquote></details>"
         )
 
+    music_intro = (
+        brand + "<blockquote><h3>🎧 MUSIC & PLAYBACK</h3>"
+        + "<p>PLAY MUSIC IN GROUP VOICE CHATS, MANAGE YOUR QUEUE AND CONTROL THE PLAYER.</p>"
+        + "<p>Choose a section below to view playback commands.</p></blockquote>"
+    )
+
     playlist_page = (
         brand + "<blockquote><h3>🎼 PERSONAL PLAYLISTS</h3>"
         + "<p>CREATE YOUR OWN NAMED COLLECTIONS. THESE ARE SEPARATE FROM <code>/favs</code>, SO YOUR EXISTING SAVED TRACKS STAY UNCHANGED.</p>"

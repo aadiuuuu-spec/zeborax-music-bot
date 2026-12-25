@@ -109,7 +109,6 @@ async def start(_, message: types.Message):
             await message.reply_text(
                 buttons._legacy_text(text_only),
                 reply_markup=key,
-                quote=not private,
             )
 
     if private:
@@ -226,5 +225,4 @@ async def _new_member(_, message: types.Message):
                     await message.reply_text(
                         buttons._legacy_text(text_only),
                         reply_markup=buttons.start_key(message.lang, False),
-                        quote=True,
-                    )
+                            )

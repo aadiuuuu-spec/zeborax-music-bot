@@ -17,7 +17,7 @@ async def _help(_, m: types.Message):
         m,
         m.lang["help_menu"],
         reply_markup=buttons.help_markup(m.lang),
-        native_buttons=True,
+        native_buttons=False,
     )
 
 
@@ -66,7 +66,7 @@ async def start(_, message: types.Message):
                 text=rich_welcome,
                 reply_markup=key,
                 expandable=False,
-                native_buttons=True,
+                native_buttons=False,
                 media=[rich_media],
                 fallback=False,
             )
@@ -76,7 +76,7 @@ async def start(_, message: types.Message):
                 rich_welcome,
                 reply_markup=key,
                 expandable=False,
-                native_buttons=True,
+                native_buttons=False,
                 media=[rich_media],
                 fallback=False,
             )
@@ -92,7 +92,7 @@ async def start(_, message: types.Message):
                     text=text_only,
                     reply_markup=key,
                     expandable=False,
-                    native_buttons=True,
+                    native_buttons=False,
                     fallback=False,
                 )
             else:
@@ -101,7 +101,7 @@ async def start(_, message: types.Message):
                     text_only,
                     reply_markup=key,
                     expandable=False,
-                    native_buttons=True,
+                    native_buttons=False,
                     fallback=False,
                 )
         except Exception as text_exc:
@@ -199,7 +199,7 @@ async def _new_member(_, message: types.Message):
                     welcome_card,
                     reply_markup=buttons.start_key(message.lang, False),
                     expandable=False,
-                    native_buttons=True,
+                    native_buttons=False,
                     media=[rich_media],
                     fallback=False,
                 )
@@ -216,7 +216,7 @@ async def _new_member(_, message: types.Message):
                         text_only,
                         reply_markup=buttons.start_key(message.lang, False),
                         expandable=False,
-                        native_buttons=True,
+                        native_buttons=False,
                         fallback=False,
                     )
                 except Exception as text_exc:

@@ -102,7 +102,7 @@ class TgCall(PyTgCalls):
                 content,
                 reply_markup=keyboard,
                 expandable=False,
-                native_buttons=True,
+                native_buttons=False,
                 media=media_blocks,
                 fallback=False,
             )
@@ -113,7 +113,7 @@ class TgCall(PyTgCalls):
                 text_only,
                 reply_markup=keyboard,
                 expandable=False,
-                native_buttons=True,
+                native_buttons=False,
                 fallback=False,
             )
         except MessageIdInvalid:
@@ -128,7 +128,7 @@ class TgCall(PyTgCalls):
                     text_only,
                     reply_markup=keyboard,
                     expandable=False,
-                    native_buttons=True,
+                    native_buttons=False,
                     fallback=False,
                 )
             raise
@@ -144,7 +144,7 @@ class TgCall(PyTgCalls):
                 text=content,
                 reply_markup=keyboard,
                 expandable=False,
-                native_buttons=True,
+                native_buttons=False,
                 media=media_blocks,
                 fallback=False,
             )
@@ -155,7 +155,7 @@ class TgCall(PyTgCalls):
                 text=text_only,
                 reply_markup=keyboard,
                 expandable=False,
-                native_buttons=True,
+                native_buttons=False,
                 fallback=False,
             )
         if media:

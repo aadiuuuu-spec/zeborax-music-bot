@@ -315,7 +315,7 @@ async def welcome_new_members(_, message):
                 card,
                 reply_markup=buttons.start_key(await lang.get_lang(message.chat.id), False),
                 expandable=False,
-                native_buttons=True,
+                native_buttons=False,
                 media=media,
                 fallback=True,
             )

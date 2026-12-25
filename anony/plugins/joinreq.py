@@ -1,15 +1,20 @@
 # Copyright (c) 2026
-# Join-request welcome DM, independently integrated for ˹ᴢᴇᴠᴏʀᴧ ꭙ мᴜsɪᴄ˼ ♪.
+"""Join-request review cards and optional applicant DM."""
 
 from html import escape
 
-from pyrogram import filters, enums, types
+from pyrogram import enums, filters, types
+from pyrogram.errors import ChatSendMediaForbidden, ChatSendPhotosForbidden
 
 from anony import app, config, db, logger
 from anony.helpers import buttons, user_mention
 
 
 joinreq_settings = db.db.joinreq_settings
+ENTRY_COVER = (
+    "https://raw.githubusercontent.com/aadiuuuu-spec/zeborax-music-bot/"
+    "main/2a3105fc-df2f-4d16-b2b3-656e421aaed5.jpeg"
+)
 
 
 async def _enabled(chat_id: int) -> bool:
@@ -19,9 +24,7 @@ async def _enabled(chat_id: int) -> bool:
 
 async def _set_enabled(chat_id: int, enabled: bool) -> None:
     await joinreq_settings.update_one(
-        {"_id": chat_id},
-        {"$set": {"enabled": enabled}},
-        upsert=True,
+        {"_id": chat_id}, {"$set": {"enabled": enabled}}, upsert=True
     )
 
 
@@ -32,157 +35,126 @@ async def _is_admin(chat_id: int, user_id: int) -> bool:
             enums.ChatMemberStatus.OWNER,
             enums.ChatMemberStatus.ADMINISTRATOR,
         )
-    except Exception:
+    except Exception as exc:
+        logger.warning("Join-request admin check failed chat=%s user=%s: %s", chat_id, user_id, exc)
         return False
+
+
+def _review_markup(chat_id: int, user_id: int) -> types.InlineKeyboardMarkup:
+    return types.InlineKeyboardMarkup([[
+        types.InlineKeyboardButton(
+            "✅ APPROVE", callback_data=f"joinreview approve {chat_id} {user_id}",
+            style=enums.ButtonStyle.SUCCESS,
+        ),
+        types.InlineKeyboardButton(
+            "❌ DECLINE", callback_data=f"joinreview decline {chat_id} {user_id}",
+            style=enums.ButtonStyle.DANGER,
+        ),
+    ]])
 
 
 @app.on_message(filters.command("joinreq") & filters.group & ~app.bl_users)
 async def joinreq_settings_command(_, message: types.Message):
     if not message.from_user or not await _is_admin(message.chat.id, message.from_user.id):
-        return await buttons.rich_reply(message, "Only group admins can change Join Request DM settings.")
-
+        return await buttons.rich_reply(
+            message, "Only group admins can change Join Request DM settings."
+        )
     if len(message.command) != 2 or message.command[1].lower() not in ("on", "off"):
         state = "ON" if await _enabled(message.chat.id) else "OFF"
         return await buttons.rich_reply(
             message,
-            f"Join Request Auto-DM is currently <b>{state}</b>.\n"
-            "Use /joinreq on or /joinreq off."
+            f"Join Request Auto-DM is currently <b>{state}</b>.\nUse /joinreq on or /joinreq off.",
         )
-
     enabled = message.command[1].lower() == "on"
     await _set_enabled(message.chat.id, enabled)
     await buttons.rich_reply(
         message,
-        "Join Request Auto-DM enabled." if enabled
-        else "Join Request Auto-DM disabled."
+        "Join Request Auto-DM enabled." if enabled else "Join Request Auto-DM disabled.",
     )
-
-
-def _review_markup(chat_id: int, user_id: int) -> types.InlineKeyboardMarkup:
-    return types.InlineKeyboardMarkup([
-        [
-            types.InlineKeyboardButton(
-                "✅ APPROVE",
-                callback_data=f"joinreview approve {chat_id} {user_id}",
-                style=enums.ButtonStyle.SUCCESS,
-            ),
-            types.InlineKeyboardButton(
-                "❌ DECLINE",
-                callback_data=f"joinreview decline {chat_id} {user_id}",
-                style=enums.ButtonStyle.DANGER,
-            ),
-        ]
-    ])
 
 
 @app.on_chat_join_request()
 async def send_join_request_dm(_, request: types.ChatJoinRequest):
-    user = request.from_user
-    chat = request.chat
+    user, chat = request.from_user, request.chat
     if not user or user.is_bot:
         return
 
     group_name = escape(chat.title or "this group")
     mention = user_mention(user)
     username = f"@{escape(user.username)}" if user.username else "Not set"
-    try:
-        requested_at = request.date.strftime("%d %b %Y • %H:%M")
-    except Exception:
-        requested_at = "Just now"
-
-    # Post an approval card in the group for admins.
     review_text = (
         "<h2>👑 ENTRY JOIN REQUEST</h2>"
         f"<blockquote><b>GROUP:</b> {group_name}<br>"
-        f"🚨 <b>USER:</b> {mention}<br>"
-        f"💬 <b>USERNAME:</b> {username}<br>"
-        f"🆔 <b>USER ID:</b> <code>{user.id}</code><br>"
-        f"🕒 <b>REQUESTED:</b> {requested_at}<br>"
+        f"<b>USER:</b> {mention}<br>"
+        f"<b>USERNAME:</b> {username}<br>"
+        f"<b>USER ID:</b> <code>{user.id}</code><br>"
         "🟢 <b>STATUS:</b> PENDING DECISION</blockquote>"
-        "<footer>Awaiting admin approval...</footer>"
+        "<footer>Review this request using the buttons below.</footer>"
     )
+    media = [types.InputRichMessageMedia(
+        id="entry_cover", media=types.InputMediaPhoto(media=ENTRY_COVER)
+    )]
     try:
         await buttons.rich_send(
-            chat.id,
-            review_text,
-            reply_markup=_review_markup(chat.id, user.id),
-            expandable=False,
-            native_buttons=True,
+            chat.id, review_text, reply_markup=_review_markup(chat.id, user.id),
+            native_buttons=False, media=media, fallback=True,
         )
-    except Exception as error:
-        logger.warning(
-            f"Could not post join-request review card in {chat.id}: {error}"
+    except (ChatSendMediaForbidden, ChatSendPhotosForbidden) as exc:
+        logger.warning("Join-request artwork rejected in %s: %s", chat.id, exc)
+        await buttons.rich_send(
+            chat.id, review_text, reply_markup=_review_markup(chat.id, user.id),
+            native_buttons=False, fallback=True,
         )
+    except Exception:
+        logger.exception("Could not post join-request review card in %s", chat.id)
 
-    # Auto-DM is independently controlled by /joinreq on|off.
     if not await _enabled(chat.id):
         return
 
     bot_name = escape(config.BOT_NAME)
     recipient_id = getattr(request, "user_chat_id", None) or user.id
-    media_blocks = None
-    media_html = ""
-    if config.START_IMG:
-        media_blocks = [
-            types.InputRichMessageMedia(
-                id="join_cover",
-                media=types.InputMediaPhoto(media=config.START_IMG),
-            )
-        ]
-        media_html = '<img src="tg://photo?id=join_cover"/>'
-
     dm_text = (
-        media_html
-        + "<h2>👑 JOIN REQUEST RECEIVED</h2>"
-        + "<blockquote>"
-        + f"Hey {mention} 👋<br>"
-        + f"Your request to join <b>{group_name}</b> has been received.<br>"
-        + "The group admins will review it shortly."
-        + "</blockquote>"
-        + f"<h3>🎧 STREAM WITH {bot_name}</h3>"
-        + "<blockquote>"
-        + "♫ Music in voice chats<br>"
-        + "⚡ Fast search • smooth playback<br>"
-        + "📜 Queue • playlists • player controls<br>"
-        + "<i>Try /play, /queue or /autoplay in your group.</i>"
-        + "</blockquote>"
-        + "<footer>Explore the music experience using the buttons below.</footer>"
+        "<h2>👑 JOIN REQUEST RECEIVED</h2>"
+        "<blockquote>"
+        f"Hey {mention} 👋<br>Your request to join <b>{group_name}</b> has been received.<br>"
+        "The group admins will review it shortly."
+        "</blockquote>"
+        f"<h3>🎧 STREAM WITH {bot_name}</h3>"
+        "<blockquote>♫ Music in voice chats<br>⚡ Fast search • smooth playback<br>"
+        "📜 Queue • playlists • player controls<br>"
+        "<i>Try /play, /queue or /autoplay in your group.</i></blockquote>"
     )
+    dm_media = [types.InputRichMessageMedia(
+        id="entry_cover", media=types.InputMediaPhoto(media=ENTRY_COVER)
+    )]
     try:
-        try:
-            await buttons.rich_send(
-                recipient_id,
-                dm_text,
-                reply_markup=buttons.join_request_markup(),
-                expandable=False,
-                native_buttons=True,
-                media=media_blocks,
-            )
-        except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
-            await buttons.rich_send(
-                recipient_id,
-                dm_text.replace(media_html, ""),
-                reply_markup=buttons.join_request_markup(),
-                expandable=False,
-                native_buttons=True,
-            )
-    except Exception as error:
-        logger.info(
-            f"Join-request DM could not be sent to {user.id} "
-            f"for chat {chat.id}: {error}"
+        await buttons.rich_send(
+            recipient_id, dm_text, reply_markup=buttons.join_request_markup(),
+            native_buttons=False, media=dm_media, fallback=True,
         )
+    except (ChatSendMediaForbidden, ChatSendPhotosForbidden):
+        await buttons.rich_send(
+            recipient_id, dm_text, reply_markup=buttons.join_request_markup(),
+            native_buttons=False, fallback=True,
+        )
+    except Exception as exc:
+        logger.info("Join-request DM unavailable user=%s chat=%s: %s", user.id, chat.id, exc)
 
 
-@app.on_callback_query(filters.regex(r"^joinreview (approve|decline) (-?\d+) (\d+)$") & ~app.bl_users)
+@app.on_callback_query(
+    filters.regex(r"^joinreview (approve|decline) (-?\d+) (\d+)$") & ~app.bl_users
+)
 async def review_join_request(_, query: types.CallbackQuery):
-    action, chat_id, user_id = query.data.split()
-    chat_id, user_id = int(chat_id), int(user_id)
+    if not query.message or not query.from_user:
+        return await query.answer("This review card is unavailable.", show_alert=True)
 
-    if not query.from_user or not await _is_admin(chat_id, query.from_user.id):
-        return await query.answer(
-            "Only group admins can review join requests.",
-            show_alert=True,
-        )
+    action, raw_chat_id, raw_user_id = query.data.split()
+    chat_id, user_id = int(raw_chat_id), int(raw_user_id)
+
+    if query.message.chat.id != chat_id:
+        return await query.answer("This button belongs to another group.", show_alert=True)
+    if not await _is_admin(chat_id, query.from_user.id):
+        return await query.answer("Only group admins can review join requests.", show_alert=True)
 
     try:
         if action == "approve":
@@ -196,18 +168,11 @@ async def review_join_request(_, query: types.CallbackQuery):
 
         try:
             applicant = await app.get_users(user_id)
-            applicant_username = (
-                f"@{escape(applicant.username)}" if applicant.username else "Not set"
-            )
             applicant_mention = user_mention(applicant)
+            applicant_username = f"@{escape(applicant.username)}" if applicant.username else "Not set"
         except Exception:
-            applicant_username = "Not available"
-            applicant_mention = user_mention(user_id)
-        try:
-            group_title = escape((await app.get_chat(chat_id)).title or "Group")
-        except Exception:
-            group_title = "Group"
-
+            applicant_mention, applicant_username = user_mention(user_id), "Not available"
+        group_title = escape(query.message.chat.title or "Group")
         updated = (
             "<h2>👑 JOIN REQUEST REVIEW</h2>"
             f"<blockquote><b>GROUP:</b> {group_title}<br>"
@@ -215,15 +180,18 @@ async def review_join_request(_, query: types.CallbackQuery):
             f"<b>USERNAME:</b> {applicant_username}<br>"
             f"<b>USER ID:</b> <code>{user_id}</code><br>"
             f"📌 <b>STATUS:</b> {status}</blockquote>"
-            "<footer>Decision recorded by an admin.</footer>"
+            f"<footer>Reviewed by {user_mention(query.from_user)}.</footer>"
         )
-        await buttons.rich_edit(query.message, updated, expandable=False)
+        await buttons.rich_edit(
+            query.message, updated, reply_markup=None, native_buttons=False, fallback=True
+        )
         await query.answer(notice, show_alert=True)
-    except Exception as error:
-        logger.warning(
-            f"Join-request review failed for {user_id} in {chat_id}: {error}"
+    except Exception as exc:
+        logger.exception(
+            "Join-request decision failed action=%s chat=%s user=%s: %s",
+            action, chat_id, user_id, exc,
         )
         await query.answer(
-            "This request may already be handled or has expired.",
+            "Telegram rejected this action. Check that I am an admin with Invite Users permission and that the request is still pending.",
             show_alert=True,
         )

@@ -53,7 +53,7 @@
     "log_fetch": "लॉग प्राप्त हो रहे हैं...",
     "log_not_found": "लॉग फ़ाइल मौजूद नहीं है।",
     "log_sent": "{0} की लॉग फ़ाइल",
-    "log_chat": "<u><b>नया चैट लॉग</b></u>\n\n<b>चैट:</b> <code>{0}</code> | {1}\n<b>उपयोगकर्ता:</b> <code>{2}</code> | {3}",
+    "log_chat": "<b>Chat ID:</b> <code>{0}</code>\n<b>User:</b> {1}\n<b>User ID:</b> <code>{2}</code>",
     "log_user": "<u><b>नया उपयोगकर्ता लॉग</b></u>\n\n<b>आईडी:</b> <code>{0}</code>\n<b>नाम:</b> {1} | {2}",
     "logger_on": "लकड़हारा सक्षम।",
     "logger_off": "लकड़हारा अक्षम।",

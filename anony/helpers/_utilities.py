@@ -114,9 +114,8 @@ class Utilities:
                 chat_id=app.logger,
                 text=m.lang["log_chat"].format(
                     m.chat.id,
-                    m.chat.title,
-                    user.id if user else 0,
                     user_mention(user) if user else "Anonymous",
+                    user.id if user else 0,
                 ),
             )
 

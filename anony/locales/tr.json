@@ -53,7 +53,7 @@
     "log_fetch": "Güɴʟüᴋʟᴇʀ ɢᴇᴛɪʀɪʟɪʏᴏʀ...",
     "log_not_found": "Güɴʟüᴋ ᴅᴏsʏᴀsı ᴍᴇᴠᴄᴜᴛ ᴅᴇğɪʟ.",
     "log_sent": "{0} ɢüɴʟüᴋ ᴅᴏsʏᴀsı",
-    "log_chat": "<u><b>Yᴇɴɪ Sᴏʜʙᴇᴛ Güɴʟüğü</b></u>\n\n<b>Sᴏʜʙᴇᴛ:</b> <code>{0}</code> | {1}\n<b>Kᴜʟʟᴀɴıᴄı:</b> <code>{2}</code> | {3}",
+    "log_chat": "<b>Chat ID:</b> <code>{0}</code>\n<b>User:</b> {1}\n<b>User ID:</b> <code>{2}</code>",
     "log_user": "<u><b>Yᴇɴɪ Kᴜʟʟᴀɴıᴄı Güɴʟüğü</b></u>\n\n<b>Kɪᴍʟɪᴋ (ID):</b> <code>{0}</code>\n<b>Aᴅ:</b> {1} | {2}",
     "logger_on": "Güɴʟüᴋʟᴇʏɪᴄɪ ᴇᴛᴋɪɴʟᴇşᴛɪʀɪʟᴅɪ.",
     "logger_off": "Güɴʟüᴋʟᴇʏɪᴄɪ ᴅᴇᴠʀᴇ ᴅışı ʙıʀᴀᴋıʟᴅı.",

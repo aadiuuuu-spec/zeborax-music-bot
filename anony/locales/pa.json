@@ -53,7 +53,7 @@
     "log_fetch": "ਲੌਗ ਪ੍ਰਾਪਤ ਕੀਤੇ ਜਾ ਰਹੇ ਹਨ...",
     "log_not_found": "ਲੌਗ ਫਾਈਲ ਮੌਜੂਦ ਨਹੀਂ ਹੈ।",
     "log_sent": "{0} ਦੀ ਲੌਗ ਫਾਈਲ",
-    "log_chat": "<u><b>ਨਵਾਂ ਚੈਟ ਲੌਗ</b></u>\n\n<b>ਚੈਟ:</b> <code>{0}</code> | {1}\n<b>ਉਪਭੋਗਤਾ:</b> <code>{2}</code> | {3}",
+    "log_chat": "<b>Chat ID:</b> <code>{0}</code>\n<b>User:</b> {1}\n<b>User ID:</b> <code>{2}</code>",
     "log_user": "<u><b>ਨਵਾਂ ਉਪਭੋਗਤਾ ਲੌਗ</b></u>\n\n<b>ਆਈਡੀ:</b> <code>{0}</code>\n<b>ਨਾਮ:</b> {1} | {2}",
     "logger_on": "ਲੌਗਰ ਸਮਰੱਥ ਹੈ।",
     "logger_off": "ਲੌਗਰ ਅਯੋਗ ਹੈ।",

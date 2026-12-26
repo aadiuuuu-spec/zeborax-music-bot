@@ -248,13 +248,26 @@ async def vctag_command(_, message):
     if not await db.get_call(message.chat.id):
         return await message.reply_text("There is no active voice chat.")
     try:
-        client = await db.get_assistant(message.chat.id)
-        participants = await client.get_participants(message.chat.id)
-        users = [p for p in participants if getattr(p, "id", None) and not getattr(p, "is_bot", False)]
+        # Voice-chat participants are exposed by the assigned Pyrogram/Kurigram
+        # assistant client, not by the PyTgCalls streaming client.
+        client = await db.get_client(message.chat.id)
+        if client is None:
+            raise RuntimeError("No started assistant client is assigned to this group.")
+        users = []
+        async for participant in client.get_call_members(message.chat.id):
+            user = getattr(participant, "chat", None)
+            if (
+                user
+                and getattr(user, "id", None)
+                and not getattr(user, "is_bot", False)
+                and not getattr(user, "is_deleted", False)
+            ):
+                users.append(user)
+                if len(users) >= 25:
+                    break
     except Exception as exc:
         logger.warning("VC tag failed in %s: %s", message.chat.id, exc)
         return await message.reply_text("Could not retrieve voice-chat participants.")
-    users = users[:25]
     if not users:
         return await message.reply_text("No voice-chat participants found.")
     text = "🎙 <b>Voice chat participants</b>\n" + " ".join(user_mention(u) for u in users)

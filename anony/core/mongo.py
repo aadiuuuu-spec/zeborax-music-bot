@@ -171,7 +171,10 @@ class MongoDB:
             num = await self.set_assistant(chat_id)
             self.assistant[chat_id] = num
 
-        return {1: userbot.one, 2: userbot.two, 3: userbot.three}.get(num)
+        # Keep the database's assistant index aligned with the ordered list of
+        # successfully started Pyrogram/Kurigram clients. Fixed slot lookup breaks
+        # when SESSION1 or SESSION2 is absent.
+        return userbot.clients[num - 1] if 0 < num <= len(userbot.clients) else None
 
     # BLACKLIST METHODS
     async def add_blacklist(self, chat_id: int) -> None:

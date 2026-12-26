@@ -307,7 +307,16 @@ _VC_WATCH_DISABLED = set()
 async def _participant_watcher():
     while True:
         try:
-            active_chat_ids = list(db.active_calls.keys())
+            # Monitor every group that enabled VC logging, not only groups where
+            # this bot is currently streaming music. VC join/leave alerts must
+            # work even when playback is idle.
+            active_chat_ids = set(db.active_calls.keys())
+            async for setting in db.cache.find({"_id": {"$regex": "^vclog_"}, "enabled": True}):
+                try:
+                    active_chat_ids.add(int(str(setting["_id"])[6:]))
+                except (KeyError, TypeError, ValueError):
+                    continue
+            active_chat_ids = list(active_chat_ids)
             for stale_id in list(_VC_MEMBER_CACHE):
                 if stale_id not in active_chat_ids:
                     _VC_MEMBER_CACHE.pop(stale_id, None)

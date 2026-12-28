@@ -175,19 +175,28 @@ async def owner_target(_, message: types.Message):
     user = await _resolve_target(message, argument)
     if not user:
         return await buttons.rich_reply(message, "User not found. Use /t @username or reply to a user's message with /t.")
+    try:
+        bot_member = await app.get_chat_member(message.chat.id, app.id)
+        if (
+            bot_member.status != enums.ChatMemberStatus.ADMINISTRATOR
+            or not bot_member.privileges
+            or not bot_member.privileges.can_delete_messages
+        ):
+            return await buttons.rich_reply(
+                message, "I need administrator permission to delete messages before enabling a target."
+            )
+    except Exception as error:
+        logger.warning(f"Could not verify target-delete permission in {message.chat.id}: {error}")
+        return await buttons.rich_reply(message, "I could not verify my delete-message permission. Please try again.")
+
     targets = await _get_targets(message.chat.id)
     if user.id in targets:
         return await buttons.rich_reply(message, "This user is already targeted.")
-    targets.add(user.id)
     await target_collection.update_one(
         {"_id": message.chat.id}, {"$addToSet": {"user_ids": user.id}}, upsert=True
     )
-    username = f"@{user.username}" if user.username else "No username"
-    response = await buttons.rich_reply(message, 
-        f"Target enabled.\nUser: {user.first_name or 'Unknown'}\n"
-        f"Username: {username}\nUser ID: {user.id}\n\n"
-        "New messages from this user will be deleted when I have delete-message permission."
-    )
+    targets.add(user.id)
+    response = await buttons.rich_reply(message, "aadi papa ke samne bhokega")
     asyncio.create_task(_delete_after(response, 1))
 
 
